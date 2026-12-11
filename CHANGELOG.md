@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Corrigé — sauvegardes R2 pendant un déploiement, 2026-12-11 (D226)
+- La sauvegarde lancée par `deploy.sh` utilise le rclone de TESLA (`/opt/rclone-tesla`, `TESLA_RCLONE_DIR`) comme les sauvegardes planifiées : plus d'erreur `501 NotImplemented` de R2 avec le rclone 1.60 d'Ubuntu.
+
 ### Ajouté — travaux attribués et fiches médicales, 2026-12-11 (D224, D225)
 - **Leçons attribuées** : depuis la fiche d'un routier, le responsable plein attribue une leçon et un questionnaire publiés, avec une date limite et une consigne ; il peut prolonger l'échéance ou annuler, avec historique.
 - **Mes leçons à travailler** (menu Mon parcours) : les travaux du routier, échéance la plus proche d'abord, avec « Étudier » et « Passer l'évaluation » ; une copie envoyée après l'échéance est conservée et peut être remise après prolongation.
