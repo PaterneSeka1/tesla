@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { attemptSessionSchema, saveAnswersInputSchema } from './evaluations.js';
-import { printableModuleSchema } from './modules.js';
+import { attemptSessionSchema, saveAnswersInputSchema } from '../evaluations/evaluations.js';
+import { printableModuleSchema } from '../modules/modules.js';
 
 export const offlineModulePackageSchema = z.object({
   versionId: z.uuid(),

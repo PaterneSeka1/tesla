@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { userSummarySchema } from './api.js';
+import { userSummarySchema } from '../core/api.js';
 
 /** Niveaux d'accès. Doit rester synchronisé avec l'enum Prisma `ObservationVisibility` (vérifié par un test). */
 export const OBSERVATION_VISIBILITIES = ['ENCADREMENT', 'RESPONSABLE'] as const;

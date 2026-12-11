@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { MEMBERSHIP_STATUSES, THEORETICAL_STAGE_REASONS } from './age-progression.js';
-import { LEADER_FUNCTIONS } from './roles.js';
-import { stageSummarySchema, teamRefSchema } from './scouts.js';
+import { MEMBERSHIP_STATUSES, THEORETICAL_STAGE_REASONS } from '../progression/age-progression.js';
+import { LEADER_FUNCTIONS } from '../core/roles.js';
+import { stageSummarySchema, teamRefSchema } from '../scouts/scouts.js';
 
 // « Mon profil » (D173) : lecture seule des données administratives et des valeurs calculées par
 // l'API. Aucune de ces informations n'est modifiable par son titulaire.

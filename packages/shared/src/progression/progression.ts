@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from './api.js';
-import { ATTEMPT_STATUSES, EVALUATION_MODES } from './evaluation-enums.js';
-import { NONE_FILTER, stageSummarySchema, teamRefSchema } from './scouts.js';
+import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from '../core/api.js';
+import { ATTEMPT_STATUSES, EVALUATION_MODES } from '../evaluations/evaluation-enums.js';
+import { NONE_FILTER, stageSummarySchema, teamRefSchema } from '../scouts/scouts.js';
 
 /**
  * Étapes de progression de la Branche Route (référentiel SAPF-Route).

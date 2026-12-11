@@ -16,7 +16,7 @@ Tableau Markdown ─► markdownToProgrammeTable ───┴─► correspondan
 | Étape | Fichier |
 |---|---|
 | Lecture ZIP/XML bornée | `apps/api/src/modules/programmes/xlsx-reader.ts` |
-| Champs, variantes d'en-têtes, dates, statuts, normalisation, Markdown | `packages/shared/src/programme-import.ts` (fonctions pures) |
+| Champs, variantes d'en-têtes, dates, statuts, normalisation, Markdown | `packages/shared/src/programmes/programme-import.ts` (fonctions pures) |
 | Rapprochement, protection, différences, empreinte, transaction, historique | `apps/api/src/modules/programmes/programme-import.service.ts` |
 | Écran d'import | `apps/web/src/components/activities/programme-import.tsx` |
 | Fiche de séance | `apps/web/src/components/activities/activity-detail.tsx` |

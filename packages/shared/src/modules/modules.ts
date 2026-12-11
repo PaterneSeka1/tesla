@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from './api.js';
-import { resourceFileSchema, STORED_FILE_TYPES, type StoredFileMimeType } from './files.js';
+import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from '../core/api.js';
+import { resourceFileSchema, STORED_FILE_TYPES, type StoredFileMimeType } from '../core/files.js';
 import { practicalSheetSummarySchema } from './entreprise.js';
 import { lessonDocumentSchema } from './lesson-content.js';
-import { stageSummarySchema } from './scouts.js';
+import { stageSummarySchema } from '../scouts/scouts.js';
 
 // ─── Référentiels ──────────────────────────────────────────────────────────
 

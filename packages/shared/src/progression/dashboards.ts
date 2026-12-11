@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { userSummarySchema } from './api.js';
-import { activitySummarySchema, attendanceCountsSchema } from './programmes.js';
+import { userSummarySchema } from '../core/api.js';
+import { activitySummarySchema, attendanceCountsSchema } from '../programmes/programmes.js';
 import { competencyRefSchema, scoutRefSchema } from './progression.js';
-import { stageSummarySchema, teamRefSchema } from './scouts.js';
+import { stageSummarySchema, teamRefSchema } from '../scouts/scouts.js';
 
 // Indicateurs calculés exclusivement à partir des données PostgreSQL (docs/FEATURES/DASHBOARDS.md).
 // Aucun classement entre routiers ; les signaux d'accompagnement sont des faits, pas des jugements.

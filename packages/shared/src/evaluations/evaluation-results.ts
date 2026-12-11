@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ATTEMPT_STATUSES, EVALUATION_MODES } from './evaluation-enums.js';
 import { QUESTION_TYPES } from './grading.js';
-import { stageSummarySchema } from './scouts.js';
+import { stageSummarySchema } from '../scouts/scouts.js';
 
 /**
  * Résultats d'un questionnaire pour l'encadrement (D139) : participation, copies, réponses et

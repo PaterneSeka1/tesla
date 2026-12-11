@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from './api.js';
+import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from '../core/api.js';
 import {
   MAX_ACCEPTED_ANSWERS,
   QUESTION_TYPES,
@@ -11,8 +11,8 @@ import {
   MODULE_VERSION_STATUSES,
   type ModuleVersionAction,
   type ModuleVersionStatus,
-} from './modules.js';
-import { stageSummarySchema } from './scouts.js';
+} from '../modules/modules.js';
+import { stageSummarySchema } from '../scouts/scouts.js';
 
 // ─── Référentiels ──────────────────────────────────────────────────────────
 

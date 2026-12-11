@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { ACCOUNT_STATUSES } from './accounts.js';
-import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from './api.js';
-import { THEORETICAL_STAGE_REASONS } from './age-progression.js';
-import { EVALUATION_MODES, ATTEMPT_STATUSES } from './evaluation-enums.js';
-import { LEARNER_KINDS } from './roles.js';
+import { ACCOUNT_STATUSES } from '../accounts/accounts.js';
+import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from '../core/api.js';
+import { THEORETICAL_STAGE_REASONS } from '../progression/age-progression.js';
+import { EVALUATION_MODES, ATTEMPT_STATUSES } from '../evaluations/evaluation-enums.js';
+import { LEARNER_KINDS } from '../core/roles.js';
 
 /**
  * Matricule scout (RM-002) : chaîne, jamais un entier (zéros initiaux conservés), jamais généré par l'application.

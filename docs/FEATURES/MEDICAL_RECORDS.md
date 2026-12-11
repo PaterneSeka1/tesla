@@ -1,6 +1,6 @@
 # Fiches médicales personnelles
 
-Décisions D135–D137 (2026-10-30). Code : `apps/api/src/modules/medical/`, `packages/shared/src/medical.ts`, `apps/web/src/components/accounts/medical-record-card.tsx`.
+Décisions D135–D137 (2026-10-30). Code : `apps/api/src/modules/medical/`, `packages/shared/src/accounts/medical.ts`, `apps/web/src/components/accounts/medical-record-card.tsx`.
 
 ## Principe
 - Une fiche **par compte**, pour tout le monde : routier, adulte (routier sorti compris), membre de l'encadrement et administrateur (permission `medicalRecord.own`, D191) : même modèle pour tous. La fiche est liée au compte : elle suit le titulaire quand son rôle change (sortie de la branche, D190).

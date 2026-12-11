@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from './api.js';
-import { competencyRefSchema, scoutRefSchema } from './progression.js';
-import { stageSummarySchema } from './scouts.js';
+import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from '../core/api.js';
+import { competencyRefSchema, scoutRefSchema } from '../progression/progression.js';
+import { stageSummarySchema } from '../scouts/scouts.js';
 
 // Programme annuel, activités et présences. Règles : docs/FEATURES/PROGRAMME_ANNUEL.md et
 // docs/FEATURES/SUIVI_ACTIVITES.md. L'assiduité est une information d'accompagnement : elle ne

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { paginationQuerySchema, searchQuerySchema } from './api.js';
-import { isLearnerRole, ROLES } from './roles.js';
+import { paginationQuerySchema, searchQuerySchema } from '../core/api.js';
+import { isLearnerRole, ROLES } from '../core/roles.js';
 
 /**
  * Cycle de vie des comptes (D118–D121). Un compte est créé sans mot de passe par une personne

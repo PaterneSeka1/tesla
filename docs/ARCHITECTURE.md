@@ -79,7 +79,7 @@ Navigateur ── requête (cookie) ──► SessionGuard : session valide ? co
 Web : proxy.ts (cookie ?) → SessionGate (/auth/me → permissions) → menu et pages ; l'API reste l'autorité.
 ```
 
-Rôles d'accès internes `ROUTIER`, `ADULTE`, `ENCADREMENT`, `ADMINISTRATEUR`, jamais affichés ; niveau `OFFICIEL` = responsable plein en fonction, recalculé à chaque requête. Matrice : `packages/shared/src/permissions.ts`.
+Rôles d'accès internes `ROUTIER`, `ADULTE`, `ENCADREMENT`, `ADMINISTRATEUR`, jamais affichés ; niveau `OFFICIEL` = responsable plein en fonction, recalculé à chaque requête. Matrice : `packages/shared/src/core/permissions.ts`.
 
 ## Modules pédagogiques et évaluations
 

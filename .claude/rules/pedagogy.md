@@ -4,7 +4,7 @@ paths:
   - "apps/api/src/modules/progression/**"
   - "apps/api/src/modules/programmes/**"
   - "apps/web/src/app/(espaces)/**"
-  - "packages/shared/src/progression.ts"
+  - "packages/shared/src/progression/progression.ts"
   - "docs/BUSINESS_RULES.md"
 ---
 # Règles pédagogiques (non négociables sans décision du responsable)

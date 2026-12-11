@@ -6,10 +6,10 @@ Cahier des charges : [../prompts/TESLA_IMMERSIVE_LEARNING.md](../prompts/TESLA_I
 Apprendre (lecteur), jouer (défis), vivre (activités de la communauté, existantes). Aucun espace ni navigation séparés : menu et barre découlent des permissions (D132).
 
 ## Contenu : bloc « Activité » (D194)
-- Schéma : `packages/shared/src/practice.ts` (`practiceActivitySchema`, 7 types, `gradePractice`, `practicePrintLines`). Nœud de leçon `{ type: 'practice', attrs: { activity } }` (`lesson-content.ts`).
+- Schéma : `packages/shared/src/learning/practice.ts` (`practiceActivitySchema`, 7 types, `gradePractice`, `practicePrintLines`). Nœud de leçon `{ type: 'practice', attrs: { activity } }` (`lesson-content.ts`).
 - Éditeur : menu « Bloc pédagogique » → « Activité d'entraînement » ; formulaire simple par type (`components/practice/practice-form.tsx`), aperçu dans le rendu apprenant sans enregistrement ; nœud Tiptap atomique modifiable (`practice-node.tsx`). L'activité n'est insérée qu'une fois valide.
 - Rendu apprenant : repliée dans la lecture intégrale, en séquence propre en mode Découverte (démarrage direct). Impression et PDF : exercice sans réponse.
-- Banque dérivée : `packages/shared/src/practice-bank.ts` (listes numérotées, citations, « À retenir »), clés stables par empreinte du texte.
+- Banque dérivée : `packages/shared/src/learning/practice-bank.ts` (listes numérotées, citations, « À retenir »), clés stables par empreinte du texte.
 
 ## Moteur de jeux (D198)
 - Lecteurs par type : registre `PLAYERS` (`components/practice/activity-runner.tsx`), un composant par type, sans glisser-déposer obligatoire (boutons, clavier).

@@ -1,4 +1,4 @@
-import type { LessonBlock, LessonDocument, LessonInline } from './lesson-content.js';
+import type { LessonBlock, LessonDocument, LessonInline } from '../modules/lesson-content.js';
 import type { PracticeActivity } from './practice.js';
 
 /**

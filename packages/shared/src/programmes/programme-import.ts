@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { userSummarySchema } from './api.js';
+import { userSummarySchema } from '../core/api.js';
 
 // Import du programme annuel : moteur commun aux sources Markdown et Excel (.xlsx).
 // Chaîne : tableau source → correspondance des colonnes → normalisation → validation, ici (fonctions

@@ -1,6 +1,6 @@
 # Moteur de quiz
 
-Un seul moteur pour les questions, tentatives, corrections et résultats (`packages/shared/src/grading.ts`, `apps/api/src/modules/evaluations/`). Workflow de rédaction et d'approbation : [FEATURES/EVALUATION_WORKFLOW.md](EVALUATION_WORKFLOW.md).
+Un seul moteur pour les questions, tentatives, corrections et résultats (`packages/shared/src/evaluations/grading.ts`, `apps/api/src/modules/evaluations/`). Workflow de rédaction et d'approbation : [FEATURES/EVALUATION_WORKFLOW.md](EVALUATION_WORKFLOW.md).
 
 ## Types de questions
 | Type | Correction |

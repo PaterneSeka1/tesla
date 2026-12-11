@@ -60,7 +60,7 @@ Exemple (né le 27 octobre 2008) : noviciat le 27/10/2026, apprentissage le 27/1
 
 **Données héritées** : les étapes officielles enregistrées avant D173 restent en base et dans l'historique de la fiche (« Décisions antérieures ») ; elles ne sont plus affichées comme étape actuelle. La migration n'attribue aucune étape.
 
-## Moteur de calcul (`packages/shared/src/age-progression.ts`)
+## Moteur de calcul (`packages/shared/src/progression/age-progression.ts`)
 Fonctions pures, déterministes, sur des dates civiles « AAAA-MM-JJ » :
 - `civilDateAt(instant)` : date civile à Abidjan (`Africa/Abidjan`), jamais celle du serveur ou du navigateur.
 - `ageOn(naissance, date)` : âge révolu (anniversaires atteints).

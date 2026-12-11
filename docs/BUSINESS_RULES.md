@@ -8,7 +8,7 @@
 
 ## Rôles et permissions
 
-> **Gouvernance 2026-10-30 (D132)** : la colonne « Chef » vaut pour **tout membre de l'encadrement** (avec ou sans fonction, adjoint et assistants compris) ; la colonne « Responsable » pour le **responsable plein en fonction**, désigné par l'administrateur. Aucun mandat, aucune délégation. Rôles et permissions restent internes et ne sont jamais affichés. Matrice de référence : `packages/shared/src/permissions.ts`.
+> **Gouvernance 2026-10-30 (D132)** : la colonne « Chef » vaut pour **tout membre de l'encadrement** (avec ou sans fonction, adjoint et assistants compris) ; la colonne « Responsable » pour le **responsable plein en fonction**, désigné par l'administrateur. Aucun mandat, aucune délégation. Rôles et permissions restent internes et ne sont jamais affichés. Matrice de référence : `packages/shared/src/core/permissions.ts`.
 
 | Action | Routier | Chef | Responsable |
 | --- | :---: | :---: | :---: |
@@ -44,7 +44,7 @@
 | Accorder / révoquer un déblocage individuel | — | — | ✅ |
 | Valider officiellement un acquis | — | — | ✅ |
 
-Le responsable plein détient toutes les permissions de l'encadrement (matrice `packages/shared/src/permissions.ts`) : il rédige, prépare le papier et corrige avec son unique compte, dans l'espace unique `/encadrement` (D105). Navigation : [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md).
+Le responsable plein détient toutes les permissions de l'encadrement (matrice `packages/shared/src/core/permissions.ts`) : il rédige, prépare le papier et corrige avec son unique compte, dans l'espace unique `/encadrement` (D105). Navigation : [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md).
 | Consulter sa propre progression | ✅ | — | — |
 | Consulter la progression des routiers | — | ✅ | ✅ |
 | Gérer les comptes | — | — | ✅ (à confirmer) |

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { userSummarySchema } from './api.js';
+import { userSummarySchema } from '../core/api.js';
 import {
   ageProgressionSchema,
   ageRuleSetSchema,
@@ -8,7 +8,7 @@ import {
 } from './age-progression.js';
 import { scoutRefSchema } from './progression.js';
 import { pathwayStepSchema, priorStageRecognitionSchema } from './prior-stages.js';
-import { stageSummarySchema } from './scouts.js';
+import { stageSummarySchema } from '../scouts/scouts.js';
 
 // Parcours individuel : étape actuelle calculée selon l'âge (D173), modules de l'étape,
 // rattrapages, modules acquis. Voir docs/FEATURES/PROGRESSION_PAR_AGE.md et docs/FEATURES/RATTRAPAGE.md.

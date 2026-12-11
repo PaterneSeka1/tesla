@@ -5,7 +5,7 @@ import {
   MAX_LYRIC_SEGMENTS,
   timelineIssues,
 } from './lyrics.js';
-import { type PracticeActivity, practiceActivitySchema } from './practice.js';
+import { type PracticeActivity, practiceActivitySchema } from '../learning/practice.js';
 
 /**
  * Contenu structuré d'une leçon : document au format ProseMirror/Tiptap (JSON), jamais du HTML.

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { userSummarySchema } from './api.js';
-import { LEADER_FUNCTIONS } from './roles.js';
+import { userSummarySchema } from '../core/api.js';
+import { LEADER_FUNCTIONS } from '../core/roles.js';
 
 // Encadrement : fonctions désignées par l'administrateur (D132, docs/FEATURES/ENCADREMENT.md).
 // Aucune année scoute, aucune reconduction, aucune délégation.

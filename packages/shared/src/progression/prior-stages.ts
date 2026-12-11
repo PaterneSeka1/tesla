@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { userSummarySchema } from './api.js';
+import { userSummarySchema } from '../core/api.js';
 import {
   type AgeProgression,
   type AgeRuleSetSnapshot,
@@ -11,7 +11,7 @@ import {
   priorStageInputSchema,
   type StageAdmissionIssue,
   stageSummarySchema,
-} from './scouts.js';
+} from '../scouts/scouts.js';
 
 // Parcours officiel d'un routier (D181). Quatre notions distinctes, jamais confondues :
 // 1. étape actuelle : calculée selon l'âge (D173), exception de secours éventuelle (D176) ;

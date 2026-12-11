@@ -5,7 +5,7 @@ Décisions : D132–D134 (remplacent D105 et la partie « délégations » de D9
 ## Principe
 TESLA est **une seule application**. L'utilisateur ne choisit jamais d'espace et ne voit jamais de rôle technique (`ROUTIER`, `ENCADREMENT`, `ADMINISTRATEUR`), de libellé de permission, de mandat ni de délégation. Ce qu'il voit — entrées du menu, pages, blocs de l'accueil — découle uniquement de ses **permissions effectives** (`/auth/me` → `permissions`), calculées par l'API à chaque requête à partir du rôle d'accès interne et de la fonction d'encadrement en cours.
 
-La navigation web n'est qu'un confort d'affichage ; l'API reste l'autorité (garde de session globale + `assertCan`, `apps/api/src/common/permissions.ts`, matrice `packages/shared/src/permissions.ts`).
+La navigation web n'est qu'un confort d'affichage ; l'API reste l'autorité (garde de session globale + `assertCan`, `apps/api/src/common/permissions.ts`, matrice `packages/shared/src/core/permissions.ts`).
 
 Source unique côté web : `apps/web/src/lib/navigation.ts` (tests : `navigation.test.ts`).
 

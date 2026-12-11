@@ -12,7 +12,7 @@ Dernière mise à jour : 2026-11-24 (référentiel `2026.3` : alerte des rattrap
 | « BASE DU SCOUTISME » (6 pages) | `docs/sources/BASE DU SCOUTISME.pdf` | Définition, histoire, loi, principes, méthode, Morse | Document de découverte, pas un référentiel de progression. Importé en brouillons M01–M04. |
 | Découpage éditorial | `docs/sources/Nikola_Tesla_Modules_Scoutisme.md` | Proposition de modules et d'étapes suggérées | Explicitement « brouillon à valider ». |
 | Règles métier fournies par le responsable | Mission de refonte du 2026-10-29 | Noviciat d'un mois à compter du 18e anniversaire ; sortie de la branche le jour du 21e anniversaire ; reconduction illimitée du responsable plein ; un seul plein à la fois ; fonctions plein / adjoint / assistant | À rapprocher du manuel dès qu'il est fourni. |
-| Étapes et flots | `packages/shared/src/progression.ts` (`PROGRESSION_STAGES`) | Noviciat (flot gris), Apprentissage (flot marron), Compagnonnage (flot routier), Départ routier (étoile or) | Repris des phases précédentes ; libellés à confirmer sur le manuel. |
+| Étapes et flots | `packages/shared/src/progression/progression.ts` (`PROGRESSION_STAGES`) | Noviciat (flot gris), Apprentissage (flot marron), Compagnonnage (flot routier), Départ routier (étoile or) | Repris des phases précédentes ; libellés à confirmer sur le manuel. |
 
 ## 2. Matrice de traçabilité
 

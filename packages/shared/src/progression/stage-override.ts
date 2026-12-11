@@ -5,9 +5,9 @@ import {
   MEMBERSHIP_STATUSES,
   THEORETICAL_STAGE_REASONS,
 } from './age-progression.js';
-import { userSummarySchema } from './api.js';
+import { userSummarySchema } from '../core/api.js';
 import { scoutRefSchema } from './progression.js';
-import { stageSummarySchema } from './scouts.js';
+import { stageSummarySchema } from '../scouts/scouts.js';
 
 // Correction exceptionnelle de l'étape (procédure de secours, D176). La progression par l'âge reste
 // la règle : une exception est temporaire, motivée, historisée, réservée au responsable plein en

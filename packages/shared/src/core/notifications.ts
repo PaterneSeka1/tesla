@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { compareCivilDates, daysBetween } from './age-progression.js';
+import { compareCivilDates, daysBetween } from '../progression/age-progression.js';
 
 // Notifications de la plateforme et rappels de rattrapage (D192). Voir docs/FEATURES/RATTRAPAGE.md.
 

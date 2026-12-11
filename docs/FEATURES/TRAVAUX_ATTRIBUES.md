@@ -38,7 +38,7 @@ quotidien, échéance dans les 48 h, une seule fois par échéance). Clés de d�
 | `POST /assignments`, `POST /assignments/:id/due`, `POST /assignments/:id/cancel` | `assignment.manage` |
 | `GET /me/assignments`, `POST /me/assignments/:id/submit` | `assignment.own` |
 
-Contrats : `packages/shared/src/assignments.ts`. Migration additive
+Contrats : `packages/shared/src/learning/assignments.ts`. Migration additive
 `20261211090000_learning_assignments` (**non appliquée** à une base réelle).
 
 ### Écrans

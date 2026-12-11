@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from './api.js';
+import { paginationQuerySchema, searchQuerySchema, userSummarySchema } from '../core/api.js';
 import {
   answerOptionSchema,
   editorQuestionSchema,
   evaluationModuleRefSchema,
 } from './evaluation-authoring.js';
 import { QUESTION_TYPES } from './grading.js';
-import { stageSummarySchema, teamRefSchema } from './scouts.js';
+import { stageSummarySchema, teamRefSchema } from '../scouts/scouts.js';
 import { ATTEMPT_STATUSES, EVALUATION_MODES } from './evaluation-enums.js';
 
 export * from './evaluation-enums.js';
