@@ -140,13 +140,7 @@ export function shortDeadline(dueAtIso: string): string {
 
 /** Statut de tentative (sous-ensemble utile) pour dériver l'état. */
 type LinkedAttemptStatus =
-  | 'PREPAREE'
-  | 'EN_COURS'
-  | 'A_CORRIGER'
-  | 'SOUMISE'
-  | 'VALIDEE'
-  | 'REFUSEE'
-  | 'ANNULEE';
+  'PREPAREE' | 'EN_COURS' | 'A_CORRIGER' | 'SOUMISE' | 'VALIDEE' | 'REFUSEE' | 'ANNULEE';
 
 /** État présenté (pur, partagé et testé). */
 export function assignmentState(

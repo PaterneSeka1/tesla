@@ -106,7 +106,10 @@ function CreateDialog({ scoutId, hasAccount }: { scoutId: string; hasAccount: bo
   const [failure, setFailure] = useState<string | null>(null);
   const deadline = useDeadlineFields('assign');
   const modules = useQuery(catalogQueryOptions({ pageSize: 100 }));
-  const moduleDetail = useQuery({ ...catalogModuleQueryOptions(moduleSlug), enabled: !!moduleSlug });
+  const moduleDetail = useQuery({
+    ...catalogModuleQueryOptions(moduleSlug),
+    enabled: !!moduleSlug,
+  });
   const evaluations = useQuery(
     editorEvaluationsQueryOptions({ status: 'published', pageSize: 100 }),
   );
