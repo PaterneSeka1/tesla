@@ -10,7 +10,7 @@ import {
   readLessonDraft,
   sameLessonContent,
   writeLessonDraft,
-} from '@/lib/lesson-drafts';
+} from '@/lib/modules/lesson-drafts';
 
 /**
  * États de l'enregistrement automatique d'une leçon :

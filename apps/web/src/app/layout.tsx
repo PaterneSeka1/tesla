@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import { Providers } from '@/components/providers';
 import { InstallPrompt } from '@/components/pwa/install-prompt';
-import { ServiceWorkerRegistration } from '@/components/service-worker-registration';
+import { ServiceWorkerRegistration } from '@/components/pwa/service-worker-registration';
 import { INSTALL_CAPTURE_SCRIPT } from '@/lib/pwa-install';
 import {
   SITE_DESCRIPTION,

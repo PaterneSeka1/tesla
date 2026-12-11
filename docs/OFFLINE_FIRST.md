@@ -23,9 +23,9 @@ Service worker (public/sw.js) : coquilles HTML, charges RSC, ressources statique
 | Écritures différées | `lib/api/client.ts` (`apiSend(…, offline)`), `lib/offline/operations.ts` | Écriture rejouable avec identifiant d'opération ; sans réseau, enregistrée dans la file. |
 | Session | `lib/api/auth.ts` (`meQueryOptions`), `components/auth/session-gate.tsx` | Sans réseau : identité locale vérifiée lors d'une connexion précédente. |
 | Préparation | `lib/offline/preparation.ts`, page **Cet appareil** (`/appareil`) | Téléchargement des données autorisées et des pages. |
-| Moteur | `components/offline-runtime.tsx` | Envois dus, retour du réseau, premier plan, déverrouillage. |
+| Moteur | `components/offline/offline-runtime.tsx` | Envois dus, retour du réseau, premier plan, déverrouillage. |
 | Indicateur | `components/offline/device-status.tsx` | Hors connexion, modifications en attente, conflits, date des données, mise à jour. |
-| Mises à jour | `components/service-worker-registration.tsx`, `lib/offline/app-update.ts` | Nouvelle version proposée, jamais forcée. |
+| Mises à jour | `components/pwa/service-worker-registration.tsx`, `lib/offline/app-update.ts` | Nouvelle version proposée, jamais forcée. |
 | API | `apps/api/src/common/idempotency.interceptor.ts`, modèle `ClientOperation` | Rejeu sans doublon, réservation, conflits. |
 
 TanStack Query reste le gestionnaire d'état ; son cache mémoire n'est pas la base locale. Les requêtes s'exécutent en `networkMode: 'always'` : c'est `apiFetch` qui choisit réseau ou copie locale.

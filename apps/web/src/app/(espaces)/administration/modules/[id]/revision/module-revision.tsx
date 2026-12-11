@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useSessionUser } from '@/components/auth/session-gate';
 import { RequirePermission } from '@/components/auth/require-permission';
 import { BackLink } from '@/components/back-link';
-import { safeReturnPath } from '@/lib/module-list-params';
+import { safeReturnPath } from '@/lib/modules/module-list-params';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { CommentDialog } from '@/components/modules/comment-dialog';
 import { ModuleHistory } from '@/components/modules/module-history';

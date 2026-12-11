@@ -25,13 +25,13 @@ import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { resolveImageSrc } from '@/lib/api/assets';
 import { prefersReducedMotion } from '@/lib/preferences';
-import { useModalFocus } from '@/lib/use-modal-focus';
+import { useModalFocus } from '@/hooks/use-modal-focus';
 import {
   downloadLocalAudio,
   localAudioSize,
   readLocalAudio,
   removeLocalAudio,
-} from '@/lib/reference-media';
+} from '@/lib/modules/reference-media';
 import { cn } from '@/lib/utils';
 import { useWakeLock } from '@/lib/wake-lock';
 

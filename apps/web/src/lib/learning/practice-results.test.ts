@@ -1,7 +1,7 @@
 import { OPERATION_ERROR_CODES } from '@tesla/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from './api/client';
-import { OfflineQueuedError } from './offline/operations';
+import { ApiError } from '@/lib/api/client';
+import { OfflineQueuedError } from '@/lib/offline/operations';
 
 const sent = vi.hoisted(() => ({
   calls: [] as unknown[],
@@ -15,7 +15,7 @@ const vault = vi.hoisted(() => ({
   records: new Map<string, unknown>(),
   fail: false,
 }));
-vi.mock('./offline/vault', () => ({
+vi.mock('@/lib/offline/vault', () => ({
   readRecord: async (id: string) =>
     vault.records.has(`${vault.owner}:${id}`)
       ? { value: structuredClone(vault.records.get(`${vault.owner}:${id}`)), revision: 1 }
@@ -31,7 +31,7 @@ vi.mock('./offline/vault', () => ({
       .map((key) => key.slice(`${vault.owner}:`.length)),
 }));
 vi.mock('./game-session', () => ({ vaultOpenFor: async (user: string) => vault.owner === user }));
-vi.mock('./api/practice', () => ({
+vi.mock('@/lib/api/practice', () => ({
   sendPracticeResult: async (input: unknown) => {
     sent.calls.push(input);
     sent.storedAtSend.push(vault.records.size + window.sessionStorage.length);

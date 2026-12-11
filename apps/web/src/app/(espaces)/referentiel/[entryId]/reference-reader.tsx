@@ -23,7 +23,7 @@ import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { BackLink } from '@/components/back-link';
-import { DownloadModuleButton } from '@/components/download-module-button';
+import { DownloadModuleButton } from '@/components/offline/download-module-button';
 import { EmptyState } from '@/components/empty-state';
 import { LessonContent } from '@/components/modules/lesson-content';
 import { QueryError, TableSkeleton } from '@/components/query-state';

@@ -1,4 +1,4 @@
-import { HomeDashboard } from '@/components/home-dashboard';
+import { HomeDashboard } from '@/components/home/home-dashboard';
 
 /** Accueil : chaque bloc porte son propre titre (aucun titre « Accueil » répété). */
 export default function Page() {

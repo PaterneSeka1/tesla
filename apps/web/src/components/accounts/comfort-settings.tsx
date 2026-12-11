@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toaster';
 import { feedback } from '@/lib/feedback';
 import { userCan } from '@/lib/navigation';
-import { resetOnboarding } from '@/lib/onboarding';
+import { resetOnboarding } from '@/lib/learning/onboarding';
 import { usePreferences, writePreferences } from '@/lib/preferences';
 
 const noop = () => () => {};

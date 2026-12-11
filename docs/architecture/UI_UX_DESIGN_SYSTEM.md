@@ -64,7 +64,7 @@ Police système (aucune police distante : build hors réseau, VPS léger). La de
 | Badges de statut | `components/progression/status-badges.tsx`, `module-status-badge.tsx`, `attempt-status-badge.tsx` | Statut toujours en texte, jamais par la couleur seule |
 | `BackLink` | `components/back-link.tsx` | Retour à la liste ou au module |
 
-Utilitaires : `formatDate`, `formatDateTime`, `formatMonth`, `formatBytes` (`lib/format.ts`) ; `monthGrid`, `addMonths`, `programmeOverview` (`lib/calendar.ts`) ; `useDebouncedValue` (`lib/use-debounced-value.ts`).
+Utilitaires : `formatDate`, `formatDateTime`, `formatMonth`, `formatBytes` (`lib/format.ts`) ; `monthGrid`, `addMonths`, `programmeOverview` (`lib/calendar.ts`) ; `useDebouncedValue` (`hooks/use-debounced-value.ts`).
 
 Règle : avant de créer un composant, chercher l'existant. Un seul composant par usage.
 

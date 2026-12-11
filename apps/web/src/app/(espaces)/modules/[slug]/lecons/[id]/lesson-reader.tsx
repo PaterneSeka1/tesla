@@ -33,7 +33,12 @@ import { feedback } from '@/lib/feedback';
 import { formatDuration } from '@/lib/format';
 import { userCan } from '@/lib/navigation';
 import { OfflineQueuedError } from '@/lib/offline/operations';
-import { readerMode, readerSection, saveReaderMode, saveReaderSection } from '@/lib/reader-state';
+import {
+  readerMode,
+  readerSection,
+  saveReaderMode,
+  saveReaderSection,
+} from '@/lib/learning/reader-state';
 
 /**
  * Lecteur de cours en mode concentration (D195) : ni menu ni barre, un bouton de retour, une

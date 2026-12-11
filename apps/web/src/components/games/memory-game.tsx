@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { feedback } from '@/lib/feedback';
-import { type GameSession } from '@/lib/game-session';
-import { type BankEntry, entryId } from '@/lib/games';
+import { type GameSession } from '@/lib/learning/game-session';
+import { type BankEntry, entryId } from '@/lib/learning/games';
 import { cn } from '@/lib/utils';
 
 interface MemoryCard {

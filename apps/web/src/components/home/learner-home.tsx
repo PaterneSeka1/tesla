@@ -25,10 +25,10 @@ import { catalogModuleQueryOptions } from '@/lib/api/modules';
 import { myPathwayQueryOptions } from '@/lib/api/pathway';
 import { journalQueryOptions, practiceBankQueryOptions } from '@/lib/api/practice';
 import { formatDate } from '@/lib/format';
-import { homeSuggestion, nextAdventure } from '@/lib/home';
-import { dueInBank, flattenBank, gameMode, isPlayable } from '@/lib/games';
+import { homeSuggestion, nextAdventure } from '@/lib/learning/home';
+import { dueInBank, flattenBank, gameMode, isPlayable } from '@/lib/learning/games';
 import { userCan } from '@/lib/navigation';
-import { onboardingDone, markOnboardingDone } from '@/lib/onboarding';
+import { onboardingDone, markOnboardingDone } from '@/lib/learning/onboarding';
 import { cn } from '@/lib/utils';
 
 /** Dernière leçon ouverte sur cet appareil (coffre chiffré), `undefined` pendant la lecture. */

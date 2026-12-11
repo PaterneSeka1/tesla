@@ -13,7 +13,7 @@ Apprendre (lecteur), jouer (défis), vivre (activités de la communauté, exista
 
 ## Moteur de jeux (D198)
 - Lecteurs par type : registre `PLAYERS` (`components/practice/activity-runner.tsx`), un composant par type, sans glisser-déposer obligatoire (boutons, clavier).
-- Modes : registre `GAME_MODES` (`apps/web/src/lib/games.ts`) ; moteurs `sequence`, `ascension`, `memory` (`components/games/`). Ajouter un mode = une entrée du registre.
+- Modes : registre `GAME_MODES` (`apps/web/src/lib/learning/games.ts`) ; moteurs `sequence`, `ascension`, `memory` (`components/games/`). Ajouter un mode = une entrée du registre.
 - Écran de fin : ce qui est fait, ce qui est à revoir (au plus 4 lignes), récompense réellement obtenue, « Continuer » / « Recommencer ».
 
 ## Récompenses et révisions (D196, D197)
@@ -27,15 +27,15 @@ Apprendre (lecteur), jouer (défis), vivre (activités de la communauté, exista
 - Fin de halte : enregistrement serveur de la lecture (une fois), halte suivante, sommaire, halte précédente.
 
 ## Accueil et navigation (D199, D200)
-- Accueil apprenant : `components/home/learner-home.tsx`, règles `lib/home.ts` (testées).
+- Accueil apprenant : `components/home/learner-home.tsx`, règles `lib/learning/home.ts` (testées).
 - Barre inférieure apprenant : Accueil, Cours, Défis, Parcours (ou Évaluations pour l'adulte), Plus.
 - Carte d'aventure : `components/modules/adventure-trail.tsx`.
 
 ## Fiabilité des résultats (D201)
 - Tentative = identifiant créé sur l'appareil + empreinte du contenu ; rejouée, elle renvoie le résultat enregistré (`practice_attempts`, ajout seul). Contenu modifié : `stale`, conservé, non compté.
-- Envoi : `lib/practice-results.ts` (états nommés, « Réessayer », renvoi au retour du réseau) ; parties : `lib/game-session.ts` (coffre chiffré du compte, sinon onglet).
+- Envoi : `lib/learning/practice-results.ts` (états nommés, « Réessayer », renvoi au retour du réseau) ; parties : `lib/learning/game-session.ts` (coffre chiffré du compte, sinon onglet).
 - Badges enregistrés une fois (`learning_badges`) ; leçons identifiées par `lesson_key`.
-- Disponibilité des jeux : `isPlayable` (`lib/games.ts`), seule source pour l'accueil, les défis et les modules.
+- Disponibilité des jeux : `isPlayable` (`lib/learning/games.ts`), seule source pour l'accueil, les défis et les modules.
 
 ## Hors ligne
 - Banque et carnet passent par `apiFetch` (copie chiffrée) et sont préparés avec l'appareil (`preparation.ts`), pages `/defis/*` comprises.
@@ -53,7 +53,7 @@ Apprendre (lecteur), jouer (défis), vivre (activités de la communauté, exista
 Risques traités : score falsifié (recorrection), XP dupliqués (index unique, test de rejeu), contenu non publié (banque issue des seules versions publiées, test), corrigé officiel (jamais lu), XSS (texte seul, schéma en liste blanche), événement d'un autre compte (identité de session uniquement).
 
 ## Tests
-- Unitaires : `apps/web/src/lib/practice.test.ts`, `home.test.ts`, `components/modules/lesson-sections.test.ts`, `navigation.test.ts`.
+- Unitaires : `apps/web/src/lib/learning/practice.test.ts`, `home.test.ts`, `components/modules/lesson-sections.test.ts`, `navigation.test.ts`.
 - Intégration (PostgreSQL) : `apps/api/test/practice.int-spec.ts`.
 - Navigateur : `apps/web/test/immersive.browser.mjs` (fixture `apps/api/test/immersive-browser-fixture.mts`) ; `accessibilite.browser.mjs` étendu aux défis et au carnet.
 

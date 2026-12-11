@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AnswerFeedback, ChoiceButton } from '@/components/practice/kit';
 import { Button } from '@/components/ui/button';
 import { feedback } from '@/lib/feedback';
-import { type GameSession } from '@/lib/game-session';
-import { type AscensionQuestion } from '@/lib/games';
-import { RETRYABLE, type SaveState } from '@/lib/practice-results';
+import { type GameSession } from '@/lib/learning/game-session';
+import { type AscensionQuestion } from '@/lib/learning/games';
+import { RETRYABLE, type SaveState } from '@/lib/learning/practice-results';
 import { cn } from '@/lib/utils';
 import { AscensionLandscape, stageName } from './ascension-landscape';
 

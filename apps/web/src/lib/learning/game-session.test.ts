@@ -6,7 +6,7 @@ const vault = vi.hoisted(() => ({
   records: new Map<string, unknown>(),
   failWrites: false,
 }));
-vi.mock('./offline/vault', () => ({
+vi.mock('@/lib/offline/vault', () => ({
   ensureVaultRestored: async () => {},
   ownerId: () => vault.owner,
   readRecord: async (id: string) =>

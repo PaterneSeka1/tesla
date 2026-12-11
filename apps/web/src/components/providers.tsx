@@ -3,7 +3,7 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Toaster } from '@/components/ui/toaster';
-import { OfflineRuntime } from '@/components/offline-runtime';
+import { OfflineRuntime } from '@/components/offline/offline-runtime';
 import { meQueryOptions } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
 import { applyMotionPreference } from '@/lib/preferences';

@@ -5,11 +5,11 @@ import {
   type PracticeResult,
   type PracticeResultInput,
 } from '@tesla/shared';
-import { ApiError } from './api/client';
-import { sendPracticeResult } from './api/practice';
+import { ApiError } from '@/lib/api/client';
+import { sendPracticeResult } from '@/lib/api/practice';
 import { vaultOpenFor } from './game-session';
-import { OfflineQueuedError } from './offline/operations';
-import { deleteRecord, readRecord, recordIds, writeRecord } from './offline/vault';
+import { OfflineQueuedError } from '@/lib/offline/operations';
+import { deleteRecord, readRecord, recordIds, writeRecord } from '@/lib/offline/vault';
 
 /**
  * Résultats d'entraînement (D201, D204) : jamais de perte silencieuse.

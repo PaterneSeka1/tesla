@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 1. Présentation | Titre, description, étape recommandée, objectifs ; « Informations complémentaires » repliées (catégorie, caractère obligatoire, source officielle, thème, durée, prérequis) ; textes fondamentaux cités et collaborateurs en sections repliables | `ModuleMetadataForm`, `TextsPanel`, `CollaboratorsPanel` |
 | 2. Contenu | Espace de rédaction des leçons (deux zones) ; « Ressources et documents » repliable | `LessonsPanel`, `LessonEditor`, `ResourcesPanel` |
-| 3. Vérification | Points bloquants, conseils non bloquants, ordre des leçons, accès direct à l'élément (« Corriger »), lien vers l'aperçu | `lib/module-readiness.ts` |
+| 3. Vérification | Points bloquants, conseils non bloquants, ordre des leçons, accès direct à l'élément (« Corriger »), lien vers l'aperçu | `lib/modules/module-readiness.ts` |
 | 4. Soumission | Récapitulatif, conséquences (« Ce qui se passe ensuite »), envoi pour validation | `CommentDialog` → `submitModule` |
 | Historique | Événements et versions (inchangé) | `ModuleHistory` |
 
@@ -25,7 +25,7 @@ Retours du responsable : en `A_CORRIGER` ou `REFUSE`, le motif, la version, l'au
 
 ## 3. Enregistrement automatique (`use-lesson-autosave.ts`, D179)
 
-1. Chaque saisie (titre, durée, contenu) est copiée immédiatement dans un **brouillon local** (`lib/lesson-drafts.ts`, `localStorage`, clé par leçon, révision de référence incluse).
+1. Chaque saisie (titre, durée, contenu) est copiée immédiatement dans un **brouillon local** (`lib/modules/lesson-drafts.ts`, `localStorage`, clé par leçon, révision de référence incluse).
 2. Après **1,5 s d'inactivité**, la leçon est envoyée (`PATCH /editor/lessons/:id` avec la révision de référence). Jamais une requête par frappe ; **un seul envoi à la fois** (une saisie pendant l'envoi déclenche un envoi suivant).
 3. Confirmation du serveur → révision + 1, brouillon retiré (sauf saisie plus récente), « Enregistré à hh:mm ».
 

@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Minus, Plus, SkipForward, X } from 'lucide-r
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import { isInteractiveTarget, useModalFocus } from '@/lib/use-modal-focus';
+import { isInteractiveTarget, useModalFocus } from '@/hooks/use-modal-focus';
 import { cn } from '@/lib/utils';
 import { useWakeLock } from '@/lib/wake-lock';
 import { CeremonyItemView } from './ceremony-view';

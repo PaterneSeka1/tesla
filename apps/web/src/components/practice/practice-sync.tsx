@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSessionUser } from '@/components/auth/session-gate';
 import { userCan } from '@/lib/navigation';
-import { flushPendingResults, nextPendingAt } from '@/lib/practice-results';
+import { flushPendingResults, nextPendingAt } from '@/lib/learning/practice-results';
 
 /**
  * Synchronisation globale des résultats d'entraînement (D204), montée une fois dans le cadre

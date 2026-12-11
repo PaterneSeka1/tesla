@@ -4,7 +4,7 @@ import { CloudOff } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BackLink } from '@/components/back-link';
-import { OfflineAttempt } from '@/components/offline-attempt';
+import { OfflineAttempt } from '@/components/offline/offline-attempt';
 import { TableSkeleton } from '@/components/query-state';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { findLocalAttempt } from '@/lib/offline/attempts';

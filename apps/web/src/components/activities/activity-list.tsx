@@ -38,7 +38,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { activitiesQueryOptions, createActivity } from '@/lib/api/programmes';
 import { formatDate } from '@/lib/format';
-import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 
 const PAGE_SIZE = 20;
 

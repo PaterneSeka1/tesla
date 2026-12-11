@@ -27,9 +27,9 @@ import {
   resolveStepId,
   skipStep,
   startPractice,
-} from '@/lib/expedition';
-import { useGameSession } from '@/lib/game-session';
-import { dueInBank, entryId, flattenBank, gameMode, isPlayable } from '@/lib/games';
+} from '@/lib/learning/expedition';
+import { useGameSession } from '@/lib/learning/game-session';
+import { dueInBank, entryId, flattenBank, gameMode, isPlayable } from '@/lib/learning/games';
 import { userCan } from '@/lib/navigation';
 
 /** Petite scène d'étape : décor symbolique, jamais une information. */

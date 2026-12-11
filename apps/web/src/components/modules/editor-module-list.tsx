@@ -49,7 +49,7 @@ import {
   STATUS_OPTION_LABELS,
   STATUS_OPTIONS,
   toApiQuery,
-} from '@/lib/module-list-params';
+} from '@/lib/modules/module-list-params';
 import { userCan } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { ModuleCards, ModuleTable } from './module-list-items';

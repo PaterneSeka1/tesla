@@ -51,9 +51,9 @@ import {
   updateModuleVersion,
 } from '@/lib/api/modules';
 import { formatDuration } from '@/lib/format';
-import { readLessonDraft } from '@/lib/lesson-drafts';
-import { safeReturnPath } from '@/lib/module-list-params';
-import { moduleReadiness, type ReadinessItem } from '@/lib/module-readiness';
+import { readLessonDraft } from '@/lib/modules/lesson-drafts';
+import { safeReturnPath } from '@/lib/modules/module-list-params';
+import { moduleReadiness, type ReadinessItem } from '@/lib/modules/module-readiness';
 import { userCan } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { CollaboratorsPanel } from './collaborators-panel';

@@ -5,7 +5,7 @@ import { Monitor, Printer, Smartphone } from 'lucide-react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { BackLink } from '@/components/back-link';
-import { safeReturnPath } from '@/lib/module-list-params';
+import { safeReturnPath } from '@/lib/modules/module-list-params';
 import { ModuleStatusBadge } from '@/components/modules/module-status-badge';
 import { ModuleVersionView } from '@/components/modules/module-version-view';
 import { QueryError, TableSkeleton } from '@/components/query-state';

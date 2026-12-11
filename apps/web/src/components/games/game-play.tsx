@@ -9,7 +9,7 @@ import { useSessionUser } from '@/components/auth/session-gate';
 import { EmptyState } from '@/components/empty-state';
 import { QueryError, TableSkeleton } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
-import { recentPlays, rememberPlays, useGameSession } from '@/lib/game-session';
+import { recentPlays, rememberPlays, useGameSession } from '@/lib/learning/game-session';
 import {
   allAscensionQuestions,
   ascensionQuestions,
@@ -22,9 +22,9 @@ import {
   isPlayable,
   pickSession,
   type SelectionContext,
-} from '@/lib/games';
+} from '@/lib/learning/games';
 import { userCan } from '@/lib/navigation';
-import { submitPracticeResult } from '@/lib/practice-results';
+import { submitPracticeResult } from '@/lib/learning/practice-results';
 import {
   type AscensionData,
   AscensionGame,

@@ -4,8 +4,8 @@ import { BookOpen, Flag } from 'lucide-react';
 import Link from 'next/link';
 import { ActivityRunner } from '@/components/practice/activity-runner';
 import { Button } from '@/components/ui/button';
-import { type GameSession } from '@/lib/game-session';
-import { type BankEntry, entryId } from '@/lib/games';
+import { type GameSession } from '@/lib/learning/game-session';
+import { type BankEntry, entryId } from '@/lib/learning/games';
 
 export interface SequenceData {
   /** Activités choisies à l'ouverture, avec la version de leur contenu. */

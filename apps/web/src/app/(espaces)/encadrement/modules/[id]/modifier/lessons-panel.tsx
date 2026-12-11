@@ -27,7 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { addLesson, createModuleVersion, deleteLesson, reorderLessons } from '@/lib/api/modules';
 import { formatDateTime, formatDuration, fullName } from '@/lib/format';
-import { readLessonDraft } from '@/lib/lesson-drafts';
+import { readLessonDraft } from '@/lib/modules/lesson-drafts';
 import { cn } from '@/lib/utils';
 
 /** Champ « Nouvelle leçon » visible (le panneau des leçons existe en version mobile et ordinateur). */

@@ -22,9 +22,9 @@ import { useSessionUser } from '@/components/auth/session-gate';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeading } from '@/components/page-heading';
 import { QueryError, TableSkeleton } from '@/components/query-state';
-import { dueInBank, flattenBank, type GameKey, playableModes } from '@/lib/games';
+import { dueInBank, flattenBank, type GameKey, playableModes } from '@/lib/learning/games';
 import { userCan } from '@/lib/navigation';
-import { flushPendingResults } from '@/lib/practice-results';
+import { flushPendingResults } from '@/lib/learning/practice-results';
 import { AscensionLandscape } from './ascension-landscape';
 import { usePracticeData } from './use-practice-data';
 

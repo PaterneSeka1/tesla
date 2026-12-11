@@ -1,6 +1,6 @@
 import { notebookQueryOptions } from '@/lib/api/notebook';
 import { journalQueryOptions, practiceBankQueryOptions } from '@/lib/api/practice';
-import { GAME_MODES } from '@/lib/games';
+import { GAME_MODES } from '@/lib/learning/games';
 import { type QueryClient } from '@tanstack/react-query';
 import { type SessionUser } from '@tesla/shared';
 import { ApiError, withStrictReads } from '@/lib/api/client';

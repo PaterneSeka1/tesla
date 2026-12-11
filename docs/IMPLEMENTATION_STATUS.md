@@ -8,9 +8,9 @@ Branche `feat/parcours-attributions-medical` (depuis `main` 62ad37e). Décisions
 
 | Domaine | État | Références |
 | --- | --- | --- |
-| Expéditions : étapes par identité de leçon, ordre des exercices figé, « passée » ≠ « faite », migration des progressions | fait | D223, `lib/expedition.ts`, `expeditions/expedition.tsx` |
+| Expéditions : étapes par identité de leçon, ordre des exercices figé, « passée » ≠ « faite », migration des progressions | fait | D223, `lib/learning/expedition.ts`, `expeditions/expedition.tsx` |
 | Lecteur : position par compte et leçon, contexte d'expédition conservé, titre et focus de séquence, fin de lecture confirmée par le serveur (erreur, attente, réessai) | fait | D223, `reader-state.ts`, `lesson-reader.tsx` |
-| Accueil : travail urgent, rattrapage, travail, « Continuer ma révision » vers la prochaine leçon non lue | fait | D223, `lib/home.ts` |
+| Accueil : travail urgent, rattrapage, travail, « Continuer ma révision » vers la prochaine leçon non lue | fait | D223, `lib/learning/home.ts` |
 | Travaux attribués : API, notifications, rappel quotidien, papier, hors ligne, écrans plein et routier | fait | D224 |
 | Fiches médicales consultées par le plein : API, annuaire, détail, audit, exclusion hors ligne, texte au titulaire | fait | D225 |
 | Accessibilité : focus des plein écrans (cérémonie, chant collectif), Espace et flèches laissés aux contrôles, cartes mémo lisibles, mémoire sans retournement minuté, champs obligatoires annoncés, identifiant unique de la vitesse audio, défilement sans animation si demandé, titre de question des évaluations | fait | `use-modal-focus.ts`, composants concernés |
@@ -34,7 +34,7 @@ Suivi détaillé, tests et limites : [TESLA_IMMERSIVE_PROGRESS.md](chantiers/TES
 | Rejeu strict (identité sémantique), activités non notées (prières, mises en situation) | fait | D204, `practice.service.ts` (`sameAttempt`) |
 | Carte d'aventure illustrée, bibliothèque graphique | fait | D205, `adventure-trail.tsx`, `illustrations/scenery.tsx` |
 | Enquêtes, frises datées, mémoire lisible à 320 px | fait | D206 |
-| Expéditions | fait (moteur générique, aucune expédition rédigée à part) | D207, `lib/expedition.ts`, `expeditions/expedition.tsx` |
+| Expéditions | fait (moteur générique, aucune expédition rédigée à part) | D207, `lib/learning/expedition.ts`, `expeditions/expedition.tsx` |
 | Exercices dérivés : aperçu, désactivation | fait | D208, `derived-practice-panel.tsx` |
 | Favoris et notes personnelles | fait — migration `20261127090000_learner_notebook` sur `tesla_test` seulement | D209 |
 | Missions, sessions collectives | **non activées** — décisions attendues | D210, D211 |

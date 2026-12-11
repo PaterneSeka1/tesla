@@ -20,7 +20,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSessionUser } from '@/components/auth/session-gate';
 import { readingPosition } from '@/components/offline/use-offline-images';
-import { DownloadModuleButton } from '@/components/download-module-button';
+import { DownloadModuleButton } from '@/components/offline/download-module-button';
 import { BackLink } from '@/components/back-link';
 import { ResourceList } from '@/components/modules/resource-list';
 import { QueryError, TableSkeleton } from '@/components/query-state';
@@ -37,9 +37,9 @@ import { AdventureTrail } from '@/components/modules/adventure-trail';
 import { journalQueryOptions, practiceBankQueryOptions } from '@/lib/api/practice';
 import { catalogModuleQueryOptions, modulePdfUrl, practicalSheetPdfUrl } from '@/lib/api/modules';
 import { formatDate, formatDuration } from '@/lib/format';
-import { flattenBank, playableModes } from '@/lib/games';
+import { flattenBank, playableModes } from '@/lib/learning/games';
 import { userCan } from '@/lib/navigation';
-import { type ReadingPosition, resumeLesson } from '@/lib/reading-position';
+import { type ReadingPosition, resumeLesson } from '@/lib/learning/reading-position';
 
 export function ModuleDetail() {
   const { slug } = useParams<{ slug: string }>();

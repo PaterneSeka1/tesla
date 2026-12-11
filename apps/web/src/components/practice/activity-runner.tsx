@@ -13,14 +13,14 @@ import { type ComponentType, useCallback, useEffect, useRef, useState } from 're
 import { useSessionUser } from '@/components/auth/session-gate';
 import { Button } from '@/components/ui/button';
 import { feedback } from '@/lib/feedback';
-import { useGameSession } from '@/lib/game-session';
+import { useGameSession } from '@/lib/learning/game-session';
 import { userCan } from '@/lib/navigation';
 import {
   RETRYABLE,
   SAVE_MESSAGES,
   type SaveState,
   submitPracticeResult,
-} from '@/lib/practice-results';
+} from '@/lib/learning/practice-results';
 import { ClozePlayer } from './cloze-player';
 import { FlashcardsPlayer } from './flashcards-player';
 import { InvestigationPlayer } from './investigation-player';

@@ -1,7 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { deleteRecord, ensureVaultRestored, ownerId, putRecord, readRecord } from './offline/vault';
+import {
+  deleteRecord,
+  ensureVaultRestored,
+  ownerId,
+  putRecord,
+  readRecord,
+} from '@/lib/offline/vault';
 
 /**
  * Sauvegarde commune des parties (D201, D204) : partie en cours (identifiant, exercices choisis et

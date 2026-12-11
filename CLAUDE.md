@@ -13,7 +13,7 @@ Next.js 16 (App Router), React 19, Tailwind 4, shadcn/ui, TanStack Query, React 
 
 ## 4. Organisation
 ```
-apps/web          Next.js : src/app (routes), src/components, src/lib
+apps/web          Next.js : src/app (routes), src/components, src/hooks, src/lib (learning, modules, api, offline)
 apps/api          NestJS : src/{config,prisma,health,common,modules}, prisma/
 packages/shared   Schémas Zod + constantes métier (compilé dans dist/)
 packages/config   tsconfig de base, config ESLint

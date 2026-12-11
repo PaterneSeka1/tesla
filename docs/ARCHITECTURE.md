@@ -63,7 +63,12 @@ Règles : contrôleurs légers, logique dans les services, autorisation par `ass
 | `app/(espaces)/` | Parcours personnel (`/accueil`, `/modules`, `/referentiel`, `/evaluations`, `/defis`, `/carnet`, `/progression`, `/mes-*`), encadrement (`/encadrement/*` : rédaction, corrections, distribution), décisions et gestion (`/administration/*`), `/compte`, `/appareil`, `/communaute` |
 | `proxy.ts` | Contrôle optimiste du cookie de session ; relais `/api` en même origine |
 | `components/ui/` | Primitives shadcn/ui |
-| `components/<domaine>/` | Composants par domaine (`modules`, `evaluations`, `practice`, `games`, `pathway`, `progression`, `activities`, `accounts`, `reference`, `offline`, `assignments`…) |
+| `components/` (racine) | Composants transverses : en-têtes, formulaires, états de chargement et d'erreur, pagination, dialogues, `Providers` |
+| `components/<domaine>/` | Composants par domaine (`home`, `modules`, `evaluations`, `practice`, `games`, `expeditions`, `pathway`, `progression`, `activities`, `accounts`, `reference`, `offline`, `pwa`, `assignments`…) |
+| `hooks/` | Hooks React génériques (alias shadcn `@/hooks`) : focus modal, valeur différée |
+| `lib/learning/` | Logique pure de l'apprenant, testée : accueil, expéditions, jeux et parties, envoi des résultats, position de lecture |
+| `lib/modules/` | Logique de la rédaction et de la bibliothèque : brouillons de leçons, filtres de liste, contrôle avant soumission, médias du référentiel |
+| `lib/` (racine) | Socle : `env`, `navigation`, `site`, `format`, `calendar`, préférences, retours haptiques, installation PWA, `utils` (shadcn) |
 | `lib/api/` | `apiFetch` / `apiSend` (client typé, CSRF, erreurs normalisées, copie locale) et `queryOptions` par domaine |
 | `lib/offline/` | Coffre chiffré IndexedDB, dépôt de lecture, file d'opérations, préparation de l'appareil, copies d'évaluation. Voir [OFFLINE_FIRST.md](OFFLINE_FIRST.md) |
 | `lib/navigation.ts` | Menu unique et accès par chemin selon les permissions effectives. Voir [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md) |
