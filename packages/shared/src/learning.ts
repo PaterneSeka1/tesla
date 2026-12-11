@@ -74,6 +74,8 @@ export const bankActivitySchema = z.object({
   /** Empreinte du contenu de l'activité : un résultat n'est compté que sur ce même contenu. */
   fingerprint: z.string(),
   lessonId: z.uuid(),
+  /** Identité stable de la leçon (absente des copies hors ligne antérieures). */
+  lessonKey: z.uuid().optional(),
   lessonTitle: z.string(),
   origin: z.enum(['authored', 'derived']),
   reverent: z.boolean().optional(),

@@ -142,6 +142,13 @@ export const PERMISSIONS = {
    */
   'medicalRecord.own': ['ROUTIER', 'ADULTE', 'ENCADREMENT', 'ADMINISTRATEUR'],
   /**
+   * Consultation des fiches médicales des routiers et des chefs (D225) : responsable plein **en
+   * fonction** seulement, en lecture seule (aucune modification, suppression ni export de la fiche
+   * d'autrui), revérifiée en base à chaque lecture ; chaque consultation est journalisée sans
+   * contenu médical. Jamais l'adjoint, les assistants ni l'administrateur technique.
+   */
+  'medicalRecord.readAny': OFFICIEL,
+  /**
    * Notifications personnelles (D192) : chaque compte consulte et marque lues les siennes, et
    * seulement les siennes (routes `/me/notifications`, aucun identifiant de destinataire).
    */
@@ -156,6 +163,13 @@ export const PERMISSIONS = {
    * consulter son carnet (XP, badges, révisions). Titulaire seul, routes `/me/...`.
    */
   'practice.own': ['ROUTIER', 'ADULTE'],
+  /**
+   * Travaux attribués (D224) : attribuer une leçon et un questionnaire avec une date limite,
+   * modifier l'échéance, annuler, suivre. Responsable plein en fonction seulement (revérifié à
+   * l'écriture). Le destinataire consulte les siens (`assignment.own`).
+   */
+  'assignment.manage': OFFICIEL,
+  'assignment.own': ['ROUTIER'],
   'account.read': ['ADMINISTRATEUR', 'OFFICIEL'],
   'account.manage': ['ADMINISTRATEUR', 'OFFICIEL'],
 } as const satisfies Record<string, readonly AccessLevel[]>;

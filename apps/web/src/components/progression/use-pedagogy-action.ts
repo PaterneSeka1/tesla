@@ -13,6 +13,7 @@ const QUERY_ROOTS = [
   'scouts',
   'pathway',
   'leadership',
+  'assignments',
 ] as const;
 
 /** Écriture enregistrée sur l'appareil, pas encore confirmée par le serveur (D110). */

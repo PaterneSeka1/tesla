@@ -8,11 +8,20 @@ export const NOTIFICATION_KINDS = [
   'RATTRAPAGE_ECHEANCE_PROCHE',
   'RATTRAPAGE_EN_RETARD',
   'ETAPE_NOUVELLE',
+  // Travaux attribués (D224).
+  'TRAVAIL_ATTRIBUE',
+  'TRAVAIL_ECHEANCE_MODIFIEE',
+  'TRAVAIL_ANNULE',
+  'TRAVAIL_RAPPEL',
 ] as const;
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
-export type CatchUpReminderKind = Exclude<NotificationKind, 'ETAPE_NOUVELLE'>;
+/** Rappels de rattrapage seulement : liste explicite, jamais déduite par exclusion (D224). */
+export type CatchUpReminderKind = Extract<
+  NotificationKind,
+  'RATTRAPAGE_ECHEANCE_PROCHE' | 'RATTRAPAGE_EN_RETARD'
+>;
 
 export const notificationSchema = z.object({
   id: z.uuid(),

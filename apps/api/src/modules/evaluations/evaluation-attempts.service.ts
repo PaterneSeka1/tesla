@@ -64,6 +64,12 @@ import {
   type StageContext,
 } from '../progression/computed-stage.js';
 import { effectiveMembership } from '../progression/age-rules.js';
+import {
+  closeOnPaperTransmission,
+  linkAttempt,
+  lockOpenAssignment,
+  versionForNewAttempt,
+} from '../assignments/assignment-link.js';
 import { issueAttemptCode } from './attempt-code.js';
 import { assertTransition } from './attempt-workflow.js';
 import {
@@ -734,7 +740,7 @@ export class EvaluationAttemptsService {
       actor,
       { code: parsedCode },
       'A_CORRIGER',
-      (_tx, attempt) => {
+      async (tx, attempt) => {
         if (attempt.correctionRevision !== correctionRevision) throw correctionConflict();
         if (attempt.mode !== 'PAPIER' || attempt.status !== 'A_CORRIGER') {
           throw invalidAttemptTransition('Seule une copie papier saisie peut être transmise.');
@@ -748,6 +754,8 @@ export class EvaluationAttemptsService {
             message: 'Enregistrez la saisie des réponses avant de la transmettre.',
           });
         }
+        // Travail attribué (D224) : clos avec la date de réalisation déclarée.
+        await closeOnPaperTransmission(tx, attempt.id, attempt.completedAt, actor.userId);
         return {
           data: {
             transmittedAt: new Date(),
@@ -790,6 +798,9 @@ export class EvaluationAttemptsService {
             code: 'CORRECTION_INCOMPLETE',
             message: 'Toutes les réponses libres doivent être notées avant la soumission.',
           });
+        }
+        if (attempt.mode === 'PAPIER' && attempt.transmittedAt === null && attempt.completedAt) {
+          await closeOnPaperTransmission(tx, attempt.id, attempt.completedAt, actor.userId);
         }
         return {
           data: {
@@ -1329,12 +1340,14 @@ async function insertPaperAttempt(
   actor: Actor,
   data: PaperAttemptData,
 ): Promise<EvaluationAttempt> {
+  // Travail attribué (D224) : même règle que la passation connectée (version retenue, échéance).
+  const assignment = await lockOpenAssignment(tx, data.scoutProfileId, data.evaluationId);
   const attempt = await tx.evaluationAttempt.create({
     data: {
       code: await issueAttemptCode(tx, data.now),
       scoutProfileId: data.scoutProfileId,
       evaluationId: data.evaluationId,
-      evaluationVersionId: data.evaluationVersionId,
+      evaluationVersionId: versionForNewAttempt(assignment, data.evaluationVersionId, data.now),
       mode: 'PAPIER',
       status: 'PREPAREE',
       plannedFor: data.plannedFor ? new Date(data.plannedFor) : null,
@@ -1345,6 +1358,7 @@ async function insertPaperAttempt(
   await tx.evaluationAttemptEvent.create({
     data: { attemptId: attempt.id, actorId: actor.userId, fromStatus: null, toStatus: 'PREPAREE' },
   });
+  await linkAttempt(tx, assignment, attempt.id, actor.userId);
   return attempt;
 }
 

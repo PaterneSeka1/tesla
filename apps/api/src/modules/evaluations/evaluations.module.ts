@@ -42,6 +42,6 @@ import { EvaluationWaiversService } from './evaluation-waivers.service.js';
     EvaluationAttemptsService,
     EvaluationWaiversService,
   ],
-  exports: [EvaluationAttemptsService, EvaluationWaiversService],
+  exports: [EvaluationAttemptsService, EvaluationWaiversService, EvaluationSessionsService],
 })
 export class EvaluationsModule {}

@@ -43,6 +43,7 @@ type PublishedRow = Prisma.ModuleVersionGetPayload<{ include: typeof publishedIn
 
 const lessonSummarySelect = {
   id: true,
+  lessonKey: true,
   position: true,
   title: true,
   durationMinutes: true,

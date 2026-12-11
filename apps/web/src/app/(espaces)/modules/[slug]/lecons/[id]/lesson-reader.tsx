@@ -32,6 +32,7 @@ import { sendLessonRead } from '@/lib/api/practice';
 import { feedback } from '@/lib/feedback';
 import { formatDuration } from '@/lib/format';
 import { userCan } from '@/lib/navigation';
+import { OfflineQueuedError } from '@/lib/offline/operations';
 import { readerMode, readerSection, saveReaderMode, saveReaderSection } from '@/lib/reader-state';
 
 /**
@@ -85,23 +86,34 @@ function Reader({
   offlineImages: Record<string, string> | undefined;
 }) {
   const { module, lesson, previous, next, lessonCount } = data;
+  const user = useSessionUser();
   const fromExpedition = useSearchParams().get('expedition') === '1';
+  // Contexte de parcours conservé sur les liens entre haltes (D223).
+  const context = fromExpedition ? '?expedition=1' : '';
+  const lessonRef = lesson.lessonKey ?? lesson.id;
   const sections = useMemo(() => lessonSections(lesson.content), [lesson.content]);
   const canDiscover = sections.length >= 2;
   const [mode, setMode] = useState<'decouverte' | 'integrale'>(() =>
     canDiscover ? readerMode() : 'integrale',
   );
   const [section, setSection] = useState(() =>
-    Math.min(readerSection(lesson.id), sections.length - 1),
+    Math.min(readerSection(user.id, lessonRef), sections.length - 1),
   );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [finished, setFinished] = useState(false);
   const discovering = mode === 'decouverte' && canDiscover;
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const endRef = useRef<HTMLDivElement | null>(null);
-  const reward = useLessonCompletion(module.slug, lesson.id, finished);
+  const completion = useLessonCompletion(module.slug, lesson.id, finished);
+  const sequenceHeading = useRef<HTMLHeadingElement | null>(null);
+  const moved = useRef(false);
 
-  useEffect(() => saveReaderSection(lesson.id, section), [lesson.id, section]);
+  useEffect(() => saveReaderSection(user.id, lessonRef, section), [user.id, lessonRef, section]);
+
+  // Après un changement volontaire de séquence, le focus va au repère « Séquence n sur N ».
+  useEffect(() => {
+    if (moved.current) sequenceHeading.current?.focus();
+  }, [section, finished]);
 
   // Lecture intégrale : la fin de la leçon est atteinte quand son pied entre à l'écran.
   useEffect(() => {
@@ -123,6 +135,7 @@ function Reader({
   };
 
   const go = (delta: 1 | -1) => {
+    moved.current = true;
     setDirection(delta);
     const target = section + delta;
     if (target >= sections.length) {
@@ -175,21 +188,25 @@ function Reader({
       </header>
 
       <article className="space-y-5">
-        {(!discovering || (section === 0 && !finished)) && (
-          <div className="space-y-1">
-            <p className="text-xs font-medium tracking-wide text-tesla-rouge uppercase">
-              Halte {lesson.position + 1} sur {lessonCount}
+        {/* Titre accessible stable : visible au début, conservé pour les aides techniques ensuite. */}
+        <div className={!discovering || (section === 0 && !finished) ? 'space-y-1' : 'sr-only'}>
+          <p className="text-xs font-medium tracking-wide text-tesla-rouge uppercase">
+            Halte {lesson.position + 1} sur {lessonCount}
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-balance text-tesla-bordeaux">
+            {lesson.title}
+          </h1>
+          {lesson.durationMinutes && (
+            <p className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+              <Clock className="size-4" aria-hidden />
+              {formatDuration(lesson.durationMinutes)}
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-balance text-tesla-bordeaux">
-              {lesson.title}
-            </h1>
-            {lesson.durationMinutes && (
-              <p className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                <Clock className="size-4" aria-hidden />
-                {formatDuration(lesson.durationMinutes)}
-              </p>
-            )}
-          </div>
+          )}
+        </div>
+        {discovering && (
+          <h2 ref={sequenceHeading} tabIndex={-1} className="sr-only">
+            {finished ? 'Fin de la halte' : `Séquence ${section + 1} sur ${sections.length}`}
+          </h2>
         )}
 
         {discovering ? (
@@ -239,7 +256,7 @@ function Reader({
         <nav aria-label="Séquences" className="flex items-center justify-between gap-2 pb-4">
           {section === 0 && previous ? (
             <Button asChild variant="ghost">
-              <Link href={`/modules/${module.slug}/lecons/${previous.id}`}>
+              <Link href={`/modules/${module.slug}/lecons/${previous.id}${context}`}>
                 <ArrowLeft aria-hidden />
                 Halte précédente
               </Link>
@@ -265,11 +282,11 @@ function Reader({
         </nav>
       ) : (
         <LessonEnd
-          lessonId={lesson.id}
+          lessonRef={lessonRef}
           moduleSlug={module.slug}
           previous={previous}
           next={next}
-          reward={reward}
+          completion={completion}
           showDone={finished || !discovering}
           onReplay={
             discovering
@@ -290,21 +307,22 @@ function LessonEnd({
   moduleSlug,
   previous,
   next,
-  reward,
+  completion,
   showDone,
   onReplay,
-  lessonId,
+  lessonRef,
 }: {
-  lessonId: string;
+  lessonRef: string;
   moduleSlug: string;
   previous: { id: string; title: string } | null;
   next: { id: string; title: string } | null;
-  reward: RewardSummary | null;
+  completion: LessonCompletion;
   showDone: boolean;
   onReplay?: () => void;
 }) {
   // Halte ouverte depuis une expédition (D207) : la suite naturelle est l'expédition.
   const expedition = useSearchParams().get('expedition') === '1';
+  const reward = completion.reward;
   return (
     <section className="animate-enter space-y-4 rounded-2xl border bg-card p-5 pb-6">
       {showDone && (
@@ -321,10 +339,11 @@ function LessonEnd({
             : `+${reward.xpAwarded} XP`}
         </p>
       )}
+      <CompletionStatus completion={completion} />
       <div className="flex flex-col gap-2 sm:flex-row">
         {expedition ? (
           <Button asChild className="sm:flex-1" autoFocus>
-            <Link href={`/modules/${moduleSlug}/expedition?fait=lesson:${lessonId}`}>
+            <Link href={`/modules/${moduleSlug}/expedition?fait=lesson:${lessonRef}`}>
               Continuer l’expédition
               <ArrowRight aria-hidden />
             </Link>
@@ -354,7 +373,9 @@ function LessonEnd({
         )}
         {previous && (
           <Button asChild variant="ghost">
-            <Link href={`/modules/${moduleSlug}/lecons/${previous.id}`}>
+            <Link
+              href={`/modules/${moduleSlug}/lecons/${previous.id}${expedition ? '?expedition=1' : ''}`}
+            >
               <ArrowLeft aria-hidden />
               Halte précédente
             </Link>
@@ -370,27 +391,82 @@ function LessonEnd({
   );
 }
 
-/** Enregistre la lecture complète une seule fois par affichage (rejouable hors ligne). */
+type CompletionState = 'idle' | 'sending' | 'saved' | 'queued' | 'error';
+
+interface LessonCompletion {
+  state: CompletionState;
+  reward: RewardSummary | null;
+  retry: () => void;
+}
+
+/** État de l'enregistrement de lecture, annoncé sobrement (jamais une sauvegarde non confirmée). */
+function CompletionStatus({ completion }: { completion: LessonCompletion }) {
+  if (completion.state === 'queued')
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Lecture enregistrée sur cet appareil : elle sera envoyée au retour de la connexion.
+      </p>
+    );
+  if (completion.state === 'error')
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+        <span>La lecture n’a pas pu être enregistrée.</span>
+        <Button variant="outline" size="sm" onClick={completion.retry}>
+          Réessayer
+        </Button>
+      </div>
+    );
+  return null;
+}
+
+/**
+ * Enregistre la lecture complète une seule fois par affichage (rejouable hors ligne, D223) :
+ * « envoyé » n'est retenu qu'après confirmation du serveur ou mise en file attestée sur
+ * l'appareil ; une erreur est affichée et peut être relancée (le serveur est idempotent : aucune
+ * double récompense).
+ */
 function useLessonCompletion(
   moduleSlug: string,
   lessonId: string,
   finished: boolean,
-): RewardSummary | null {
+): LessonCompletion {
   const user = useSessionUser();
   const queryClient = useQueryClient();
   const [reward, setReward] = useState<RewardSummary | null>(null);
-  const sent = useRef(false);
+  const [state, setState] = useState<CompletionState>('idle');
+  const [attempt, setAttempt] = useState(0);
+  const inFlight = useRef(false);
+  const allowed = userCan(user, 'practice.own');
   useEffect(() => {
-    if (!finished || sent.current || !userCan(user, 'practice.own')) return;
-    sent.current = true;
-    sendLessonRead({ moduleSlug, lessonId })
+    if (!finished || !allowed || inFlight.current) return;
+    if (state === 'saved' || state === 'queued' || state === 'error') return;
+    inFlight.current = true;
+    // L'état « envoi » est posé dans la chaîne de promesse (jamais dans le corps de l'effet).
+    void Promise.resolve()
+      .then(() => {
+        setState('sending');
+        return sendLessonRead({ moduleSlug, lessonId });
+      })
       .then((result) => {
         setReward(result);
+        setState('saved');
         if (result.newBadges.length > 0) feedback('reward');
         void queryClient.invalidateQueries({ queryKey: ['me', 'journal'] });
       })
-      // Sans réseau : enregistrée sur l'appareil, envoyée plus tard (aucun message nécessaire).
-      .catch(() => {});
-  }, [finished, moduleSlug, lessonId, user, queryClient]);
-  return reward;
+      .catch((error: unknown) => {
+        setState(error instanceof OfflineQueuedError ? 'queued' : 'error');
+      })
+      .finally(() => {
+        inFlight.current = false;
+      });
+    // `attempt` relance l'envoi après une erreur.
+  }, [finished, allowed, moduleSlug, lessonId, queryClient, attempt, state]);
+  return {
+    state,
+    reward,
+    retry: () => {
+      setState('idle');
+      setAttempt((value) => value + 1);
+    },
+  };
 }

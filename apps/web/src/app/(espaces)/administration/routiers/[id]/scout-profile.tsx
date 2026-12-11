@@ -24,6 +24,7 @@ import { formatDate, formatDateTime, fullName } from '@/lib/format';
 import { PedagogicalFile } from './pedagogical-file';
 import { ScoutActions } from './scout-actions';
 import { StageSupervisionSection } from './stage-supervision-section';
+import { AssignmentsSection } from './assignments-section';
 
 /** Information absente : jamais de valeur fictive (D173). */
 function Missing({ children }: { children: React.ReactNode }) {
@@ -201,6 +202,11 @@ export function ScoutProfileView() {
       {!adult && userCan(user, 'catchUp.read') && <PathwaySection scoutId={scout.id} user={user} />}
 
       {!adult && supervise && <StageSupervisionSection scoutId={scout.id} />}
+
+      {/* Travaux attribués (D224) : responsable plein en fonction, routiers actifs seulement. */}
+      {!adult && scout.isActive && userCan(user, 'assignment.manage') && (
+        <AssignmentsSection scoutId={scout.id} hasAccount={!!scout.account} />
+      )}
 
       {pedagogy && <PedagogicalFile scoutId={scout.id} evaluationsOnly={adult} />}
     </>

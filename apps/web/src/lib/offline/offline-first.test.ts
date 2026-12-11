@@ -42,6 +42,8 @@ describe('dépôt local', () => {
       '/scouts/x/stage-supervision',
       '/scouts/x/stage-overrides/preview',
       '/stage-overrides/x/lift',
+      '/medical-records/holders?filter=TOUS',
+      '/medical-records/holders/00000000-0000-0000-0000-000000000000',
     ])
       expect(isCacheablePath(path)).toBe(false);
     expect(isCacheablePath('/scouts/x')).toBe(true);

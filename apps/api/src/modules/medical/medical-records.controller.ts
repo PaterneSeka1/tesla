@@ -5,7 +5,10 @@ import {
   Get,
   Header,
   HttpCode,
+  Param,
+  ParseUUIDPipe,
   Put,
+  Query,
   Res,
   StreamableFile,
 } from '@nestjs/common';
@@ -23,6 +26,8 @@ import {
 } from '@nestjs/swagger';
 import {
   deleteMedicalRecordInputSchema,
+  type MedicalDirectory,
+  medicalDirectorySchema,
   type MedicalRecord,
   medicalRecordSchema,
   saveMedicalRecordInputSchema,
@@ -97,5 +102,41 @@ export class MedicalRecordsController {
       'Cache-Control': 'no-store',
     });
     return new StreamableFile(buffer);
+  }
+}
+
+/**
+ * Consultation des fiches médicales des routiers et des chefs par le responsable plein en fonction
+ * (D225) : annuaire (état des dossiers, sans détail de santé) et lecture seule d'une fiche. Aucune
+ * écriture, aucune suppression, aucun export d'une fiche tierce. Réponses `no-store`, exclues du
+ * hors ligne côté web.
+ */
+@ApiTags('Fiche médicale')
+@ApiCookieAuth()
+@ApiServiceUnavailableResponse({ description: 'MEDICAL_RECORDS_UNAVAILABLE (clé non configurée)' })
+@Controller('medical-records/holders')
+export class MedicalDirectoryController {
+  constructor(private readonly medical: MedicalRecordsService) {}
+
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Annuaire médical des routiers et des chefs (plein en fonction)' })
+  @ApiOkResponse({ schema: openApiSchema(medicalDirectorySchema) })
+  directory(@CurrentActor() actor: Actor, @Query() query: unknown): Promise<MedicalDirectory> {
+    return this.medical.directory(actor, query);
+  }
+
+  @Get(':userId')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Fiche médicale d’un routier ou d’un chef, en lecture seule (journalisée)',
+  })
+  @ApiOkResponse({ schema: openApiSchema(medicalRecordSchema) })
+  @ApiNotFoundResponse({ description: 'MEDICAL_HOLDER_NOT_FOUND' })
+  read(
+    @CurrentActor() actor: Actor,
+    @Param('userId', new ParseUUIDPipe()) userId: string,
+  ): Promise<MedicalRecord> {
+    return this.medical.readFor(actor, userId);
   }
 }

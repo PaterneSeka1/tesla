@@ -20,6 +20,8 @@ export interface CachedResponse {
 const EXCLUDED_PREFIXES = [
   '/auth/',
   '/me/medical-record',
+  // Fiches médicales consultées par le plein (D225) : jamais sur l'appareil, ni liste ni détail.
+  '/medical-records/',
   // Notifications (D192) : état de lecture tenu par le serveur, jamais rejoué depuis une copie.
   '/me/notifications',
   '/users',

@@ -79,7 +79,7 @@ export class PracticeService {
             title: true,
             theme: true,
             lessons: {
-              select: { id: true, title: true, content: true },
+              select: { id: true, lessonKey: true, title: true, content: true },
               orderBy: { position: 'asc' },
             },
           },
@@ -432,7 +432,7 @@ export class PracticeService {
           select: {
             version: true,
             lessons: {
-              select: { id: true, title: true, content: true },
+              select: { id: true, lessonKey: true, title: true, content: true },
               orderBy: { position: 'asc' },
             },
           },
@@ -619,7 +619,9 @@ function gradeAttempt(
 }
 
 /** Banque d'une version publiée ; une activité hors schéma (contenu ancien altéré) est ignorée. */
-function safeBank(lessons: { id: string; title: string; content: Prisma.JsonValue }[]) {
+function safeBank(
+  lessons: { id: string; lessonKey?: string; title: string; content: Prisma.JsonValue }[],
+) {
   return buildPracticeBank(
     lessons.map((lesson) => ({ ...lesson, content: toLessonDocument(lesson.content) })),
   ).filter((entry) => practiceActivitySchema.safeParse(entry.activity).success);

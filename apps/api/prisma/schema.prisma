@@ -50,7 +50,12 @@ model User {
   offlineDevices OfflineDevice[]
   scoutProfile   ScoutProfile?
   medicalRecord  MedicalRecord?
-  auditLogs      AuditLog[]
+
+  /// Travaux attribués (D224).
+  assignmentsGiven     LearningAssignment[]      @relation("AssignmentAssignedBy")
+  assignmentsCancelled LearningAssignment[]      @relation("AssignmentCancelledBy")
+  assignmentEvents     LearningAssignmentEvent[]
+  auditLogs            AuditLog[]
 
   /// Référentiel scout (D220).
   referenceCategoriesCreated ReferenceCategory[] @relation("ReferenceCategoryCreatedBy")
@@ -246,6 +251,7 @@ model ScoutProfile {
   membershipEvents      RouteMembershipEvent[]
   stageOverrides        StageOverride[]
   priorStages           PriorStageRecognition[]
+  learningAssignments   LearningAssignment[]
 
   @@index([currentStageId])
   @@index([membershipStatus])
@@ -390,6 +396,7 @@ model Evaluation {
   versions         EvaluationVersion[]      @relation("EvaluationVersions")
   attempts         EvaluationAttempt[]
   waivers          EvaluationWaiver[]
+  assignments      LearningAssignment[]
   events           EvaluationVersionEvent[]
 
   @@index([stageId])
@@ -489,6 +496,7 @@ model EvaluationVersion {
   publishedBy     User?                    @relation("EvaluationVersionPublishedBy", fields: [publishedById], references: [id], onDelete: Restrict)
   questionItems   EvaluationQuestion[]
   attempts        EvaluationAttempt[]
+  assignments     LearningAssignment[]
   events          EvaluationVersionEvent[]
 
   @@unique([evaluationId, version])
@@ -646,6 +654,7 @@ model EvaluationAttempt {
   events         EvaluationAttemptEvent[]
   attemptAnswers AttemptAnswer[]
   evidences      CompetencyEvidence[]
+  assignment     LearningAssignment?
 
   /// Prévention des doublons (RM-012) : une seule tentative non clôturée par routier et par évaluation.
   /// Prédicat écrit sous la forme canonique de PostgreSQL pour éviter une fausse dérive du diff Prisma.
@@ -865,6 +874,7 @@ model PedagogicalModule {
   files            StoredFile[]
   /// Rangements dans le référentiel scout (D220).
   referenceEntries ReferenceEntry[]
+  assignments      LearningAssignment[]
 
   @@index([createdById])
   @@map("pedagogical_modules")
@@ -928,6 +938,7 @@ model ModuleVersion {
   evaluationVersions EvaluationVersion[]
   studies            ModuleStudy[]
   textLinks          ModuleTextLink[]
+  assignments        LearningAssignment[]
 
   @@unique([moduleId, version])
   /// Une seule version de travail (non close) par module.
@@ -960,10 +971,11 @@ model ModuleLesson {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  version   ModuleVersion    @relation(fields: [versionId], references: [id], onDelete: Restrict)
-  createdBy User?            @relation("ModuleLessonCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  updatedBy User?            @relation("ModuleLessonUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
-  resources ModuleResource[]
+  version     ModuleVersion        @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  createdBy   User?                @relation("ModuleLessonCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy   User?                @relation("ModuleLessonUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  resources   ModuleResource[]
+  assignments LearningAssignment[]
 
   @@unique([versionId, lessonKey])
   @@index([versionId, position])
@@ -2141,6 +2153,11 @@ enum NotificationKind {
   RATTRAPAGE_ECHEANCE_PROCHE
   RATTRAPAGE_EN_RETARD
   ETAPE_NOUVELLE
+  /// Travaux attribués (D224).
+  TRAVAIL_ATTRIBUE
+  TRAVAIL_ECHEANCE_MODIFIEE
+  TRAVAIL_ANNULE
+  TRAVAIL_RAPPEL
 }
 
 /// Notification personnelle (D192) : affichée dans la fenêtre « Notifications » à la connexion et
@@ -2368,4 +2385,111 @@ model ReferenceEntry {
   @@index([moduleId])
   @@index([createdById])
   @@map("reference_entries")
+}
+
+/// Statut enregistré d'un travail attribué (D224). L'état présenté (à commencer, en cours, échéance
+/// dépassée, remis, corrigé) est dérivé de ce statut, de la tentative liée et de l'échéance.
+enum LearningAssignmentStatus {
+  ACTIVE
+  REMISE
+  ANNULEE
+}
+
+enum LearningAssignmentEventKind {
+  CREEE
+  ECHEANCE_MODIFIEE
+  ANNULEE
+  DEMARREE
+  REMISE
+  REMISE_PAPIER
+  REMISE_HORS_DELAI
+}
+
+enum LearningAssignmentChannel {
+  EN_LIGNE
+  HORS_LIGNE
+  PAPIER
+}
+
+/// Travail attribué (D224) par le responsable plein en fonction à un routier : une leçon précise
+/// (version et identité stable), un questionnaire publié (version figée) et une date limite de
+/// remise. Rattaché au **profil** routier (compte facultatif). La tentative n'est créée qu'au
+/// démarrage réel ; l'attribution ne consomme aucun essai et ne vaut ni dérogation ni acquis.
+/// Jamais supprimé ; l'annulation et les changements d'échéance sont historisés.
+model LearningAssignment {
+  id                  String                     @id @default(uuid(7)) @db.Uuid
+  scoutProfileId      String                     @map("scout_profile_id") @db.Uuid
+  moduleId            String                     @map("module_id") @db.Uuid
+  /// Version du module publiée au moment de l'attribution (contenu de référence du travail).
+  moduleVersionId     String                     @map("module_version_id") @db.Uuid
+  lessonId            String                     @map("lesson_id") @db.Uuid
+  /// Identité pédagogique stable de la leçon (`module_lessons.lesson_key`).
+  lessonKey           String                     @map("lesson_key") @db.Uuid
+  /// Titre au moment de l'attribution (historique lisible, jamais une clé).
+  lessonTitle         String                     @map("lesson_title")
+  evaluationId        String                     @map("evaluation_id") @db.Uuid
+  /// Version publiée du questionnaire retenue : la tentative du travail la conserve.
+  evaluationVersionId String                     @map("evaluation_version_id") @db.Uuid
+  /// Borne exclusive de remise (instant UTC) : réception serveur strictement antérieure exigée.
+  dueAt               DateTime                   @map("due_at") @db.Timestamptz(3)
+  instructions        String?
+  status              LearningAssignmentStatus   @default(ACTIVE)
+  /// Tentative liée au travail (créée au démarrage réel, en ligne, hors ligne ou papier).
+  attemptId           String?                    @unique @map("attempt_id") @db.Uuid
+  /// Réception serveur de la remise (en ligne, hors ligne) ou date de réalisation déclarée (papier).
+  submittedAt         DateTime?                  @map("submitted_at") @db.Timestamptz(3)
+  submissionChannel   LearningAssignmentChannel? @map("submission_channel")
+  /// Fin du travail (remise ou annulation) ; null tant qu'il est ouvert.
+  closedAt            DateTime?                  @map("closed_at") @db.Timestamptz(3)
+  /// Contrôle de concurrence optimiste (prolongation, annulation).
+  revision            Int                        @default(1)
+  assignedById        String                     @map("assigned_by_id") @db.Uuid
+  cancelledAt         DateTime?                  @map("cancelled_at") @db.Timestamptz(3)
+  cancelledById       String?                    @map("cancelled_by_id") @db.Uuid
+  cancelReason        String?                    @map("cancel_reason")
+  createdAt           DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  scoutProfile      ScoutProfile              @relation(fields: [scoutProfileId], references: [id], onDelete: Restrict)
+  module            PedagogicalModule         @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+  version           ModuleVersion             @relation(fields: [moduleVersionId], references: [id], onDelete: Restrict)
+  lesson            ModuleLesson              @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  evaluation        Evaluation                @relation(fields: [evaluationId], references: [id], onDelete: Restrict)
+  evaluationVersion EvaluationVersion         @relation(fields: [evaluationVersionId, evaluationId], references: [id, evaluationId], onDelete: Restrict)
+  attempt           EvaluationAttempt?        @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  assignedBy        User                      @relation("AssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+  cancelledBy       User?                     @relation("AssignmentCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
+  events            LearningAssignmentEvent[]
+
+  /// Un seul travail ouvert par routier et par questionnaire (pas de travaux concurrents).
+  @@unique([scoutProfileId, evaluationId], map: "learning_assignments_one_open_per_scout", where: raw("closed_at IS NULL"))
+  @@index([scoutProfileId, dueAt])
+  @@index([status, dueAt])
+  @@index([moduleId])
+  @@index([moduleVersionId])
+  @@index([lessonId])
+  @@index([evaluationVersionId, evaluationId])
+  @@index([assignedById])
+  @@index([cancelledById])
+  @@map("learning_assignments")
+}
+
+/// Historique en ajout seul d'un travail attribué (trigger) : création, échéances, démarrage,
+/// remises (dont refus pour échéance dépassée, réponses conservées), annulation.
+model LearningAssignmentEvent {
+  id           String                      @id @default(uuid(7)) @db.Uuid
+  assignmentId String                      @map("assignment_id") @db.Uuid
+  kind         LearningAssignmentEventKind
+  actorId      String?                     @map("actor_id") @db.Uuid
+  fromDueAt    DateTime?                   @map("from_due_at") @db.Timestamptz(3)
+  toDueAt      DateTime?                   @map("to_due_at") @db.Timestamptz(3)
+  reason       String?
+  createdAt    DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  assignment LearningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  actor      User?              @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([assignmentId, createdAt])
+  @@index([actorId])
+  @@map("learning_assignment_events")
 }

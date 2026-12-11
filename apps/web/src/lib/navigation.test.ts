@@ -148,6 +148,24 @@ describe('accès par chemin', () => {
     }
   });
 
+  it('réserve les leçons à travailler aux routiers (D224)', () => {
+    expect(canAccessPath(routier, '/mes-travaux')).toBe(true);
+    expect(hrefs(routier)).toContain('/mes-travaux');
+    for (const user of [adulte, encadrant, plein, admin]) {
+      expect(canAccessPath(user, '/mes-travaux')).toBe(false);
+    }
+  });
+
+  it('réserve les fiches médicales des autres au plein en fonction (D225)', () => {
+    expect(canAccessPath(plein, '/administration/fiches-medicales')).toBe(true);
+    expect(canAccessPath(plein, '/administration/fiches-medicales/abc')).toBe(true);
+    expect(hrefs(plein)).toContain('/administration/fiches-medicales');
+    for (const user of [routier, adulte, encadrant, adjoint, assistant, admin]) {
+      expect(canAccessPath(user, '/administration/fiches-medicales')).toBe(false);
+      expect(hrefs(user)).not.toContain('/administration/fiches-medicales');
+    }
+  });
+
   it('ouvre la bibliothèque aux routiers et à l’encadrement, et ignore la chaîne de requête', () => {
     for (const user of [routier, encadrant, plein]) {
       expect(canAccessPath(user, '/modules/m1?lecon=2')).toBe(true);

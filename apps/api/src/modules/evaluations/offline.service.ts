@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  isBeforeDeadline,
   type OfflineEvaluationPackage,
   type OfflineStatus,
   type OfflineSyncInput,
@@ -15,6 +16,14 @@ import { type Actor } from '../../common/actor.js';
 import { assertCan } from '../../common/permissions.js';
 import { parseInput } from '../../common/validation.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import {
+  closeOnSubmission,
+  linkAttempt,
+  lockAssignmentOfAttempt,
+  lockOpenAssignment,
+  recordLateRefusal,
+  versionForNewAttempt,
+} from '../assignments/assignment-link.js';
 import { issueAttemptCode } from './attempt-code.js';
 import {
   gradeObjectiveQuestions,
@@ -24,7 +33,7 @@ import {
   upsertAnswers,
 } from './attempt-answers.js';
 import { isWaiverActive } from './eligibility.js';
-import { EvaluationSessionsService } from './evaluation-sessions.service.js';
+import { EvaluationSessionsService, HELD_LATE } from './evaluation-sessions.service.js';
 
 @Injectable()
 export class OfflineService {
@@ -74,12 +83,17 @@ export class OfflineService {
           message: 'Une tentative existe déjà. Consultez son état avant de recommencer.',
         });
       }
+      // Travail attribué (D224) : version retenue, échéance vérifiée ; l'autorisation hors ligne
+      // ne dépasse jamais la date limite du travail.
+      const assignment = await lockOpenAssignment(tx, profile.id, evaluationId);
+      const versionId = versionForNewAttempt(assignment, evaluation.publishedVersion.id, now);
+      const usualExpiry = new Date(now.getTime() + 24 * 60 * 60 * 1000);
       const attempt = await tx.evaluationAttempt.create({
         data: {
           code: await issueAttemptCode(tx, now),
           scoutProfileId: profile.id,
           evaluationId,
-          evaluationVersionId: evaluation.publishedVersion.id,
+          evaluationVersionId: versionId,
           mode: 'HORS_LIGNE',
           status: 'EN_COURS',
           startedAt: now,
@@ -87,7 +101,8 @@ export class OfflineService {
           waiverId: eligibility.waiver?.id,
           offlineAuthorization: randomUUID(),
           offlineIssuedAt: now,
-          offlineExpiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+          offlineExpiresAt:
+            assignment && assignment.dueAt < usualExpiry ? assignment.dueAt : usualExpiry,
         },
       });
       await tx.evaluationAttemptEvent.create({
@@ -99,6 +114,7 @@ export class OfflineService {
           snapshot: { offline: true, policy: 'RECEIVE_BEFORE_EXPIRY_RECHECK_RIGHTS' },
         },
       });
+      await linkAttempt(tx, assignment, attempt.id, actor.userId);
       return attempt.id;
     });
     const attempt = await this.own(actor, id);
@@ -162,6 +178,25 @@ export class OfflineService {
         return;
       }
       const now = new Date();
+      // Travail attribué (D224) reçu après l'échéance (heure serveur) : la copie n'est ni remise ni
+      // annulée ; ses réponses sont conservées sur le serveur et la remise reste possible depuis
+      // « Mes travaux » après une prolongation. Aucune opération n'est figée : rien n'est perdu.
+      const assignment = a.status === 'EN_COURS' ? await lockAssignmentOfAttempt(tx, id) : null;
+      if (assignment && !isBeforeDeadline(assignment.dueAt, now)) {
+        const questions = await loadVersionQuestions(tx, a.evaluationVersionId);
+        await upsertAnswers(tx, id, normalizeAnswers(questions, data.answers));
+        await tx.evaluationAttempt.update({
+          where: { id },
+          data: {
+            offlineDeviceSubmittedAt: new Date(data.deviceSubmittedAt),
+            offlineReceivedAt: now,
+            offlineDecidedAt: now,
+            offlineDecisionCode: HELD_LATE,
+          },
+        });
+        await recordLateRefusal(tx, assignment.id, actor.userId);
+        return;
+      }
       const eligibility = await loadEligibility(tx, {
         profile: a.scoutProfile,
         evaluation: a.evaluation,
@@ -239,6 +274,7 @@ export class OfflineService {
           snapshot: { offline: true, operationId: data.operationId },
         },
       });
+      if (assignment) await closeOnSubmission(tx, assignment, 'HORS_LIGNE', now, actor.userId);
     });
     return this.status(actor, id);
   }
@@ -274,9 +310,11 @@ function toOfflineStatus(a: {
     code: a.offlineDecisionCode,
     message: accepted
       ? 'Réponses reçues par le serveur ; correction et examen humain à suivre.'
-      : a.offlineDecisionCode
-        ? 'Réponses refusées : autorisation expirée, révoquée ou tentative clôturée. Conservez votre copie et contactez un chef.'
-        : 'Aucune réponse hors ligne acceptée par le serveur.',
+      : a.offlineDecisionCode === HELD_LATE
+        ? 'Réponses reçues après l’échéance du travail attribué : elles sont conservées sur le serveur, sans être remises. Elles pourront l’être depuis « Mes leçons à travailler » si le responsable prolonge l’échéance.'
+        : a.offlineDecisionCode
+          ? 'Réponses refusées : autorisation expirée, révoquée ou tentative clôturée. Conservez votre copie et contactez un chef.'
+          : 'Aucune réponse hors ligne acceptée par le serveur.',
     receivedAt: a.offlineReceivedAt?.toISOString() ?? null,
     decidedAt: a.offlineDecidedAt?.toISOString() ?? null,
   };

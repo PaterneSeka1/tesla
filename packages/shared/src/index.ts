@@ -34,3 +34,4 @@ export * from './notebook.js';
 export * from './lyrics.js';
 export * from './reference.js';
 export * from './ceremony.js';
+export * from './assignments.js';

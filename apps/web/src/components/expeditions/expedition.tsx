@@ -14,12 +14,19 @@ import { QueryError, TableSkeleton } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { catalogModuleQueryOptions } from '@/lib/api/modules';
 import {
+  advancePractice,
   completeStep,
   currentStep,
   type ExpeditionData,
   expeditionProgress,
   expeditionStart,
   expeditionSteps,
+  migrateExpedition,
+  type PracticeExpeditionStep,
+  practiceSequence,
+  resolveStepId,
+  skipStep,
+  startPractice,
 } from '@/lib/expedition';
 import { useGameSession } from '@/lib/game-session';
 import { dueInBank, entryId, flattenBank, gameMode, isPlayable } from '@/lib/games';
@@ -85,14 +92,44 @@ export function Expedition() {
     () => expeditionStart(moduleQuery.data?.version ?? 0),
   );
 
-  // Retour d'une halte lue ou de L'Ascension : l'étape est franchie, l'adresse nettoyée.
+  // Progression enregistrée avant D223 (identifiants physiques) : traduite en clés stables.
+  const lessons = moduleQuery.data?.lessons;
+  useEffect(() => {
+    if (!session || !lessons) return;
+    const migrated = migrateExpedition(session.data, lessons);
+    if (migrated !== session.data) update(migrated);
+  }, [session, lessons, update]);
+
+  // Retour d'une halte lue ou de L'Ascension : l'étape est réalisée, l'adresse nettoyée.
   const handled = useRef<string | null>(null);
   useEffect(() => {
     if (!session || !doneParam || steps.length === 0 || handled.current === doneParam) return;
     handled.current = doneParam;
-    if (steps.some((step) => step.id === doneParam)) update(completeStep(session.data, doneParam));
+    const stepId = resolveStepId(steps, doneParam);
+    if (stepId) update(completeStep(session.data, stepId));
     router.replace(`/modules/${slug}/expedition`);
   }, [session, doneParam, steps, update, router, slug]);
+
+  // Entrée dans une étape d'exercices : l'ordre est figé une fois pour toutes (D223).
+  const active = session && steps.length > 0 ? currentStep(steps, session.data) : null;
+  useEffect(() => {
+    if (!session || active?.kind !== 'practice') return;
+    const planned = startPractice(session.data, active);
+    if (planned !== session.data) update(planned);
+  }, [session, active, update]);
+
+  // Changement volontaire d'étape : le focus va au titre de l'étape (annonce « Étape n sur N »).
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef<string | null>(null);
+  const focusKey = active
+    ? `${active.id}:${active.kind === 'practice' ? (session?.data.practice?.current ?? '') : ''}`
+    : 'fin';
+  useEffect(() => {
+    if (previousStep.current !== null && previousStep.current !== focusKey) {
+      stepHeading.current?.focus();
+    }
+    previousStep.current = focusKey;
+  }, [focusKey]);
 
   const exitHref = `/modules/${slug}`;
   const header = (
@@ -120,7 +157,7 @@ export function Expedition() {
   const data = session.data;
   const step = currentStep(steps, data);
   const progress = expeditionProgress(steps, data);
-  const skip = () => step && update(completeStep(data, step.id));
+  const skip = () => step && update(skipStep(data, step.id));
   const readIds = new Set(journalData?.readLessonIds ?? []);
 
   return (
@@ -136,12 +173,24 @@ export function Expedition() {
           valueText={`Étape ${Math.min(progress.done + 1, progress.total)} sur ${progress.total}`}
         />
       )}
+      <h2 ref={stepHeading} tabIndex={-1} className="sr-only">
+        {step
+          ? `Étape ${Math.min(progress.done + 1, progress.total)} sur ${progress.total} : ${step.title}`
+          : 'Expédition terminée'}
+      </h2>
 
       {!step ? (
         <section className="animate-achieve space-y-4 overflow-hidden rounded-2xl border bg-card text-center">
           <StepScene kind="end" />
           <div className="space-y-4 px-5 pb-5">
             <p className="text-lg font-semibold text-tesla-bordeaux">Expédition terminée</p>
+            {progress.skipped > 0 && (
+              <p className="text-sm text-muted-foreground">
+                {progress.skipped === 1
+                  ? 'Une étape a été passée : elle reste à découvrir quand vous le souhaitez.'
+                  : `${progress.skipped} étapes ont été passées : elles restent à découvrir quand vous le souhaitez.`}
+              </p>
+            )}
             <div className="flex flex-wrap justify-center gap-2">
               <Button asChild autoFocus>
                 <Link href={exitHref}>Retour au module</Link>
@@ -157,14 +206,9 @@ export function Expedition() {
         </section>
       ) : step.kind === 'practice' ? (
         <PracticeStep
-          key={`${step.id}:${data.practiceIndex}`}
           step={step}
-          index={data.practiceIndex}
-          onNext={() =>
-            data.practiceIndex + 1 < step.entries.length
-              ? update({ ...data, practiceIndex: data.practiceIndex + 1 })
-              : update(completeStep(data, step.id))
-          }
+          data={data}
+          onNext={() => update(advancePractice(data, step))}
           onSkip={skip}
         />
       ) : (
@@ -174,7 +218,7 @@ export function Expedition() {
             {step.kind === 'lesson' && (
               <>
                 <p className="text-xs font-semibold tracking-wide text-tesla-rouge uppercase">
-                  Halte {step.index + 1}
+                  Halte {step.index + 1} sur {step.total}
                 </p>
                 <p className="text-xl font-semibold text-balance">{step.title}</p>
                 {readIds.has(step.lessonId) && (
@@ -190,7 +234,13 @@ export function Expedition() {
                       {readIds.has(step.lessonId) ? 'Relire' : 'Lire la halte'}
                     </Link>
                   </Button>
-                  <Button variant="ghost" onClick={skip}>
+                  <Button
+                    variant="ghost"
+                    onClick={
+                      // Halte déjà lue (événement serveur) : continuer la réalise ; sinon elle est passée.
+                      readIds.has(step.lessonId) ? () => update(completeStep(data, step.id)) : skip
+                    }
+                  >
                     {readIds.has(step.lessonId) ? 'Continuer' : 'Passer'}
                     <SkipForward aria-hidden />
                   </Button>
@@ -242,27 +292,46 @@ export function Expedition() {
 
 function PracticeStep({
   step,
-  index,
+  data,
   onNext,
   onSkip,
 }: {
-  step: Extract<ReturnType<typeof expeditionSteps>[number], { kind: 'practice' }>;
-  index: number;
+  step: PracticeExpeditionStep;
+  data: ExpeditionData;
   onNext: () => void;
   onSkip: () => void;
 }) {
-  const entry = step.entries[Math.min(index, step.entries.length - 1)]!;
-  const last = index + 1 >= step.entries.length;
+  const { entries, index, removed } = practiceSequence(step, data);
+  const entry = index === -1 ? undefined : entries[index];
+  if (!entry) {
+    // Exercices retirés par une nouvelle publication : étape franchissable, rien d'inventé.
+    return (
+      <section className="space-y-4 rounded-2xl border bg-card p-5">
+        <p>Les exercices prévus pour « {step.title} » ont été retirés de la version publiée.</p>
+        <Button onClick={onNext} autoFocus>
+          Continuer l’expédition
+          <ArrowRight aria-hidden />
+        </Button>
+      </section>
+    );
+  }
+  const last = index + 1 >= entries.length;
   return (
     <section className="animate-enter space-y-4">
       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span className="min-w-0 truncate">Autour de « {step.title} »</span>
-        {step.entries.length > 1 && (
+        {entries.length > 1 && (
           <span className="shrink-0 tabular-nums">
-            {index + 1} / {step.entries.length}
+            Exercice {index + 1} sur {entries.length}
           </span>
         )}
       </div>
+      {removed > 0 && (
+        <p role="status" className="rounded-xl bg-tesla-sable/40 px-4 py-2.5 text-sm">
+          Le cours a été mis à jour : {removed === 1 ? 'un exercice a' : `${removed} exercices ont`}{' '}
+          été retiré{removed === 1 ? '' : 's'} de cette étape.
+        </p>
+      )}
       {step.optional && index === 0 && (
         <p className="rounded-xl bg-tesla-sable/40 px-4 py-2.5 text-sm">
           Notions déjà maîtrisées : un rapide retour, ou{' '}

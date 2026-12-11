@@ -7,6 +7,7 @@ import { CatchUpRemindersService } from '../modules/progression/catch-up-reminde
 import { PathwayService } from '../modules/progression/pathway.service.js';
 import { StageAnnouncementsService } from '../modules/progression/stage-announcements.service.js';
 import { NotificationsService } from '../modules/notifications/notifications.service.js';
+import { AssignmentRemindersService } from '../modules/assignments/assignment-reminders.service.js';
 import { todayCivil } from '../modules/progression/age-rules.js';
 import { StoredFilesService } from '../storage/stored-files.service.js';
 
@@ -44,9 +45,11 @@ async function main(): Promise<void> {
     const reminders = await app.get(CatchUpRemindersService).dispatch(referenceDate);
     // Annonce des passages d'étape (D193), avant l'envoi des e-mails.
     const announcements = await app.get(StageAnnouncementsService).dispatch(referenceDate);
+    // Rappels des travaux attribués (D224) : échéance dans les 48 h, travail ni remis ni annulé.
+    const assignmentReminders = await app.get(AssignmentRemindersService).dispatch();
     const mails = await app.get(NotificationsService).deliverEmails();
     logger.log(
-      `Rappels : ${reminders.created} rattrapage(s), ${announcements.created} passage(s) d’étape, ${mails.sent} e-mail(s) envoyé(s), ${mails.failed} échec(s).`,
+      `Rappels : ${reminders.created} rattrapage(s), ${announcements.created} passage(s) d’étape, ${assignmentReminders.created} travail(aux), ${mails.sent} e-mail(s) envoyé(s), ${mails.failed} échec(s).`,
     );
     const purged = await app.get(LoginRateLimiter).purge();
     logger.log(`${purged} compteur(s) de connexion expiré(s) purgé(s).`);

@@ -32,6 +32,8 @@ import {
   UserRound,
   Users,
   UsersRound,
+  HeartPulse,
+  ListTodo,
 } from 'lucide-react';
 
 // Navigation et accès côté web : confort d'affichage uniquement. L'API reste l'autorité
@@ -72,6 +74,8 @@ const ACCESS_RULES: readonly AccessRule[] = [
   { path: '/mes-resultats', anyOf: ['results.readOwn'] },
   { path: '/progression', anyOf: OWN },
   { path: '/mes-rattrapages', anyOf: OWN },
+  // Travaux attribués par le plein (D224).
+  { path: '/mes-travaux', anyOf: ['assignment.own'] },
   { path: '/mes-competences', anyOf: OWN },
   { path: '/mes-activites', anyOf: OWN },
   { path: '/encadrement', anyOf: ['module.write'] },
@@ -98,6 +102,8 @@ const ACCESS_RULES: readonly AccessRule[] = [
   { path: '/administration/evaluations', anyOf: ['evaluation.review'] },
   { path: '/administration/evaluations-a-valider', anyOf: ['attempt.decide'] },
   { path: '/administration/deblocages', anyOf: ['waiver.manage'] },
+  // Fiches médicales (D225) : responsable plein en fonction, lecture seule.
+  { path: '/administration/fiches-medicales', anyOf: ['medicalRecord.readAny'] },
 ];
 
 function matches(rule: AccessRule, pathname: string): boolean {
@@ -201,6 +207,12 @@ export const NAVIGATION: readonly NavGroup[] = [
         label: 'Équipes',
         icon: UsersRound,
         permission: 'team.read',
+      },
+      {
+        href: '/administration/fiches-medicales',
+        label: 'Fiches médicales',
+        icon: HeartPulse,
+        permission: 'medicalRecord.readAny',
       },
       {
         href: '/administration/validations',
@@ -373,6 +385,12 @@ export const NAVIGATION: readonly NavGroup[] = [
         label: 'Évaluations',
         icon: ClipboardCheck,
         permission: 'evaluation.take',
+      },
+      {
+        href: '/mes-travaux',
+        label: 'Leçons à travailler',
+        icon: ListTodo,
+        permission: 'assignment.own',
       },
       {
         href: '/progression',

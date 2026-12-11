@@ -75,6 +75,7 @@ export const PRIVATE_PATH_PREFIXES = [
   '/mes-competences',
   '/mes-activites',
   '/mes-rattrapages',
+  '/mes-travaux',
   '/appareil',
   '/compte',
   '/inscription',

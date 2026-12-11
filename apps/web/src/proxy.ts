@@ -44,5 +44,6 @@ export const config = {
     '/appareil/:path*',
     '/compte/:path*',
     '/mes-rattrapages/:path*',
+    '/mes-travaux/:path*',
   ],
 };

@@ -16,6 +16,8 @@ export interface BankActivity {
   /** Empreinte du contenu (`activityFingerprint`) : change dès que l'activité est modifiée. */
   fingerprint: string;
   lessonId: string;
+  /** Identité pédagogique stable de la leçon (`lesson_key`), identique de version en version. */
+  lessonKey?: string;
   lessonTitle: string;
   /** `authored` : rédigée par l'encadrement ; `derived` : tirée du texte publié. */
   origin: 'authored' | 'derived';
@@ -30,6 +32,7 @@ export interface BankActivity {
 
 export interface BankLesson {
   id: string;
+  lessonKey?: string;
   title: string;
   content: LessonDocument;
 }
@@ -139,7 +142,11 @@ export function buildPracticeBank(
   };
 
   for (const lesson of lessons) {
-    const base = { lessonId: lesson.id, lessonTitle: lesson.title };
+    const base = {
+      lessonId: lesson.id,
+      ...(lesson.lessonKey && { lessonKey: lesson.lessonKey }),
+      lessonTitle: lesson.title,
+    };
     const blocks = lesson.content.content;
     let heading = '';
     for (let index = 0; index < blocks.length; index++) {

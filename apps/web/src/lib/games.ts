@@ -172,6 +172,8 @@ export interface BankEntry {
   key: string;
   fingerprint: string;
   lessonId: string;
+  /** Identité stable de la leçon (absente des copies hors ligne antérieures). */
+  lessonKey?: string;
   lessonTitle: string;
   /** Rédigée dans la leçon (jouée dans le lecteur) ou dérivée du texte publié. */
   origin: 'authored' | 'derived';
@@ -190,6 +192,7 @@ export function flattenBank(bank: PracticeBank, moduleSlug?: string | null): Ban
         key: entry.key,
         fingerprint: entry.fingerprint,
         lessonId: entry.lessonId,
+        lessonKey: entry.lessonKey,
         lessonTitle: entry.lessonTitle,
         origin: entry.origin,
         reverent: entry.reverent,

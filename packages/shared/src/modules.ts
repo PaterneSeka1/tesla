@@ -941,6 +941,11 @@ export type CatalogPage = z.infer<typeof catalogPageSchema>;
 
 export const catalogLessonSummarySchema = z.object({
   id: z.uuid(),
+  /**
+   * Identité pédagogique stable (`lesson_key`) : conservée à travers renommages et nouvelles
+   * versions ; l'`id` désigne la leçon d'une version précise. Absente des copies antérieures.
+   */
+  lessonKey: z.uuid().optional(),
   position: z.number().int(),
   title: z.string(),
   durationMinutes: z.number().int().nullable(),

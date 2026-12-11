@@ -7,6 +7,7 @@ import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { DashboardsModule } from './modules/dashboards/dashboards.module.js';
 import { LeadershipModule } from './modules/leadership/leadership.module.js';
+import { AssignmentsModule } from './modules/assignments/assignments.module.js';
 import { EvaluationsModule } from './modules/evaluations/evaluations.module.js';
 import { MedicalModule } from './modules/medical/medical.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
@@ -33,6 +34,7 @@ import { StorageModule } from './storage/storage.module.js';
     ProgrammesModule,
     ScoutsModule,
     EvaluationsModule,
+    AssignmentsModule,
     DashboardsModule,
     AuditModule,
     MedicalModule,

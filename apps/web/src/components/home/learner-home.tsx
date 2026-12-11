@@ -1,14 +1,27 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarDays, Compass, Repeat, Sparkles, X, Zap } from 'lucide-react';
+import { shortDeadline } from '@tesla/shared';
+import {
+  ArrowRight,
+  CalendarDays,
+  Compass,
+  ListTodo,
+  Repeat,
+  Sparkles,
+  X,
+  Zap,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useSessionUser } from '@/components/auth/session-gate';
 import { lastReading, type LastReading } from '@/components/offline/use-offline-images';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { assignmentLessonHref } from '@/components/assignments/my-assignments';
+import { myAssignmentsQueryOptions } from '@/lib/api/assignments';
 import { myDashboardQueryOptions } from '@/lib/api/dashboards';
+import { catalogModuleQueryOptions } from '@/lib/api/modules';
 import { myPathwayQueryOptions } from '@/lib/api/pathway';
 import { journalQueryOptions, practiceBankQueryOptions } from '@/lib/api/practice';
 import { formatDate } from '@/lib/format';
@@ -47,6 +60,16 @@ export function LearnerHome() {
   const journal = useQuery({ ...journalQueryOptions, enabled: userCan(user, 'practice.own') });
   const bank = useQuery({ ...practiceBankQueryOptions, enabled: userCan(user, 'practice.play') });
   const last = useLastReading();
+  const assignments = useQuery({
+    ...myAssignmentsQueryOptions,
+    enabled: userCan(user, 'assignment.own'),
+  });
+  // Dernière leçon déjà lue : la reprise vise la suivante non lue du même module (D223).
+  const lastRead = !!last && !!journal.data?.readLessonIds.includes(last.lessonId);
+  const lastModule = useQuery({
+    ...catalogModuleQueryOptions(last?.slug ?? ''),
+    enabled: lastRead,
+  });
 
   const loading = last === undefined || (routier && dashboard.isPending);
   if (loading)
@@ -59,6 +82,11 @@ export function LearnerHome() {
     );
 
   const lock = pathway.data?.catchUpLock;
+  // Travaux ouverts et encore remettables (ordre du serveur : échéance la plus proche d'abord).
+  const openAssignments = (assignments.data?.items ?? []).filter(
+    (row) => row.status === 'ACTIVE' && row.state !== 'ECHEANCE_DEPASSEE',
+  );
+  const firstAssignment = openAssignments[0];
   const input = {
     catchUp: lock
       ? { active: lock.active, deadline: lock.deadline, stageName: lock.stage?.name ?? null }
@@ -70,6 +98,17 @@ export function LearnerHome() {
       : 0,
     // Le défi express n'est proposé que s'il est réellement jouable.
     hasPractice: !!bank.data && isPlayable(gameMode('express')!, flattenBank(bank.data)),
+    assignment: firstAssignment
+      ? {
+          lessonTitle: firstAssignment.lesson.title,
+          moduleTitle: firstAssignment.module.title,
+          dueAt: firstAssignment.dueAt,
+          dueLabel: shortDeadline(firstAssignment.dueAt),
+          href: assignmentLessonHref(firstAssignment) ?? '/mes-travaux',
+        }
+      : null,
+    readLessonIds: journal.data?.readLessonIds,
+    moduleLessons: lastModule.data?.lessons ?? null,
   };
   const adventure = nextAdventure(input);
   const suggestion = homeSuggestion(input);
@@ -141,6 +180,20 @@ export function LearnerHome() {
           </span>
           <span className="flex-1 font-medium">{suggestion.title}</span>
           <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
+        </Link>
+      )}
+
+      {openAssignments.length > 0 && (
+        <Link
+          href="/mes-travaux"
+          className="flex items-center gap-3 px-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ListTodo className="size-4 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">
+            {openAssignments.length === 1
+              ? '1 leçon à travailler'
+              : `${openAssignments.length} leçons à travailler`}
+          </span>
         </Link>
       )}
 

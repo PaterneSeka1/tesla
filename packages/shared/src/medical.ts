@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 /** Finalité affichée au titulaire avant la saisie. */
 export const MEDICAL_RECORD_PURPOSE =
-  'Visible par vous seul. Sert uniquement à vous porter secours ou à adapter une activité.';
+  'Visible par vous et, en lecture seule, par le responsable plein en fonction (chaque consultation est enregistrée). Sert uniquement à vous porter secours ou à adapter une activité.';
 
 const optionalText = (max: number) =>
   z
@@ -152,3 +152,44 @@ export const medicalRecordSchema = z.object({
 });
 
 export type MedicalRecord = z.infer<typeof medicalRecordSchema>;
+
+// ─── Consultation par le responsable plein en fonction (D225) ────────────
+
+/** Population de l'annuaire médical : routiers (fiches actives) et chefs (encadrement actif). */
+export const MEDICAL_DIRECTORY_FILTERS = ['TOUS', 'ROUTIERS', 'CHEFS'] as const;
+export type MedicalDirectoryFilter = (typeof MEDICAL_DIRECTORY_FILTERS)[number];
+
+export const medicalDirectoryQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  filter: z.enum(MEDICAL_DIRECTORY_FILTERS).default('TOUS'),
+});
+export type MedicalDirectoryQuery = z.input<typeof medicalDirectoryQuerySchema>;
+
+/**
+ * Entrée de l'annuaire : identité et **état** du dossier seulement, jamais un détail de santé.
+ * `userId` null : personne sans compte, donc sans fiche médicale dans le modèle actuel (D225) —
+ * « sans compte » ne signifie ni « dossier vide » ni « en bonne santé ».
+ */
+export const medicalDirectoryEntrySchema = z.object({
+  userId: z.uuid().nullable(),
+  scoutProfileId: z.uuid().nullable(),
+  firstName: z.string(),
+  lastName: z.string(),
+  matricule: z.string().nullable(),
+  kind: z.enum(['ROUTIER', 'CHEF']),
+  team: z.string().nullable(),
+  /** Fonction d'encadrement en cours (chefs), libellé affichable. */
+  leaderFunction: z.string().nullable(),
+  status: z.enum(['RENSEIGNEE', 'NON_RENSEIGNEE', 'SANS_COMPTE']),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export type MedicalDirectoryEntry = z.infer<typeof medicalDirectoryEntrySchema>;
+
+export const medicalDirectorySchema = z.object({ items: z.array(medicalDirectoryEntrySchema) });
+export type MedicalDirectory = z.infer<typeof medicalDirectorySchema>;
+
+export const MEDICAL_DIRECTORY_STATUS_LABELS: Record<MedicalDirectoryEntry['status'], string> = {
+  RENSEIGNEE: 'Fiche renseignée',
+  NON_RENSEIGNEE: 'Fiche non renseignée',
+  SANS_COMPTE: 'Sans compte — aucune fiche médicale enregistrée',
+};

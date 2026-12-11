@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  isBeforeDeadline,
   type AttemptSession,
   type AvailableEvaluation,
   type AvailableEvaluationQuery,
@@ -36,6 +37,15 @@ import {
 } from './attempt-answers.js';
 import { computeEligibility } from './eligibility.js';
 import {
+  assignmentOverdue,
+  closeOnSubmission,
+  linkAttempt,
+  lockAssignmentOfAttempt,
+  lockOpenAssignment,
+  recordLateRefusal,
+  versionForNewAttempt,
+} from '../assignments/assignment-link.js';
+import {
   evaluationNotFound,
   formatEvaluationCode,
   moduleRefInclude,
@@ -62,6 +72,9 @@ const sessionInclude = {
   version: { select: { version: true, title: true, instructions: true, durationMinutes: true } },
   attemptAnswers: true,
 } as const satisfies Prisma.EvaluationAttemptInclude;
+
+/** Copie hors ligne d'un travail reçue après l'échéance : réponses conservées, copie ouverte (D224). */
+export const HELD_LATE = 'ASSIGNMENT_DEADLINE_PASSED';
 
 function attemptNotFound(): NotFoundException {
   return new NotFoundException({ code: 'ATTEMPT_NOT_FOUND', message: 'Tentative introuvable.' });
@@ -225,12 +238,15 @@ export class EvaluationSessionsService {
             message: `Évaluation non accessible : ${ELIGIBILITY_LABELS[eligibility.status].toLowerCase()}.`,
           });
         }
+        // Travail attribué (D224) : version retenue à l'attribution, échéance vérifiée ici.
+        const assignment = await lockOpenAssignment(tx, profile.id, evaluationId);
+        const versionId = versionForNewAttempt(assignment, evaluation.publishedVersion.id, now);
         const attempt = await tx.evaluationAttempt.create({
           data: {
             code: await issueAttemptCode(tx, now),
             scoutProfileId: profile.id,
             evaluationId,
-            evaluationVersionId: evaluation.publishedVersion.id,
+            evaluationVersionId: versionId,
             mode: 'EN_LIGNE',
             status: 'EN_COURS',
             startedAt: now,
@@ -246,6 +262,7 @@ export class EvaluationSessionsService {
             toStatus: 'EN_COURS',
           },
         });
+        await linkAttempt(tx, assignment, attempt.id, actor.userId);
         return attempt.id;
       });
     } catch (error) {
@@ -331,17 +348,38 @@ export class EvaluationSessionsService {
    * (les réponses libres attendent un correcteur). Une seconde remise est refusée (409) : la ligne
    * de la tentative est verrouillée et son statut contrôlé dans la même transaction.
    */
-  async submit(actor: Actor, attemptId: string, input?: SaveAnswersInput): Promise<AttemptSession> {
+  async submit(
+    actor: Actor,
+    attemptId: string,
+    input?: SaveAnswersInput,
+    options: { heldOffline?: boolean } = {},
+  ): Promise<AttemptSession> {
     assertCan(actor, 'evaluation.take');
     const finalAnswers = input?.answers?.length
       ? parseInput(saveAnswersInputSchema, input).answers
       : [];
+    // Travail attribué (D224) : après l'échéance, les réponses sont enregistrées, la copie reste
+    // ouverte (prolongation possible) et la remise est refusée. Règle serveur, heure de réception.
+    const late = await this.prisma.$transaction(async (tx) => {
+      const attempt = await this.lockOwnAttempt(tx, actor, attemptId, options);
+      const assignment = await lockAssignmentOfAttempt(tx, attemptId);
+      if (!assignment || isBeforeDeadline(assignment.dueAt, new Date())) return null;
+      const questions = await loadVersionQuestions(tx, attempt.evaluation_version_id);
+      await upsertAnswers(tx, attemptId, normalizeAnswers(questions, finalAnswers));
+      await recordLateRefusal(tx, assignment.id, actor.userId);
+      return assignment.dueAt;
+    });
+    if (late) throw assignmentOverdue(late);
     await this.prisma.$transaction(async (tx) => {
-      const attempt = await this.lockOwnAttempt(tx, actor, attemptId);
+      const attempt = await this.lockOwnAttempt(tx, actor, attemptId, options);
+      const now = new Date();
+      const assignment = await lockAssignmentOfAttempt(tx, attemptId);
+      if (assignment && !isBeforeDeadline(assignment.dueAt, now)) {
+        throw assignmentOverdue(assignment.dueAt);
+      }
       const questions = await loadVersionQuestions(tx, attempt.evaluation_version_id);
       await upsertAnswers(tx, attemptId, normalizeAnswers(questions, finalAnswers));
       const total = await gradeObjectiveQuestions(tx, attemptId, questions);
-      const now = new Date();
       await tx.evaluationAttempt.update({
         where: { id: attemptId, status: 'EN_COURS' },
         data: {
@@ -361,6 +399,15 @@ export class EvaluationSessionsService {
           snapshot: { autoScore: total.score, maxScore: total.maxScore, complete: total.complete },
         },
       });
+      if (assignment) {
+        await closeOnSubmission(
+          tx,
+          assignment,
+          attempt.mode === 'HORS_LIGNE' ? 'HORS_LIGNE' : 'EN_LIGNE',
+          now,
+          actor.userId,
+        );
+      }
     });
     return this.session(actor, attemptId);
   }
@@ -461,15 +508,35 @@ export class EvaluationSessionsService {
     return { profile };
   }
 
-  /** Verrou de la tentative du routier connecté, en cours et en ligne ; sinon 404 ou 409. */
-  private async lockOwnAttempt(tx: Prisma.TransactionClient, actor: Actor, attemptId: string) {
+  /**
+   * Verrou de la tentative du routier connecté, en cours et en ligne ; sinon 404 ou 409.
+   * `heldOffline` : copie hors ligne d'un travail reçue après l'échéance et conservée sur le serveur
+   * (D224), remise depuis « Mes travaux » après une prolongation.
+   */
+  private async lockOwnAttempt(
+    tx: Prisma.TransactionClient,
+    actor: Actor,
+    attemptId: string,
+    options: { heldOffline?: boolean } = {},
+  ) {
     const rows = await tx.$queryRaw<
-      { status: string; mode: string; evaluation_version_id: string; user_id: string | null }[]
-    >`SELECT a.status, a.mode, a.evaluation_version_id, p.user_id
+      {
+        status: string;
+        mode: string;
+        evaluation_version_id: string;
+        user_id: string | null;
+        offline_decision_code: string | null;
+      }[]
+    >`SELECT a.status, a.mode, a.evaluation_version_id, p.user_id, a.offline_decision_code
       FROM evaluation_attempts a JOIN scout_profiles p ON p.id = a.scout_profile_id
       WHERE a.id = ${attemptId}::uuid FOR UPDATE OF a`;
     const attempt = rows[0];
-    if (!attempt || attempt.mode !== 'EN_LIGNE' || attempt.user_id !== actor.userId) {
+    const modeAllowed =
+      attempt?.mode === 'EN_LIGNE' ||
+      (options.heldOffline === true &&
+        attempt?.mode === 'HORS_LIGNE' &&
+        attempt.offline_decision_code === HELD_LATE);
+    if (!attempt || !modeAllowed || attempt.user_id !== actor.userId) {
       throw attemptNotFound();
     }
     if (attempt.status !== 'EN_COURS') {
