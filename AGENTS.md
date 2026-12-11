@@ -18,6 +18,11 @@ Ce dépôt est **Nikola Tesla Académie** : monorepo npm workspaces (Next.js + N
 - Toute route API exige une session (sauf `@Public()`) et vérifie les permissions dans le service ; toute écriture web passe par `apiSend` (en-tête anti-CSRF).
 - Ne jamais présenter une simulation comme une fonctionnalité réelle ni un test non exécuté comme réussi.
 
+## Structure
+- `apps/web/src` : `app/` (routes), `components/<domaine>/`, `hooks/`, `lib/{api,offline,learning,modules}` ; `apps/api/src/modules/<domaine>/` ; `packages/shared/src/<domaine>/` exposé par `index.ts` seulement.
+- Documentation : index et règles de rangement dans [docs/README.md](docs/README.md) ; architecture dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Fiche médicale : titulaire seul, sauf lecture seule par le plein en fonction (D225) ; jamais hors ligne.
+
 ## Vérifications avant livraison
 ```bash
 npm run lint && npm run typecheck && npm run test && npm run build

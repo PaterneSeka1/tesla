@@ -14,11 +14,12 @@ Next.js 16 (App Router), React 19, Tailwind 4, shadcn/ui, TanStack Query, React 
 ## 4. Organisation
 ```
 apps/web          Next.js : src/app (routes), src/components, src/hooks, src/lib (learning, modules, api, offline)
-apps/api          NestJS : src/{config,prisma,health,common,modules}, prisma/
-packages/shared   Schémas Zod + constantes métier (compilé dans dist/)
+apps/api          NestJS : src/{config,prisma,health,common,storage,jobs,modules/<domaine>}, prisma/
+packages/shared   Schémas Zod + constantes métier par domaine (src/<domaine>/, point d'entrée unique index.ts ; compilé dans dist/)
 packages/config   tsconfig de base, config ESLint
-docs/             Documentation fonctionnelle et technique
+docs/             Références vivantes à la racine ; FEATURES/, operations/, guides/, architecture/, audits/ (datés), chantiers/, prompts/
 ```
+Index de la documentation et règles de rangement : [docs/README.md](docs/README.md).
 
 ## 5. Commandes
 ```bash

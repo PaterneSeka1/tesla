@@ -10,6 +10,13 @@ paths:
 - `cacheComponents` est activé : les données dynamiques serveur doivent être sous `<Suspense>`.
 - Navigation et accès : `src/lib/navigation.ts` (`NAVIGATION` unique filtré par permissions, `ACCESS_RULES` par chemin et permission, `HOME_ROUTE`, `resolvePostLoginPath`). Toute nouvelle page connectée doit avoir une règle d'accès. **Aucune entrée vers un écran inexistant ni en double** (vérifié par `navigation.test.ts`). Alignement avec `apps/api/src/common/permissions.ts`.
 
+## Organisation des fichiers (`src/`)
+- `app/` : routes uniquement (pages, layouts, composants propres à une page placés à côté d'elle).
+- `components/ui/` : primitives shadcn/ui ; `components/` (racine) : composants transverses (en-têtes, formulaires, états, pagination, dialogues) ; `components/<domaine>/` : composants d'un domaine (`home`, `modules`, `evaluations`, `practice`, `games`, `offline`, `pwa`, `assignments`…). Pas de nouveau fichier de domaine à la racine de `components/`.
+- `hooks/` : hooks React génériques (alias shadcn `@/hooks`).
+- `lib/api/` : client et `queryOptions` par domaine ; `lib/offline/` : hors ligne ; `lib/learning/` et `lib/modules/` : logique pure testée (Vitest, `*.test.ts` à côté) ; `lib/` racine : socle (`env`, `navigation`, `site`, `format`, `calendar`, `preferences`, `utils`).
+- Imports par l'alias `@/` ; import relatif seulement dans un même dossier, ou dans `app/` vers un composant de la route parente.
+
 ## Server / Client Components
 - Server Component par défaut. `'use client'` seulement pour l'état, les effets, les événements ou TanStack Query.
 - Pousser `'use client'` au plus bas de l'arbre (ex. `AppNav`, `LoginForm`).

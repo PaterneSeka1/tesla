@@ -21,4 +21,6 @@
 - Ne rapporter des chiffres de tokens/coût que s'ils sont fournis par l'outil.
 
 ## Documentation
+- Rangement selon `docs/README.md` : références vivantes à la racine de `docs/`, une fiche par fonctionnalité dans `docs/FEATURES/`, exploitation dans `docs/operations/`, audits et rapports datés dans `docs/audits/` (jamais réécrits), suivis de chantier dans `docs/chantiers/`, cahiers des charges dans `docs/prompts/`.
+- Un déplacement de fichier met à jour tous les liens et mentions de chemin du dépôt (vérifier l'absence de lien cassé).
 - À la fin de chaque phase : mettre à jour `docs/IMPLEMENTATION_STATUS.md`, `docs/DECISIONS.md` si un choix est fait, `CHANGELOG.md` si notable.

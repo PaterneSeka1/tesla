@@ -3,8 +3,13 @@ paths:
   - "apps/api/src/modules/pedagogy/**"
   - "apps/api/src/modules/progression/**"
   - "apps/api/src/modules/programmes/**"
+  - "apps/api/src/modules/evaluations/**"
+  - "apps/api/src/modules/assignments/**"
   - "apps/web/src/app/(espaces)/**"
-  - "packages/shared/src/progression/progression.ts"
+  - "apps/web/src/lib/learning/**"
+  - "packages/shared/src/progression/**"
+  - "packages/shared/src/evaluations/**"
+  - "packages/shared/src/learning/**"
   - "docs/BUSINESS_RULES.md"
 ---
 # Règles pédagogiques (non négociables sans décision du responsable)
@@ -28,3 +33,4 @@ paths:
 17. **Exception de secours (D176)** : seul le plein en fonction applique une étape temporaire, motivée, historisée (`stage_overrides`) ; elle ne touche ni l'âge, ni les acquis, ni les rattrapages, ni la sortie ; l'âge ne prouve jamais une cérémonie. Explications du calcul réservées au plein.
 18. **Routier actif = une étape (D181)** : inscription refusée si l'API ne peut pas déterminer l'étape (date de naissance obligatoire) ; jamais d'étape par défaut. **Parcours antérieur** : reconnu par le plein seul (`prior_stage_recognitions`), étapes antérieures à l'étape selon l'âge, historisé, révocable avec motif ; jamais une validation de module ni d'acquis.
 19. **Entraînement libre (D194–D198)** : les activités d'entraînement sont des blocs des leçons publiées (approbation du plein) ou des exercices dérivés du texte publié sans le modifier ; jamais un questionnaire officiel ni un corrigé. XP, badges et révisions sont ludiques : attribués par l'API, jamais une validation, une étape, un rattrapage ou un résultat ; aucun contenu publié n'est verrouillé par eux ; pas de classement entre routiers. Une prière ou un texte officiel se mémorise sans score.
+20. **Travaux attribués (D224)** : seul le plein en fonction attribue une leçon et un questionnaire publiés ; l'attribution ne débloque aucune évaluation, ne crée aucune tentative et ne change ni étape, ni acquis, ni rattrapage ; échéance de remise appréciée par le serveur, jamais par l'appareil ; une copie tardive est conservée sans être remise, jamais notée zéro automatiquement.

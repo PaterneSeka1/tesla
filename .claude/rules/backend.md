@@ -6,10 +6,9 @@ paths:
 # Règles backend (apps/api)
 
 ## Modules NestJS
-- Un dossier par domaine dans `src/modules/<domaine>/` : `<domaine>.module.ts`, `.controller.ts`, `.service.ts`, `dto/`.
-- Modules réservés existants : `auth`, `users`, `pedagogy`, `progression`, `programmes`, `audit`. Les compléter plutôt que d'en créer des doublons.
-- Modules métier : `scouts` (profils routiers, matricules, équipes, affectations), `evaluations` (questionnaires, passation, tentatives, codes, PDF, corrections, dérogations) et `pedagogy` (modules, versions, leçons, workflow de publication, bibliothèque).
-- Permissions métier centralisées dans `src/common/permissions.ts` (`assertCan(actor, 'permission')`) ; les services reçoivent un `Actor` (`src/common/actor.ts`).
+- Un dossier par domaine dans `src/modules/<domaine>/` : `<domaine>.module.ts`, un ou plusieurs `*.controller.ts` et `*.service.ts`, fonctions pures dans des fichiers dédiés (`*-common.ts`, calculs testés à part). Pas de dossier `dto/` : les entrées sont validées par les schémas Zod de `@tesla/shared`.
+- Modules existants (les compléter plutôt que d'en créer un doublon) : `auth`, `users`, `leadership`, `scouts`, `pedagogy` (modules, bibliothèque, entraînement, carnet), `reference`, `evaluations` (questionnaires, passation en ligne, hors ligne et papier, corrections, dérogations, résultats), `assignments` (travaux attribués, D224), `progression` (étapes, âge, exceptions, rattrapages, parcours antérieur, compétences), `programmes`, `dashboards`, `notifications`, `medical`. `audit` est réservé (aucune route) : chaque service écrit `audit_logs` dans sa transaction.
+- Socle transverse dans `src/common/` (erreurs, CSRF, idempotence, `Actor`, permissions, validation, OpenAPI, PDF), `src/storage/` (stockage objet), `src/jobs/` (traitement quotidien et scripts).
 - ESM : imports relatifs avec extension `.js`.
 
 ## Contrôleurs légers, services métier
@@ -17,7 +16,7 @@ paths:
 - Service : règles métier, accès Prisma, transactions, écriture du journal d'audit.
 
 ## Validation des entrées
-- Schémas Zod dans `@tesla/shared` (réutilisés par le web). Valider chaque body/query/param avant le service.
+- Schémas Zod dans `@tesla/shared` (réutilisés par le web), appliqués par `parseInput(schema, input)` (`src/common/validation.ts`) ; identifiants par `ParseUUIDPipe` ou `parseId`. Aucune entrée utilisée sans validation.
 - Configuration : `src/config/env.ts` (Zod). Toute nouvelle variable y est déclarée et ajoutée à `.env.example`.
 
 ## Erreurs
@@ -26,7 +25,8 @@ paths:
 - Ne jamais renvoyer de stack, de requête SQL ou de détail interne.
 
 ## Autorisation
-- Côté serveur, systématique : rôle **et** périmètre (propriétaire, statut de la ressource).
+- Côté serveur, systématique : `assertCan(actor, permission)` (`src/common/permissions.ts`, matrice `packages/shared/src/core/permissions.ts`) **et** périmètre (propriétaire, statut de la ressource). Jamais de test direct de `role` ou `leaderFunction`.
+- Décision officielle du plein en fonction : revérifier l'autorité dans la transaction avec `assertCanAtWrite(tx, actor, permission)` (`src/modules/auth/write-authority.ts`).
 - Les actions sensibles (approbation, déblocage, validation d'acquis) écrivent un `AuditLog` dans la même transaction.
 
 ## Tests
