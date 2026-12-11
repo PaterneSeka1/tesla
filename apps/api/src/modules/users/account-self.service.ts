@@ -10,12 +10,12 @@ import { type Actor } from '../../common/actor.js';
 import { parseInput } from '../../common/validation.js';
 import { type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { stillRequiredModuleWhere } from '../progression/age-rules.js';
+import { stillRequiredModuleWhere } from '../pathway/age-rules.js';
 import {
   computedStageOf,
   loadStageContext,
   type StageContext,
-} from '../progression/computed-stage.js';
+} from '../pathway/computed-stage.js';
 import { toIsoDate, toStageSummary } from '../scouts/presenters.js';
 import { LoginRateLimiter } from '../auth/login-rate-limiter.js';
 import { hashPassword, verifyPassword } from '../auth/password.js';

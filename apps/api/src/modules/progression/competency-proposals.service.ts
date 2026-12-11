@@ -43,7 +43,7 @@ import {
   toValidation,
   validationInclude,
 } from './progression-common.js';
-import { computedStageOf, loadStageContext, type StageContext } from './computed-stage.js';
+import { computedStageOf, loadStageContext, type StageContext } from '../pathway/computed-stage.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
 import { assertCanAtWrite } from '../auth/write-authority.js';
 

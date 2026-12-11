@@ -9,7 +9,7 @@ import { type Actor } from '../../common/actor.js';
 import { assertCan } from '../../common/permissions.js';
 import { parseId } from '../../common/validation.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { loadStageContext, withComputedStage } from '../progression/computed-stage.js';
+import { loadStageContext, withComputedStage } from '../pathway/computed-stage.js';
 import { toStageSummary } from '../scouts/presenters.js';
 import { evaluationNotFound } from './evaluation-common.js';
 

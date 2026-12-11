@@ -63,7 +63,7 @@ import {
   scoutRefInclude,
   toModuleRef,
   toScoutRef,
-} from './progression-common.js';
+} from '../progression/progression-common.js';
 
 const iso = (date: Date): string => date.toISOString().slice(0, 10);
 const toDate = (value: string): Date => new Date(`${value}T00:00:00Z`);

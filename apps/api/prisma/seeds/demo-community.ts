@@ -26,7 +26,7 @@ import { type PrismaClient } from '../../src/generated/prisma/client.js';
 import { type LeaderFunction, type Role } from '../../src/generated/prisma/enums.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 import { ModuleEditorService } from '../../src/modules/pedagogy/module-editor.service.js';
-import { PathwayService } from '../../src/modules/progression/pathway.service.js';
+import { PathwayService } from '../../src/modules/pathway/pathway.service.js';
 import { type PrismaService } from '../../src/prisma/prisma.service.js';
 import { formatReleaseReport, releaseActor, releaseCatalog } from './release-catalog.js';
 

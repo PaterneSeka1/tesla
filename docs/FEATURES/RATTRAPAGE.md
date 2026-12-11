@@ -26,7 +26,7 @@ Tant que le manuel n'est pas fourni, aucun module n'est marqué obligatoire : au
 - Routier sans compte : mêmes règles ; l'encadrement suit, imprime et saisit les copies papier selon les permissions existantes.
 
 ## Verrou des autres cours (D177)
-Calcul central `apps/api/src/modules/progression/catch-up-lock.ts`, à chaque lecture (aucune tâche planifiée).
+Calcul central `apps/api/src/modules/pathway/catch-up-lock.ts`, à chaque lecture (aucune tâche planifiée).
 - **Obligation bloquante** : sans décision, module toujours obligatoire, étape d'origine échue, aucun résultat accepté (`VALIDEE`) sur une évaluation du module.
 - **Étape en rattrapage** : la plus ancienne étape ayant une obligation bloquante. **Ouverts à l'évaluation et à la déclaration d'étude** : modules à rattraper de cette étape et des étapes antérieures, textes fondamentaux qu'ils citent. **En attente** : les évaluations et études de tous les autres modules.
 - **Lecture libre (D181)** : catalogue, module, leçons, impression, PDF, paquet hors ligne et fichiers restent ouverts pour tout module publié ; le catalogue signale seulement « Évaluation après rattrapage ».

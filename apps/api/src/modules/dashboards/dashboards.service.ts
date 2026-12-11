@@ -26,7 +26,7 @@ import {
   computedStageIdOf,
   computedStageOf,
   loadStageContext,
-} from '../progression/computed-stage.js';
+} from '../pathway/computed-stage.js';
 import { editableEvaluationsWhere } from '../evaluations/evaluation-common.js';
 import { editableModulesWhere } from '../pedagogy/module-common.js';
 import { scoutRefInclude, toScoutRef } from '../progression/progression-common.js';

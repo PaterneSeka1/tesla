@@ -62,8 +62,8 @@ import {
   computedStageOf,
   loadStageContext,
   type StageContext,
-} from '../progression/computed-stage.js';
-import { effectiveMembership } from '../progression/age-rules.js';
+} from '../pathway/computed-stage.js';
+import { effectiveMembership } from '../pathway/age-rules.js';
 import {
   closeOnPaperTransmission,
   linkAttempt,

@@ -17,9 +17,9 @@ import {
   effectiveMembership,
   stillRequiredModuleWhere,
   todayCivil,
-} from '../progression/age-rules.js';
-import { isModuleLocked, loadCatchUpLock } from '../progression/catch-up-lock.js';
-import { computedStageIdOf, loadStageContext } from '../progression/computed-stage.js';
+} from '../pathway/age-rules.js';
+import { isModuleLocked, loadCatchUpLock } from '../pathway/catch-up-lock.js';
+import { computedStageIdOf, loadStageContext } from '../pathway/computed-stage.js';
 
 export type VersionQuestion = Prisma.EvaluationQuestionGetPayload<{
   include: typeof questionInclude;

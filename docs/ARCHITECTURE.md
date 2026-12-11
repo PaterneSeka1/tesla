@@ -42,11 +42,13 @@ Production (D167) : web servi par Vercel, API en même origine (`/api/v1`) ; API
 | `modules/users` | Comptes, invitations, mot de passe, appareils hors ligne |
 | `modules/leadership` | Fonctions d'encadrement (plein, adjoint, assistants), désignées par l'administrateur |
 | `modules/scouts` | Fiches routiers et adultes, équipes et affectations, observations |
-| `modules/pedagogy` | Modules : rédaction, approbation, publication, bibliothèque, fichiers, PDF ; entraînement et carnet de l'apprenant |
+| `modules/pedagogy` | Modules : rédaction, approbation, publication, bibliothèque, fichiers, PDF |
+| `modules/learning` | Entraînement tiré des leçons publiées, XP et badges (sans effet officiel), lectures, révisions, carnet |
 | `modules/reference` | Référentiel scout (rubriques de modules) |
 | `modules/evaluations` | Questionnaires (rédaction, publication), passation en ligne, hors ligne et papier, correction, examen, dérogations, résultats |
 | `modules/assignments` | Travaux attribués par le plein (D224), rappels |
-| `modules/progression` | Étape selon l'âge, exceptions de secours, rattrapages, parcours antérieur, compétences et propositions, études |
+| `modules/pathway` | Étape selon l'âge (`computed-stage.ts`), exceptions de secours, rattrapages et verrou (`catch-up-lock.ts`), parcours antérieur, appartenance à la branche, annonces |
+| `modules/progression` | Historique des étapes, compétences, propositions et validations officielles, études |
 | `modules/programmes` | Programme annuel (import Excel / Markdown), activités, présences |
 | `modules/dashboards` | Indicateurs et tableaux de bord |
 | `modules/notifications` | Notifications internes |

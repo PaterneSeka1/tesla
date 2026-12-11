@@ -15,8 +15,8 @@ import { configureApp } from '../src/app.setup.js';
 import { validateEnv } from '../src/config/env.js';
 import { hashPassword } from '../src/modules/auth/password.js';
 import { NotificationsService } from '../src/modules/notifications/notifications.service.js';
-import { CatchUpRemindersService } from '../src/modules/progression/catch-up-reminders.service.js';
-import { StageAnnouncementsService } from '../src/modules/progression/stage-announcements.service.js';
+import { CatchUpRemindersService } from '../src/modules/pathway/catch-up-reminders.service.js';
+import { StageAnnouncementsService } from '../src/modules/pathway/stage-announcements.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { createTestPrisma, resetDatabase, testDatabaseUrl } from './int-database.js';
 

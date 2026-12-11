@@ -16,7 +16,7 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { validateEnv } from '../src/config/env.js';
 import { hashPassword } from '../src/modules/auth/password.js';
-import { diagnoseStages } from '../src/modules/progression/stage-diagnosis.js';
+import { diagnoseStages } from '../src/modules/pathway/stage-diagnosis.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
   birthDateIsoForStage,

@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module.js';
-import { diagnoseStages, STAGE_ANOMALIES } from '../modules/progression/stage-diagnosis.js';
+import { diagnoseStages, STAGE_ANOMALIES } from '../modules/pathway/stage-diagnosis.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 /**

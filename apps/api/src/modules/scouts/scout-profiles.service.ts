@@ -40,15 +40,15 @@ import { type Prisma, type ScoutProfile } from '../../generated/prisma/client.js
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { assertCanAtWrite } from '../auth/write-authority.js';
 import { accountStatus } from '../users/accounts.service.js';
-import { todayCivil } from '../progression/age-rules.js';
+import { todayCivil } from '../pathway/age-rules.js';
 import {
   computedStageOf,
   loadStageContext,
   type StageContext,
   withComputedStage,
-} from '../progression/computed-stage.js';
-import { PathwayService } from '../progression/pathway.service.js';
-import { recordPriorStages } from '../progression/prior-stages-common.js';
+} from '../pathway/computed-stage.js';
+import { PathwayService } from '../pathway/pathway.service.js';
+import { recordPriorStages } from '../pathway/prior-stages-common.js';
 import {
   type AdminChange,
   type AdminSnapshot,

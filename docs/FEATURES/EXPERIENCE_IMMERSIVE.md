@@ -17,7 +17,7 @@ Apprendre (lecteur), jouer (défis), vivre (activités de la communauté, exista
 - Écran de fin : ce qui est fait, ce qui est à revoir (au plus 4 lignes), récompense réellement obtenue, « Continuer » / « Recommencer ».
 
 ## Récompenses et révisions (D196, D197)
-- API : `apps/api/src/modules/pedagogy/practice.service.ts` — `GET /practice/bank`, `POST /me/practice/results`, `POST /me/lessons/read`, `GET /me/journal`.
+- API : `apps/api/src/modules/learning/practice.service.ts` — `GET /practice/bank`, `POST /me/practice/results`, `POST /me/lessons/read`, `GET /me/journal`.
 - Le serveur recorrige, attribue les XP une fois par référence (`learning_events`, ajout seul), met à jour la boîte de révision (`practice_progress`). Badges calculés (`computeBadges`).
 - Carnet : `/carnet` (XP discret, badges avec détail à la demande, notions à revoir).
 

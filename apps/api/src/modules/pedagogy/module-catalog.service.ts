@@ -22,8 +22,8 @@ import {
   type ComputedCatchUpLock,
   isModuleLocked,
   loadActorCatchUpLock,
-} from '../progression/catch-up-lock.js';
-import { computedStageIdOf, loadStageContext } from '../progression/computed-stage.js';
+} from '../pathway/catch-up-lock.js';
+import { computedStageIdOf, loadStageContext } from '../pathway/computed-stage.js';
 import { toStageSummary } from '../scouts/presenters.js';
 import {
   formatModuleCode,

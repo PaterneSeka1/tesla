@@ -2,6 +2,8 @@
 paths:
   - "apps/api/src/modules/pedagogy/**"
   - "apps/api/src/modules/progression/**"
+  - "apps/api/src/modules/pathway/**"
+  - "apps/api/src/modules/learning/**"
   - "apps/api/src/modules/programmes/**"
   - "apps/api/src/modules/evaluations/**"
   - "apps/api/src/modules/assignments/**"

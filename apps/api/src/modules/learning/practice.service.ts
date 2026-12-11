@@ -40,7 +40,7 @@ import {
   lessonNotFound,
   moduleNotFound,
   toLessonDocument,
-} from './module-common.js';
+} from '../pedagogy/module-common.js';
 
 type Tx = Prisma.TransactionClient;
 

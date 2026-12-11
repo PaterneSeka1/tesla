@@ -10,7 +10,7 @@ import { type Actor } from '../src/common/actor.js';
 import { EvaluationAttemptsService } from '../src/modules/evaluations/evaluation-attempts.service.js';
 import { EvaluationWaiversService } from '../src/modules/evaluations/evaluation-waivers.service.js';
 import { ScoutProfilesService } from '../src/modules/scouts/scout-profiles.service.js';
-import { PathwayService } from '../src/modules/progression/pathway.service.js';
+import { PathwayService } from '../src/modules/pathway/pathway.service.js';
 import { TeamsService } from '../src/modules/scouts/teams.service.js';
 import { LoginRateLimiter } from '../src/modules/auth/login-rate-limiter.js';
 import { type PrismaService } from '../src/prisma/prisma.service.js';

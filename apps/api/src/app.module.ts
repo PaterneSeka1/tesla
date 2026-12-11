@@ -14,6 +14,8 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { PedagogyModule } from './modules/pedagogy/pedagogy.module.js';
 import { ProgrammesModule } from './modules/programmes/programmes.module.js';
 import { ProgressionModule } from './modules/progression/progression.module.js';
+import { PathwayModule } from './modules/pathway/pathway.module.js';
+import { LearningModule } from './modules/learning/learning.module.js';
 import { ReferenceModule } from './modules/reference/reference.module.js';
 import { ScoutsModule } from './modules/scouts/scouts.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -30,6 +32,8 @@ import { StorageModule } from './storage/storage.module.js';
     UsersModule,
     PedagogyModule,
     ProgressionModule,
+    PathwayModule,
+    LearningModule,
     LeadershipModule,
     ProgrammesModule,
     ScoutsModule,

@@ -27,7 +27,7 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { validateEnv } from '../src/config/env.js';
 import { hashPassword } from '../src/modules/auth/password.js';
-import { MembershipService } from '../src/modules/progression/membership.service.js';
+import { MembershipService } from '../src/modules/pathway/membership.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { createTestPrisma, resetDatabase, testDatabaseUrl } from './int-database.js';
 

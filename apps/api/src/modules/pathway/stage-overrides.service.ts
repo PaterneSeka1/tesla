@@ -29,7 +29,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { assertCanAtWrite } from '../auth/write-authority.js';
 import { toStageSummary, toUserSummary, userSummarySelect } from '../scouts/presenters.js';
 import { computedStageOf, loadStageContext, type StageContext } from './computed-stage.js';
-import { scoutProfileNotFound, scoutRefInclude, toScoutRef } from './progression-common.js';
+import { scoutProfileNotFound, scoutRefInclude, toScoutRef } from '../progression/progression-common.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
 
 // Correction exceptionnelle et temporaire de l'étape (procédure de secours, D176). Réservée au

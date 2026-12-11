@@ -50,8 +50,8 @@ import {
   validationInclude,
   moduleRefSelect,
 } from './progression-common.js';
-import { isModuleLocked, loadCatchUpLock } from './catch-up-lock.js';
-import { computedStageOf, loadStageContext } from './computed-stage.js';
+import { isModuleLocked, loadCatchUpLock } from '../pathway/catch-up-lock.js';
+import { computedStageOf, loadStageContext } from '../pathway/computed-stage.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
 
 const toNumber = (value: { toNumber(): number } | null) =>

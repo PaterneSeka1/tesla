@@ -24,7 +24,7 @@ import { isUniqueViolation } from '../../common/prisma-errors.js';
 import { parseInput } from '../../common/validation.js';
 import { type Prisma, type Team, type TeamAssignment } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { computedStageOf, loadStageContext } from '../progression/computed-stage.js';
+import { computedStageOf, loadStageContext } from '../pathway/computed-stage.js';
 import { toStageSummary, toTeamResponse, toUserSummary, userSummarySelect } from './presenters.js';
 import { scoutProfileNotFound } from './presenters.js';
 import { assertRouteProfile } from './route-profile.js';

@@ -2,13 +2,13 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module.js';
 import { LoginRateLimiter } from '../modules/auth/login-rate-limiter.js';
-import { MembershipService } from '../modules/progression/membership.service.js';
-import { CatchUpRemindersService } from '../modules/progression/catch-up-reminders.service.js';
-import { PathwayService } from '../modules/progression/pathway.service.js';
-import { StageAnnouncementsService } from '../modules/progression/stage-announcements.service.js';
+import { MembershipService } from '../modules/pathway/membership.service.js';
+import { CatchUpRemindersService } from '../modules/pathway/catch-up-reminders.service.js';
+import { PathwayService } from '../modules/pathway/pathway.service.js';
+import { StageAnnouncementsService } from '../modules/pathway/stage-announcements.service.js';
 import { NotificationsService } from '../modules/notifications/notifications.service.js';
 import { AssignmentRemindersService } from '../modules/assignments/assignment-reminders.service.js';
-import { todayCivil } from '../modules/progression/age-rules.js';
+import { todayCivil } from '../modules/pathway/age-rules.js';
 import { StoredFilesService } from '../storage/stored-files.service.js';
 
 /**

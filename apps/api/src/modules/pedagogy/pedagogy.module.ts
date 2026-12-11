@@ -8,14 +8,12 @@ import { ModuleFilesController } from './module-files.controller.js';
 import { ModuleFilesService } from './module-files.service.js';
 import { ModuleReviewController } from './module-review.controller.js';
 import { ModuleReviewService } from './module-review.service.js';
-import { PracticeController } from './practice.controller.js';
-import { NotebookService } from './notebook.service.js';
-import { PracticeService } from './practice.service.js';
 
 /**
  * Modules pédagogiques : rédaction collaborative versionnée (chefs), workflow d'approbation
  * et de publication (responsable), bibliothèque des modules publiés (tous les utilisateurs),
- * fichiers joints conservés dans le stockage objet (D143).
+ * fichiers joints conservés dans le stockage objet (D143). L'entraînement et le carnet de
+ * l'apprenant relèvent de `modules/learning`.
  */
 @Module({
   controllers: [
@@ -23,7 +21,6 @@ import { PracticeService } from './practice.service.js';
     ModuleEditorController,
     ModuleReviewController,
     ModuleFilesController,
-    PracticeController,
   ],
   providers: [
     ModuleCatalogService,
@@ -31,8 +28,6 @@ import { PracticeService } from './practice.service.js';
     ModuleDraftDeletionService,
     ModuleReviewService,
     ModuleFilesService,
-    PracticeService,
-    NotebookService,
   ],
 })
 export class PedagogyModule {}
