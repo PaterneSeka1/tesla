@@ -36,14 +36,18 @@ export function FlashcardsPlayer(props: PlayerProps<Flashcards>) {
         <button
           type="button"
           onClick={() => setFlipped(!flipped)}
-          aria-label={flipped ? 'Revoir la question' : 'Retourner la carte'}
+          // Nom accessible = face visible (question ou réponse), jamais un libellé générique.
+          aria-pressed={flipped}
           className="flip-card-inner min-h-52 w-full rounded-2xl text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <span
             className="flip-card-face flex flex-col justify-between gap-4 rounded-2xl border-2 border-tesla-or/50 bg-card p-5 shadow-sm"
             aria-hidden={flipped}
           >
-            <span className="text-lg leading-snug font-medium text-balance">{card.front}</span>
+            <span className="text-lg leading-snug font-medium text-balance">
+              <span className="sr-only">Question : </span>
+              {card.front}
+            </span>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <RotateCw className="size-3.5" aria-hidden />
               Toucher pour retourner
@@ -60,6 +64,10 @@ export function FlashcardsPlayer(props: PlayerProps<Flashcards>) {
           </span>
         </button>
       </div>
+      {/* Le focus passe sur « Je savais » : la réponse est annoncée ici. */}
+      <p className="sr-only" aria-live="polite">
+        {flipped ? `Réponse : ${card.back}` : ''}
+      </p>
       {flipped ? (
         <div className="grid grid-cols-2 gap-3">
           <Button variant="outline" onClick={() => rate(false)}>

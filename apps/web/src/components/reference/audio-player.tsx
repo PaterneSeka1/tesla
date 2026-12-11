@@ -20,11 +20,12 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { resolveImageSrc } from '@/lib/api/assets';
 import { prefersReducedMotion } from '@/lib/preferences';
+import { useModalFocus } from '@/lib/use-modal-focus';
 import {
   downloadLocalAudio,
   localAudioSize,
@@ -313,6 +314,8 @@ function Controls({
   onRate: (rate: number) => void;
   large?: boolean;
 }) {
+  // Identifiant unique : plusieurs lecteurs peuvent coexister sur une page (WCAG 4.1.1).
+  const rateId = useId();
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2">
@@ -354,11 +357,11 @@ function Controls({
           aria-valuetext={`${formatClock(currentMs)} sur ${formatClock(durationMs)}`}
           className="h-2 min-w-0 flex-1 cursor-pointer accent-tesla-rouge"
         />
-        <label className="sr-only" htmlFor="audio-rate">
+        <label className="sr-only" htmlFor={rateId}>
           Vitesse
         </label>
         <select
-          id="audio-rate"
+          id={rateId}
           value={rate}
           onChange={(event) => onRate(Number(event.target.value))}
           className="h-8 rounded-md border bg-transparent px-1 text-xs"
@@ -426,7 +429,7 @@ function SyncedLyrics({
         onWheel={suspend}
         onTouchMove={suspend}
         className={cn(
-          'relative space-y-1 overflow-y-auto overscroll-contain scroll-smooth rounded-lg px-1 py-[40%]',
+          'relative space-y-1 overflow-y-auto overscroll-contain motion-safe:scroll-smooth rounded-lg px-1 py-[40%]',
           large ? 'h-[60vh]' : 'h-64 bg-tesla-sable/15',
         )}
         aria-label="Paroles synchronisées"
@@ -532,6 +535,8 @@ function CollectiveStage({
   onClose: () => void;
 }) {
   useWakeLock(true);
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -546,6 +551,8 @@ function CollectiveStage({
   }, [onClose]);
   return createPortal(
     <div
+      ref={dialog}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={title ? `Chant collectif : ${title}` : 'Chant collectif'}

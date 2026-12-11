@@ -2,9 +2,10 @@
 
 import { type CeremonyItem, roleMatches } from '@tesla/shared';
 import { ChevronLeft, ChevronRight, Minus, Plus, SkipForward, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
+import { isInteractiveTarget, useModalFocus } from '@/lib/use-modal-focus';
 import { cn } from '@/lib/utils';
 import { useWakeLock } from '@/lib/wake-lock';
 import { CeremonyItemView } from './ceremony-view';
@@ -87,6 +88,13 @@ export function CeremonyStage({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      // Espace et flèches sur un contrôle (bouton, curseur, liste) gardent leur rôle natif.
+      else if (
+        isInteractiveTarget(event.target) &&
+        event.key !== 'PageDown' &&
+        event.key !== 'PageUp'
+      )
+        return;
       else if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
         event.preventDefault();
         go(index + 1);
@@ -104,6 +112,9 @@ export function CeremonyStage({
     };
   }, [go, index, onClose]);
 
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalFocus(dialog);
+
   const current = steps[index];
   const previous = steps[index - 1];
   const next = steps[index + 1];
@@ -111,6 +122,8 @@ export function CeremonyStage({
 
   return createPortal(
     <div
+      ref={dialog}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`Mode cérémonie : ${title}`}

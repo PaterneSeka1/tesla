@@ -21,9 +21,13 @@ export function FormField({
       <Label htmlFor={id}>
         {label}
         {required && (
-          <span className="text-destructive" aria-hidden>
-            *
-          </span>
+          <>
+            <span className="text-destructive" aria-hidden>
+              *
+            </span>
+            {/* L'astérisque seul n'est pas annoncé : la mention textuelle l'est (WCAG 3.3.2). */}
+            <span className="sr-only"> (obligatoire)</span>
+          </>
         )}
       </Label>
       {children}

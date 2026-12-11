@@ -196,9 +196,10 @@ export function TakeEvaluation({ variant = 'classique' }: { variant?: 'classique
           {session.evaluation.title} · <span className="font-mono">{session.code}</span>
         </p>
         <div className="flex items-center justify-between gap-2 text-sm">
-          <span>
+          {/* Titre de la zone de réponse (aria-labelledby), jusqu'ici sans cible. */}
+          <h2 id={headingId} className="font-normal">
             Question {index + 1} sur {questions.length}
-          </span>
+          </h2>
           <span className="text-muted-foreground">
             {answeredCount} répondue{answeredCount > 1 ? 's' : ''}
           </span>

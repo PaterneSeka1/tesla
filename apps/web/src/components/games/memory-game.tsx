@@ -3,7 +3,7 @@
 import { stableShuffle } from '@tesla/shared';
 import { Brain, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { feedback } from '@/lib/feedback';
 import { type GameSession } from '@/lib/game-session';
@@ -114,15 +114,16 @@ export function MemoryGame({
   const lastPair =
     last !== undefined && entry.activity.kind === 'match' ? entry.activity.pairs[last] : undefined;
 
-  useEffect(() => {
-    if (open.length !== 2) return;
-    const timer = setTimeout(() => setOpen([]), 900);
-    return () => clearTimeout(timer);
-  }, [open]);
+  // Paire différente : les deux cartes restent visibles jusqu'au geste suivant du joueur (aucun
+  // retournement minuté, WCAG 2.2.1) ; ce geste les recache et retourne la carte choisie.
+  const [miss, setMiss] = useState<string | null>(null);
 
   const flip = (card: MemoryCard) => {
-    if (state.done || found.has(card.pair) || open.includes(card.id) || open.length === 2) return;
-    const next = [...open, card.id];
+    if (state.done || found.has(card.pair)) return;
+    const current = open.length === 2 ? [] : open;
+    if (current.includes(card.id)) return;
+    setMiss(null);
+    const next = [...current, card.id];
     setOpen(next);
     if (next.length < 2) return;
     const [a, b] = next.map((id) => cards.find((c) => c.id === id)!);
@@ -135,7 +136,10 @@ export function MemoryGame({
       onUpdate(data);
       feedback(done ? 'reward' : 'success');
       if (done) onComplete(data);
-    } else onUpdate({ ...state, turns });
+    } else {
+      setMiss(`Pas une paire : ${a!.label} et ${b!.label}. Choisissez une autre carte.`);
+      onUpdate({ ...state, turns });
+    }
   };
 
   if (state.done)
@@ -167,14 +171,20 @@ export function MemoryGame({
           long ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3 sm:grid-cols-4',
         )}
       >
-        {cards.map((card) => {
+        {cards.map((card, position) => {
           const visible = found.has(card.pair) || open.includes(card.id);
           return (
             <li key={card.id}>
               <button
                 type="button"
                 onClick={() => flip(card)}
-                aria-label={visible ? card.label : 'Carte cachée'}
+                aria-label={
+                  found.has(card.pair)
+                    ? `Carte ${position + 1}, paire trouvée : ${card.label}`
+                    : visible
+                      ? `Carte ${position + 1}, retournée : ${card.label}`
+                      : `Carte ${position + 1}, cachée`
+                }
                 className="flip-card block aspect-[3/4] w-full rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 data-flipped={visible}
                 disabled={found.has(card.pair)}
@@ -201,6 +211,9 @@ export function MemoryGame({
           );
         })}
       </ul>
+      <p className="sr-only" role="status">
+        {miss}
+      </p>
       {lastPair && (
         <p
           key={last}

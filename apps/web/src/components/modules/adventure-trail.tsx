@@ -10,6 +10,7 @@ import {
   themeFor,
 } from '@/components/illustrations/scenery';
 import { Button } from '@/components/ui/button';
+import { prefersReducedMotion } from '@/lib/preferences';
 import { cn } from '@/lib/utils';
 
 export interface TrailStop {
@@ -301,9 +302,10 @@ export function AdventureTrail({
               variant="ghost"
               size="sm"
               onClick={() =>
-                document
-                  .getElementById(`halte-${current.id}`)
-                  ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+                document.getElementById(`halte-${current.id}`)?.scrollIntoView({
+                  block: 'center',
+                  behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                })
               }
             >
               <LocateFixed aria-hidden />
