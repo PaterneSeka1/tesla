@@ -37,6 +37,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { isoToDate } from '../progression/progression-common.js';
 import { toIsoDate } from '../scouts/presenters.js';
 import { readXlsx, XlsxReadError, type XlsxSheet } from './xlsx-reader.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -843,18 +844,16 @@ export class ProgrammeImportService {
             });
           }
         }
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'programme.imported',
-            entityType: 'Programme',
-            entityId: programmeId,
-            metadata: {
-              importId: record.id,
-              format: source.format,
-              ...counts,
-              ABSENTES: plan.absent.length,
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'programme.imported',
+          entityType: 'Programme',
+          entityId: programmeId,
+          metadata: {
+            importId: record.id,
+            format: source.format,
+            ...counts,
+            ABSENTES: plan.absent.length,
           },
         });
         return this.toReport(source, plan, true, record.id);

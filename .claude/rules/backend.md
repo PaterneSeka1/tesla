@@ -7,7 +7,7 @@ paths:
 
 ## Modules NestJS
 - Un dossier par domaine dans `src/modules/<domaine>/` : `<domaine>.module.ts`, un ou plusieurs `*.controller.ts` et `*.service.ts`, fonctions pures dans des fichiers dédiés (`*-common.ts`, calculs testés à part). Pas de dossier `dto/` : les entrées sont validées par les schémas Zod de `@tesla/shared`.
-- Modules existants (les compléter plutôt que d'en créer un doublon) : `auth`, `users`, `leadership`, `scouts`, `pedagogy` (rédaction, approbation, publication, bibliothèque, fichiers, PDF des modules), `learning` (entraînement, récompenses, carnet), `reference`, `evaluations` (questionnaires, passation en ligne, hors ligne et papier, corrections, dérogations, résultats), `assignments` (travaux attribués, D224), `pathway` (étape selon l'âge, exceptions de secours, rattrapages et verrou, parcours antérieur, appartenance), `progression` (historique des étapes, compétences, propositions et validations, études), `programmes`, `dashboards`, `notifications`, `medical`. `audit` est réservé (aucune route) : chaque service écrit `audit_logs` dans sa transaction.
+- Modules existants (les compléter plutôt que d'en créer un doublon) : `auth`, `users`, `leadership`, `scouts`, `pedagogy` (rédaction, approbation, publication, bibliothèque, fichiers, PDF des modules), `learning` (entraînement, récompenses, carnet), `reference`, `evaluations` (questionnaires, passation en ligne, hors ligne et papier, corrections, dérogations, résultats), `assignments` (travaux attribués, D224), `pathway` (étape selon l'âge, exceptions de secours, rattrapages et verrou, parcours antérieur, appartenance), `progression` (historique des étapes, compétences, propositions et validations, études), `programmes`, `dashboards`, `notifications`, `medical`. `audit` n'a aucune route : chaque service écrit `audit_logs` dans sa transaction par `recordAudit(tx, entrée)` (`src/modules/audit/audit-log.ts`), jamais par `auditLog.create` direct.
 - Socle transverse dans `src/common/` (erreurs, CSRF, idempotence, `Actor`, permissions, validation, OpenAPI, PDF), `src/storage/` (stockage objet), `src/jobs/` (traitement quotidien et scripts).
 - ESM : imports relatifs avec extension `.js`.
 
@@ -27,7 +27,7 @@ paths:
 ## Autorisation
 - Côté serveur, systématique : `assertCan(actor, permission)` (`src/common/permissions.ts`, matrice `packages/shared/src/core/permissions.ts`) **et** périmètre (propriétaire, statut de la ressource). Jamais de test direct de `role` ou `leaderFunction`.
 - Décision officielle du plein en fonction : revérifier l'autorité dans la transaction avec `assertCanAtWrite(tx, actor, permission)` (`src/modules/auth/write-authority.ts`).
-- Les actions sensibles (approbation, déblocage, validation d'acquis) écrivent un `AuditLog` dans la même transaction.
+- Les actions sensibles (approbation, déblocage, validation d'acquis) écrivent un `AuditLog` dans la même transaction (`recordAudit`), sans donnée sensible dans `metadata`.
 
 ## Tests
 - Vitest. Unitaires `*.spec.ts` à côté du code ; e2e `test/*.e2e-spec.ts` via `configureApp` + Supertest.

@@ -27,6 +27,7 @@ import { type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { assertCanAtWrite } from '../auth/write-authority.js';
 import { openMedicalData, parseMedicalKey, sealMedicalData } from './medical-crypto.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const recordChanged = () =>
   new ConflictException({
@@ -206,14 +207,12 @@ export class MedicalRecordsService {
       });
       if (!target) throw holderNotFound();
       const row = await tx.medicalRecord.findUnique({ where: { userId: target.id } });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'medical.viewed',
-          entityType: 'MedicalRecord',
-          entityId: target.id,
-          metadata: { holderUserId: target.id, revision: row?.revision ?? null },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'medical.viewed',
+        entityType: 'MedicalRecord',
+        entityId: target.id,
+        metadata: { holderUserId: target.id, revision: row?.revision ?? null },
       });
       const holder = await this.holder(target.id, tx);
       return this.present(key, target.id, holder, row);
@@ -263,14 +262,12 @@ export class MedicalRecordsService {
           select: { id: true, revision: true },
         });
         if (created.length === 0) throw recordChanged();
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'medical.created',
-            entityType: 'MedicalRecord',
-            entityId: created[0]!.id,
-            metadata: { revision: 1 },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'medical.created',
+          entityType: 'MedicalRecord',
+          entityId: created[0]!.id,
+          metadata: { revision: 1 },
         });
         return;
       }
@@ -281,14 +278,12 @@ export class MedicalRecordsService {
         select: { id: true, revision: true },
       });
       if (updated.length === 0) throw recordChanged();
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'medical.updated',
-          entityType: 'MedicalRecord',
-          entityId: updated[0]!.id,
-          metadata: { revision: updated[0]!.revision },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'medical.updated',
+        entityType: 'MedicalRecord',
+        entityId: updated[0]!.id,
+        metadata: { revision: updated[0]!.revision },
       });
     });
     return this.read(actor);
@@ -303,13 +298,11 @@ export class MedicalRecordsService {
         where: { userId: actor.userId, revision: expectedRevision },
       });
       if (deleted.count === 0) throw recordChanged();
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'medical.deleted',
-          entityType: 'MedicalRecord',
-          entityId: actor.userId,
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'medical.deleted',
+        entityType: 'MedicalRecord',
+        entityId: actor.userId,
       });
     });
   }
@@ -325,14 +318,12 @@ export class MedicalRecordsService {
         message: 'Enregistrez d’abord votre fiche médicale.',
       });
     }
-    await this.prisma.auditLog.create({
-      data: {
-        actorId: actor.userId,
-        action: 'medical.exported',
-        entityType: 'MedicalRecord',
-        entityId: actor.userId,
-        metadata: { revision: current.record.revision },
-      },
+    await recordAudit(this.prisma, {
+      actorId: actor.userId,
+      action: 'medical.exported',
+      entityType: 'MedicalRecord',
+      entityId: actor.userId,
+      metadata: { revision: current.record.revision },
     });
     return { holder: current.holder, record: current.record };
   }

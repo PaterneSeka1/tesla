@@ -24,6 +24,7 @@ import {
   moduleNotFound,
   resolveAccess,
 } from './module-common.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const BLOCKER_MESSAGES: Record<DraftDeletionBlocker, string> = {
   NO_DRAFT:
@@ -121,21 +122,19 @@ export class ModuleDraftDeletionService {
         const rows = await tx.$queryRaw<{ kind: string }[]>`
           SELECT delete_module_draft(${moduleId}::uuid, ${versionId}::uuid) AS kind`;
         const kind = rows[0]?.kind === 'MODULE' ? 'MODULE' : 'VERSION';
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: kind === 'MODULE' ? 'module.draft_deleted' : 'module.draft_version_discarded',
-            entityType: 'PedagogicalModule',
-            entityId: moduleId,
-            metadata: {
-              code: check.code,
-              versionId,
-              version: check.version,
-              title: check.title,
-              lessonCount: check.lessonCount,
-              resourceCount: check.resourceCount,
-              publishedVersion: check.publishedVersion,
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: kind === 'MODULE' ? 'module.draft_deleted' : 'module.draft_version_discarded',
+          entityType: 'PedagogicalModule',
+          entityId: moduleId,
+          metadata: {
+            code: check.code,
+            versionId,
+            version: check.version,
+            title: check.title,
+            lessonCount: check.lessonCount,
+            resourceCount: check.resourceCount,
+            publishedVersion: check.publishedVersion,
           },
         });
         return { kind, moduleId, versionId };

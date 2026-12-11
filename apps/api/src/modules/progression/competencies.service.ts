@@ -23,6 +23,7 @@ import { type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { toStageSummary } from '../scouts/presenters.js';
 import { moduleRefSelect, toModuleRef } from './progression-common.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const competencyInclude = {
   stage: true,
@@ -131,14 +132,12 @@ export class CompetenciesService {
             modules: { create: [...new Set(data.moduleIds)].map((moduleId) => ({ moduleId })) },
           },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'competency.created',
-            entityType: 'Competency',
-            entityId: competency.id,
-            metadata: { code: competency.code },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'competency.created',
+          entityType: 'Competency',
+          entityId: competency.id,
+          metadata: { code: competency.code },
         });
         return competency.id;
       });
@@ -184,17 +183,13 @@ export class CompetenciesService {
             data: [...new Set(data.moduleIds)].map((moduleId) => ({ competencyId: id, moduleId })),
           });
         }
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'competency.updated',
-            entityType: 'Competency',
-            entityId: id,
-            metadata: {
-              fields: Object.keys(data).filter(
-                (key) => data[key as keyof typeof data] !== undefined,
-              ),
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'competency.updated',
+          entityType: 'Competency',
+          entityId: id,
+          metadata: {
+            fields: Object.keys(data).filter((key) => data[key as keyof typeof data] !== undefined),
           },
         });
       });

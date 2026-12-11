@@ -21,6 +21,7 @@ import { isUniqueViolation } from '../../common/prisma-errors.js';
 import { parseInput } from '../../common/validation.js';
 import { type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const userSummary = { select: { id: true, firstName: true, lastName: true } } as const;
 
@@ -170,18 +171,16 @@ export class LeadershipService {
           },
           include: assignmentInclude,
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'leadership.assigned',
-            entityType: 'LeadershipAssignment',
-            entityId: created.id,
-            metadata: {
-              userId: data.userId,
-              function: data.function,
-              previousFunction: previous?.function ?? null,
-              replacedUserId: replaced?.userId ?? null,
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'leadership.assigned',
+          entityType: 'LeadershipAssignment',
+          entityId: created.id,
+          metadata: {
+            userId: data.userId,
+            function: data.function,
+            previousFunction: previous?.function ?? null,
+            replacedUserId: replaced?.userId ?? null,
           },
         });
         return toAssignment(created);
@@ -216,14 +215,12 @@ export class LeadershipService {
         data: { endedAt: new Date(), endedById: actor.userId, endReason: data.reason },
         include: assignmentInclude,
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'leadership.ended',
-          entityType: 'LeadershipAssignment',
-          entityId: id,
-          metadata: { userId: row.userId, function: row.function, reason: data.reason },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'leadership.ended',
+        entityType: 'LeadershipAssignment',
+        entityId: id,
+        metadata: { userId: row.userId, function: row.function, reason: data.reason },
       });
       return toAssignment(updated);
     });

@@ -42,6 +42,7 @@ import { assertCanAtWrite } from '../auth/write-authority.js';
 import { hashPassword } from '../auth/password.js';
 import { generateSessionToken, hashSessionToken } from '../auth/session-token.js';
 import { AccountMailer } from './account-mailer.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -259,24 +260,20 @@ export class AccountsService {
                   message: 'Fiche routier introuvable.',
                 });
           }
-          await tx.auditLog.create({
-            data: {
-              actorId: actor.userId,
-              action: 'scout_profile.account_linked',
-              entityType: 'ScoutProfile',
-              entityId: data.scoutProfileId,
-              metadata: { userId: user.id },
-            },
+          await recordAudit(tx, {
+            actorId: actor.userId,
+            action: 'scout_profile.account_linked',
+            entityType: 'ScoutProfile',
+            entityId: data.scoutProfileId,
+            metadata: { userId: user.id },
           });
         }
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'account.created',
-            entityType: 'User',
-            entityId: user.id,
-            metadata: { role: data.role, scoutProfileId: data.scoutProfileId ?? null },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'account.created',
+          entityType: 'User',
+          entityId: user.id,
+          metadata: { role: data.role, scoutProfileId: data.scoutProfileId ?? null },
         });
         const link = await this.issueLink(tx, user.id, 'ACTIVATION', actor.userId);
         const row = await tx.user.findUniqueOrThrow({
@@ -316,24 +313,22 @@ export class AccountsService {
           });
         }
         const row = await tx.user.update({ where: { id }, data: fields, select: accountSelect });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'account.updated',
-            entityType: 'User',
-            entityId: id,
-            metadata: {
-              fields: Object.keys(fields),
-              ...(fields.email && fields.email !== before.email && { previousEmail: before.email }),
-              ...(renamed.length > 0 && {
-                reason: reason ?? null,
-                changes: renamed.map((field) => ({
-                  field,
-                  previous: before[field],
-                  next: fields[field] ?? null,
-                })),
-              }),
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'account.updated',
+          entityType: 'User',
+          entityId: id,
+          metadata: {
+            fields: Object.keys(fields),
+            ...(fields.email && fields.email !== before.email && { previousEmail: before.email }),
+            ...(renamed.length > 0 && {
+              reason: reason ?? null,
+              changes: renamed.map((field) => ({
+                field,
+                previous: before[field],
+                next: fields[field] ?? null,
+              })),
+            }),
           },
         });
         return this.toAccount(row, tx);
@@ -412,14 +407,12 @@ export class AccountsService {
         where: { userId: id, usedAt: null, revokedAt: null },
         data: { revokedAt: now },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'account.deactivated',
-          entityType: 'User',
-          entityId: id,
-          metadata: { reason, revokedSessions: sessions.count },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'account.deactivated',
+        entityType: 'User',
+        entityId: id,
+        metadata: { reason, revokedSessions: sessions.count },
       });
       return this.toAccount(updated, tx);
     });
@@ -435,13 +428,11 @@ export class AccountsService {
         data: { isActive: true },
         select: accountSelect,
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'account.reactivated',
-          entityType: 'User',
-          entityId: id,
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'account.reactivated',
+        entityType: 'User',
+        entityId: id,
       });
       return this.toAccount(updated, tx);
     });
@@ -456,14 +447,12 @@ export class AccountsService {
         where: { userId: id, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'account.sessions_revoked',
-          entityType: 'User',
-          entityId: id,
-          metadata: { revoked: count },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'account.sessions_revoked',
+        entityType: 'User',
+        entityId: id,
+        metadata: { revoked: count },
       });
       return { revoked: count };
     });
@@ -506,14 +495,12 @@ export class AccountsService {
         createdById,
       },
     });
-    await tx.auditLog.create({
-      data: {
-        actorId: createdById,
-        action: 'account.link_issued',
-        entityType: 'User',
-        entityId: userId,
-        metadata: { purpose, expiresAt: expiresAt.toISOString() },
-      },
+    await recordAudit(tx, {
+      actorId: createdById,
+      action: 'account.link_issued',
+      entityType: 'User',
+      entityId: userId,
+      metadata: { purpose, expiresAt: expiresAt.toISOString() },
     });
     return {
       token,
@@ -593,13 +580,11 @@ export class AccountsService {
         where: { email: credential.email },
         select: { id: true },
       });
-      await this.prisma.auditLog.create({
-        data: {
-          action: 'account.code_locked',
-          entityType: 'User',
-          entityId: user?.id ?? null,
-          metadata: { purpose },
-        },
+      await recordAudit(this.prisma, {
+        action: 'account.code_locked',
+        entityType: 'User',
+        entityId: user?.id ?? null,
+        metadata: { purpose },
       });
     }
     throw invalidCode();
@@ -662,16 +647,14 @@ export class AccountsService {
         where: { userId: row.userId, revokedAt: null },
         data: { revokedAt: now },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: row.userId,
-          action: row.purpose === 'ACTIVATION' ? 'account.activated' : 'account.password_reset',
-          entityType: 'User',
-          entityId: row.userId,
-          metadata: {
-            method: 'token' in credential ? 'lien' : 'code',
-            revokedSessions: sessions.count,
-          },
+      await recordAudit(tx, {
+        actorId: row.userId,
+        action: row.purpose === 'ACTIVATION' ? 'account.activated' : 'account.password_reset',
+        entityType: 'User',
+        entityId: row.userId,
+        metadata: {
+          method: 'token' in credential ? 'lien' : 'code',
+          revokedSessions: sessions.count,
         },
       });
     });
@@ -693,13 +676,11 @@ export class AccountsService {
     });
     if (user?.isActive && user.passwordHash !== null) {
       const link = await this.prisma.$transaction(async (tx) => {
-        await tx.auditLog.create({
-          data: {
-            actorId: null,
-            action: 'account.password_reset_requested',
-            entityType: 'User',
-            entityId: user.id,
-          },
+        await recordAudit(tx, {
+          actorId: null,
+          action: 'account.password_reset_requested',
+          entityType: 'User',
+          entityId: user.id,
         });
         return this.issueLink(
           tx,
@@ -741,12 +722,10 @@ export class AccountsService {
         if (!existing || existing.role !== 'ADMINISTRATEUR' || !existing.isActive) {
           throw new Error('Aucun compte d’administration actif ne correspond à cette adresse.');
         }
-        await tx.auditLog.create({
-          data: {
-            action: 'account.bootstrap_recovery',
-            entityType: 'User',
-            entityId: existing.id,
-          },
+        await recordAudit(tx, {
+          action: 'account.bootstrap_recovery',
+          entityType: 'User',
+          entityId: existing.id,
         });
         return this.issueLink(
           tx,
@@ -770,13 +749,11 @@ export class AccountsService {
           role: 'ADMINISTRATEUR',
         },
       });
-      await tx.auditLog.create({
-        data: {
-          action: 'account.bootstrap_created',
-          entityType: 'User',
-          entityId: user.id,
-          metadata: { role: 'ADMINISTRATEUR' },
-        },
+      await recordAudit(tx, {
+        action: 'account.bootstrap_created',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { role: 'ADMINISTRATEUR' },
       });
       return this.issueLink(tx, user.id, 'ACTIVATION', null);
     });

@@ -24,6 +24,7 @@ import { scoutProfileNotFound } from '../scouts/presenters.js';
 import { isWaiverActive } from './eligibility.js';
 import { formatEvaluationCode } from './evaluation-common.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const waiverInclude = {
   scoutProfile: {
@@ -137,14 +138,12 @@ export class EvaluationWaiversService {
           expiresAt,
         },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'evaluation_waiver.granted',
-          entityType: 'EvaluationWaiver',
-          entityId: waiver.id,
-          metadata: { scoutProfileId: data.scoutProfileId, evaluationId: data.evaluationId },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'evaluation_waiver.granted',
+        entityType: 'EvaluationWaiver',
+        entityId: waiver.id,
+        metadata: { scoutProfileId: data.scoutProfileId, evaluationId: data.evaluationId },
       });
       return waiver;
     });
@@ -175,13 +174,11 @@ export class EvaluationWaiversService {
         where: { id: waiverId },
         data: { revokedAt: new Date(), revokedById: actor.userId, revocationReason: reason },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'evaluation_waiver.revoked',
-          entityType: 'EvaluationWaiver',
-          entityId: waiverId,
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'evaluation_waiver.revoked',
+        entityType: 'EvaluationWaiver',
+        entityId: waiverId,
       });
       return revoked;
     });

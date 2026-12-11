@@ -9,6 +9,7 @@ import {
   userSummarySelect,
 } from '../scouts/presenters.js';
 import { computedStageOf, type StageContext } from './computed-stage.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 // Parcours antérieur reconnu (D181) : présentation et écriture partagées par l'inscription
 // (`ScoutProfilesService.create`) et la fiche (`PriorStagesService`). Sans dépendance d'injection
@@ -83,17 +84,15 @@ export async function recordPriorStages(
       include: priorStageInclude,
     });
     // Journal sans l'observation (conservée dans la reconnaissance elle-même).
-    await tx.auditLog.create({
-      data: {
-        actorId: actor.userId,
-        action: 'priorStage.recognized',
-        entityType: 'PriorStageRecognition',
-        entityId: row.id,
-        metadata: {
-          scoutProfileId: profile.id,
-          stage: row.stage.code,
-          completedOn: item.completedOn ?? null,
-        },
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: 'priorStage.recognized',
+      entityType: 'PriorStageRecognition',
+      entityId: row.id,
+      metadata: {
+        scoutProfileId: profile.id,
+        stage: row.stage.code,
+        completedOn: item.completedOn ?? null,
       },
     });
     rows.push(row);

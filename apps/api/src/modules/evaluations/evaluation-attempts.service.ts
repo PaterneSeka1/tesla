@@ -58,11 +58,7 @@ import {
   upsertAnswers,
   type VersionQuestion,
 } from './attempt-answers.js';
-import {
-  computedStageOf,
-  loadStageContext,
-  type StageContext,
-} from '../pathway/computed-stage.js';
+import { computedStageOf, loadStageContext, type StageContext } from '../pathway/computed-stage.js';
 import { effectiveMembership } from '../pathway/age-rules.js';
 import {
   closeOnPaperTransmission,
@@ -80,6 +76,7 @@ import {
   toModuleRef,
   toNumber,
 } from './evaluation-common.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const listInclude = {
   scoutProfile: {
@@ -311,18 +308,16 @@ export class EvaluationAttemptsService {
         await this.prepareBatchItem(actor, data.evaluationId, scoutProfileId, data.plannedFor),
       );
     }
-    await this.prisma.auditLog.create({
-      data: {
-        actorId: actor.userId,
-        action: 'evaluation_attempt.paper_batch_prepared',
-        entityType: 'Evaluation',
-        entityId: data.evaluationId,
-        metadata: {
-          requested: data.scoutProfileIds.length,
-          created: items.filter((item) => item.outcome === 'CREEE').length,
-          reused: items.filter((item) => item.outcome === 'REUTILISEE').length,
-          skipped: items.filter((item) => item.outcome === 'IGNOREE').length,
-        },
+    await recordAudit(this.prisma, {
+      actorId: actor.userId,
+      action: 'evaluation_attempt.paper_batch_prepared',
+      entityType: 'Evaluation',
+      entityId: data.evaluationId,
+      metadata: {
+        requested: data.scoutProfileIds.length,
+        created: items.filter((item) => item.outcome === 'CREEE').length,
+        reused: items.filter((item) => item.outcome === 'REUTILISEE').length,
+        skipped: items.filter((item) => item.outcome === 'IGNOREE').length,
       },
     });
     return { items };
@@ -468,14 +463,12 @@ export class EvaluationAttemptsService {
           waiverId: eligibility.waiver?.id ?? null,
           now,
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'evaluation_attempt.switched_to_paper',
-            entityType: 'EvaluationAttempt',
-            entityId: attempt.id,
-            metadata: { from: attempt.code, to: paper.code },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'evaluation_attempt.switched_to_paper',
+          entityType: 'EvaluationAttempt',
+          entityId: attempt.id,
+          metadata: { from: attempt.code, to: paper.code },
         });
         return paper;
       });
@@ -1097,14 +1090,12 @@ export class EvaluationAttemptsService {
           },
         });
         if (auditAction) {
-          await tx.auditLog.create({
-            data: {
-              actorId: actor.userId,
-              action: auditAction,
-              entityType: 'EvaluationAttempt',
-              entityId: attempt.id,
-              metadata: { code: attempt.code, from: attempt.status, to },
-            },
+          await recordAudit(tx, {
+            actorId: actor.userId,
+            action: auditAction,
+            entityType: 'EvaluationAttempt',
+            entityId: attempt.id,
+            metadata: { code: attempt.code, from: attempt.status, to },
           });
         }
         if (follow) {
@@ -1121,14 +1112,12 @@ export class EvaluationAttemptsService {
               toStatus: follow.to,
             },
           });
-          await tx.auditLog.create({
-            data: {
-              actorId: actor.userId,
-              action: follow.auditAction,
-              entityType: 'EvaluationAttempt',
-              entityId: attempt.id,
-              metadata: { code: attempt.code, from: to, to: follow.to },
-            },
+          await recordAudit(tx, {
+            actorId: actor.userId,
+            action: follow.auditAction,
+            entityType: 'EvaluationAttempt',
+            entityId: attempt.id,
+            metadata: { code: attempt.code, from: to, to: follow.to },
           });
         }
         return updated;

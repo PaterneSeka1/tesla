@@ -10,6 +10,7 @@ import {
 import { parseInput } from '../../common/validation.js';
 import { type OfflineDevice as OfflineDeviceRow } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const notFound = () =>
   new NotFoundException({ code: 'OFFLINE_DEVICE_NOT_FOUND', message: 'Appareil introuvable.' });
@@ -49,13 +50,11 @@ export class OfflineDevicesService {
       const device = await tx.offlineDevice.create({
         data: { userId, label, keyMaterial },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: userId,
-          action: 'offline_device.registered',
-          entityType: 'OfflineDevice',
-          entityId: device.id,
-        },
+      await recordAudit(tx, {
+        actorId: userId,
+        action: 'offline_device.registered',
+        entityType: 'OfflineDevice',
+        entityId: device.id,
       });
       return { deviceId: device.id, key: keyMaterial.toString('base64') };
     });
@@ -88,13 +87,11 @@ export class OfflineDevicesService {
       if (!exists) throw notFound();
       return; // Déjà retiré : idempotent.
     }
-    await this.prisma.auditLog.create({
-      data: {
-        actorId: userId,
-        action: 'offline_device.revoked',
-        entityType: 'OfflineDevice',
-        entityId: deviceId,
-      },
+    await recordAudit(this.prisma, {
+      actorId: userId,
+      action: 'offline_device.revoked',
+      entityType: 'OfflineDevice',
+      entityId: deviceId,
     });
   }
 }

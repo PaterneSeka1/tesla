@@ -64,6 +64,7 @@ import {
   toModuleRef,
   toScoutRef,
 } from '../progression/progression-common.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const iso = (date: Date): string => date.toISOString().slice(0, 10);
 const toDate = (value: string): Date => new Date(`${value}T00:00:00Z`);
@@ -191,14 +192,12 @@ export class PathwayService {
           },
           include: ruleSetInclude,
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'ageRules.created',
-            entityType: 'AgeRuleSet',
-            entityId: row.id,
-            metadata: { version: row.version },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'ageRules.created',
+          entityType: 'AgeRuleSet',
+          entityId: row.id,
+          metadata: { version: row.version },
         });
         return toAgeRuleSet(row);
       });
@@ -239,14 +238,12 @@ export class PathwayService {
             message: 'Référentiel introuvable ou déjà en vigueur.',
           });
         }
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'ageRules.activated',
-            entityType: 'AgeRuleSet',
-            entityId: id,
-            metadata: { effectiveFrom },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'ageRules.activated',
+          entityType: 'AgeRuleSet',
+          entityId: id,
+          metadata: { effectiveFrom },
         });
         return toAgeRuleSet(
           await tx.ageRuleSet.findUniqueOrThrow({ where: { id }, include: ruleSetInclude }),
@@ -831,17 +828,15 @@ export class PathwayService {
         where: { id: obligationId },
         include: obligationInclude,
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'catchUp.decided',
-          entityType: 'CatchUpObligation',
-          entityId: obligationId,
-          metadata: {
-            scoutProfileId: row.scoutProfileId,
-            moduleId: row.moduleId,
-            decision: data.decision,
-          },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'catchUp.decided',
+        entityType: 'CatchUpObligation',
+        entityId: obligationId,
+        metadata: {
+          scoutProfileId: row.scoutProfileId,
+          moduleId: row.moduleId,
+          decision: data.decision,
         },
       });
       return toObligation(row, todayCivil(), {

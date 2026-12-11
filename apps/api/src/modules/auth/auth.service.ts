@@ -13,6 +13,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { LoginRateLimiter } from './login-rate-limiter.js';
 import { verifyPassword } from './password.js';
 import { generateSessionToken, hashSessionToken } from './session-token.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 /** Fréquence maximale de mise à jour de `last_used_at` (évite une écriture par requête). */
 const LAST_USED_REFRESH_MS = 5 * 60_000;
@@ -67,8 +68,10 @@ export class AuthService {
     if (!user || !passwordOk || !user.isActive) {
       await this.limiter.recordFailure(throttleKeys);
       if (user) {
-        await this.prisma.auditLog.create({
-          data: { action: 'auth.login_failed', entityType: 'User', entityId: user.id },
+        await recordAudit(this.prisma, {
+          action: 'auth.login_failed',
+          entityType: 'User',
+          entityId: user.id,
         });
       }
       this.logger.warn('Échec de connexion');
@@ -94,8 +97,11 @@ export class AuthService {
         },
       }),
       this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: now } }),
-      this.prisma.auditLog.create({
-        data: { actorId: user.id, action: 'auth.login', entityType: 'User', entityId: user.id },
+      recordAudit(this.prisma, {
+        actorId: user.id,
+        action: 'auth.login',
+        entityType: 'User',
+        entityId: user.id,
       }),
     ]);
     return { token, expiresAt, user: toSessionUser(user, await this.resolveAuthority(user)) };

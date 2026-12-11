@@ -22,11 +22,7 @@ import { assertCan } from '../../common/permissions.js';
 import { parseInput } from '../../common/validation.js';
 import { type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import {
-  computedStageIdOf,
-  computedStageOf,
-  loadStageContext,
-} from '../pathway/computed-stage.js';
+import { computedStageIdOf, computedStageOf, loadStageContext } from '../pathway/computed-stage.js';
 import { editableEvaluationsWhere } from '../evaluations/evaluation-common.js';
 import { editableModulesWhere } from '../pedagogy/module-common.js';
 import { scoutRefInclude, toScoutRef } from '../progression/progression-common.js';

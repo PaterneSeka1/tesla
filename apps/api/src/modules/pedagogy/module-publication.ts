@@ -2,7 +2,12 @@ import { ConflictException, UnprocessableEntityException } from '@nestjs/common'
 import { pendingEditorialNotes } from '@tesla/shared';
 import { type Actor } from '../../common/actor.js';
 import { type Prisma } from '../../generated/prisma/client.js';
-import { currentEditorialNotes, lockVersion, moduleNotFound, recordEvent } from './module-common.js';
+import {
+  currentEditorialNotes,
+  lockVersion,
+  moduleNotFound,
+  recordEvent,
+} from './module-common.js';
 
 /**
  * Approbation et publication d'une version, dans la transaction appelante. Partagées par les

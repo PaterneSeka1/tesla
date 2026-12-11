@@ -88,6 +88,7 @@ import {
   moduleSearchSql,
   moduleTitlePageSql,
 } from './module-list-query.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 function workingVersionExists(): ConflictException {
   return new ConflictException({
@@ -272,14 +273,12 @@ export class ModuleEditorService {
             fromStatus: null,
             toStatus: 'BROUILLON',
           });
-          await tx.auditLog.create({
-            data: {
-              actorId: actor.userId,
-              action: 'module.created',
-              entityType: 'PedagogicalModule',
-              entityId: module.id,
-              metadata: { slug, title: data.title },
-            },
+          await recordAudit(tx, {
+            actorId: actor.userId,
+            action: 'module.created',
+            entityType: 'PedagogicalModule',
+            entityId: module.id,
+            metadata: { slug, title: data.title },
           });
           return { id: module.id };
         });
@@ -875,14 +874,12 @@ export class ModuleEditorService {
             toStatus: 'BROUILLON',
             comment: `Copie de ${formatModuleCode(original.number)}, version ${source.version}.`,
           });
-          await tx.auditLog.create({
-            data: {
-              actorId: actor.userId,
-              action: 'module.duplicated',
-              entityType: 'PedagogicalModule',
-              entityId: module.id,
-              metadata: { slug, sourceModuleId: moduleId, sourceVersionId: source.id },
-            },
+          await recordAudit(tx, {
+            actorId: actor.userId,
+            action: 'module.duplicated',
+            entityType: 'PedagogicalModule',
+            entityId: module.id,
+            metadata: { slug, sourceModuleId: moduleId, sourceVersionId: source.id },
           });
           return { id: module.id };
         });
@@ -938,14 +935,12 @@ export class ModuleEditorService {
         await tx.moduleCollaborator.create({
           data: { moduleId, userId, addedById: actor.userId },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'module.collaborator_added',
-            entityType: 'PedagogicalModule',
-            entityId: moduleId,
-            metadata: { userId },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'module.collaborator_added',
+          entityType: 'PedagogicalModule',
+          entityId: moduleId,
+          metadata: { userId },
         });
       });
     } catch (error) {
@@ -974,14 +969,12 @@ export class ModuleEditorService {
           message: 'Ce chef ne collabore pas à ce module.',
         });
       }
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'module.collaborator_removed',
-          entityType: 'PedagogicalModule',
-          entityId: moduleId,
-          metadata: { userId },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'module.collaborator_removed',
+        entityType: 'PedagogicalModule',
+        entityId: moduleId,
+        metadata: { userId },
       });
     });
   }

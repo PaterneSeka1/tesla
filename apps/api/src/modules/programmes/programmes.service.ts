@@ -28,6 +28,7 @@ import {
   toUserSummary,
   userSummarySelect,
 } from '../scouts/presenters.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -108,17 +109,15 @@ export class ProgrammesService {
             updatedById: actor.userId,
           },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'programme_category.updated',
-            entityType: 'ProgrammeCategory',
-            entityId: id,
-            metadata: {
-              previousStageId: category.stageId,
-              stageId: data.stageId ?? category.stageId,
-              correspondenceValidated: data.correspondenceValidated ?? null,
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'programme_category.updated',
+          entityType: 'ProgrammeCategory',
+          entityId: id,
+          metadata: {
+            previousStageId: category.stageId,
+            stageId: data.stageId ?? category.stageId,
+            correspondenceValidated: data.correspondenceValidated ?? null,
           },
         });
       });
@@ -156,14 +155,12 @@ export class ProgrammesService {
             endsOn: isoToDate(data.endsOn),
           },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'programme.created',
-            entityType: 'Programme',
-            entityId: programme.id,
-            metadata: { code: data.code, startsOn: data.startsOn, endsOn: data.endsOn },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'programme.created',
+          entityType: 'Programme',
+          entityId: programme.id,
+          metadata: { code: data.code, startsOn: data.startsOn, endsOn: data.endsOn },
         });
       } catch (error) {
         if (isUniqueViolation(error)) {
@@ -214,14 +211,12 @@ export class ProgrammesService {
           ...(data.endsOn !== undefined && { endsOn: isoToDate(data.endsOn) }),
         },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'programme.updated',
-          entityType: 'Programme',
-          entityId: id,
-          metadata: { ...data },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'programme.updated',
+        entityType: 'Programme',
+        entityId: id,
+        metadata: { ...data },
       });
     });
     return this.listProgrammes(actor);

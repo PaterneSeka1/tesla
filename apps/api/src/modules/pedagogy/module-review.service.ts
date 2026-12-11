@@ -36,6 +36,7 @@ import {
 } from './module-common.js';
 import { ModuleEditorService } from './module-editor.service.js';
 import { approveSubmittedVersion, publishApprovedVersion } from './module-publication.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 /**
  * Décisions éditoriales, exclusivement réservées au responsable pédagogique :
@@ -222,19 +223,17 @@ export class ModuleReviewService {
         if (!draft) throw moduleNotFound();
         if (!draft.empty || draft.versionId !== versionId) throw moduleNotEmpty();
         await tx.$executeRaw`SELECT purge_empty_module_draft(${moduleId}::uuid)`;
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'module.purged',
-            entityType: 'PedagogicalModule',
-            entityId: moduleId,
-            metadata: {
-              code: formatModuleCode(draft.number),
-              slug: draft.slug,
-              title: draft.title,
-              sourceKey: draft.sourceKey,
-              comment,
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'module.purged',
+          entityType: 'PedagogicalModule',
+          entityId: moduleId,
+          metadata: {
+            code: formatModuleCode(draft.number),
+            slug: draft.slug,
+            title: draft.title,
+            sourceKey: draft.sourceKey,
+            comment,
           },
         });
       });

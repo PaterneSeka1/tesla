@@ -53,6 +53,7 @@ import {
 import { isModuleLocked, loadCatchUpLock } from '../pathway/catch-up-lock.js';
 import { computedStageOf, loadStageContext } from '../pathway/computed-stage.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const toNumber = (value: { toNumber(): number } | null) =>
   value === null ? null : value.toNumber();
@@ -216,14 +217,12 @@ export class ScoutProgressionService {
           message: 'Cette étude est déjà annulée.',
         });
       }
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'module_study.cancelled',
-          entityType: 'ScoutProfile',
-          entityId: study.scoutProfileId,
-          metadata: { studyId, reason },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'module_study.cancelled',
+        entityType: 'ScoutProfile',
+        entityId: study.scoutProfileId,
+        metadata: { studyId, reason },
       });
       return toModuleStudy(
         await tx.moduleStudy.findUniqueOrThrow({

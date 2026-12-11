@@ -28,6 +28,7 @@ import {
   toPriorStage,
 } from './prior-stages-common.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 // Parcours antérieur reconnu (D181) : étapes accomplies avant l'arrivée sur la plateforme, reconnues
 // par le responsable plein en fonction (`progression.supervise`, revérifiée dans la transaction).
@@ -150,17 +151,15 @@ export class PriorStagesService {
         data: { revokedAt: new Date(), revokedById: actor.userId, revokeReason: data.reason },
         include: priorStageInclude,
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'priorStage.revoked',
-          entityType: 'PriorStageRecognition',
-          entityId: recognitionId,
-          metadata: {
-            scoutProfileId: updated.scoutProfileId,
-            stage: updated.stage.code,
-            reason: data.reason,
-          },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'priorStage.revoked',
+        entityType: 'PriorStageRecognition',
+        entityId: recognitionId,
+        metadata: {
+          scoutProfileId: updated.scoutProfileId,
+          stage: updated.stage.code,
+          reason: data.reason,
         },
       });
       return updated;

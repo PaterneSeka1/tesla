@@ -29,6 +29,7 @@ import { type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { assertCanAtWrite } from '../auth/write-authority.js';
 import { resolveAccess } from '../pedagogy/module-common.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const categoryNotFound = () =>
   new NotFoundException({ code: 'REFERENCE_CATEGORY_NOT_FOUND', message: 'Rubrique introuvable.' });
@@ -438,7 +439,5 @@ async function audit(
   entityId: string | null,
   metadata: Prisma.InputJsonObject,
 ): Promise<void> {
-  await tx.auditLog.create({
-    data: { actorId: actor.userId, action, entityType, entityId, metadata },
-  });
+  await recordAudit(tx, { actorId: actor.userId, action, entityType, entityId, metadata });
 }

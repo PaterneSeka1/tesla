@@ -34,6 +34,7 @@ import {
   HELD_LATE,
 } from '../evaluations/evaluation-sessions.service.js';
 import { assignmentOverdue } from './assignment-link.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const assignmentInclude = {
   scoutProfile: { select: { id: true, firstName: true, lastName: true, userId: true } },
@@ -248,14 +249,12 @@ export class AssignmentsService {
         await tx.learningAssignmentEvent.create({
           data: { assignmentId: created.id, kind: 'CREEE', actorId: actor.userId, toDueAt: dueAt },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'assignment.created',
-            entityType: 'LearningAssignment',
-            entityId: created.id,
-            metadata: { scoutProfileId: profile.id, evaluationId: evaluation.id },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'assignment.created',
+          entityType: 'LearningAssignment',
+          entityId: created.id,
+          metadata: { scoutProfileId: profile.id, evaluationId: evaluation.id },
         });
         await notify(tx, profile.userId, {
           kind: 'TRAVAIL_ATTRIBUE',
@@ -342,14 +341,12 @@ export class AssignmentsService {
           }
         }
       }
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'assignment.due_changed',
-          entityType: 'LearningAssignment',
-          entityId: id,
-          metadata: { from: current.dueAt.toISOString(), to: dueAt.toISOString() },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'assignment.due_changed',
+        entityType: 'LearningAssignment',
+        entityId: id,
+        metadata: { from: current.dueAt.toISOString(), to: dueAt.toISOString() },
       });
       await notify(tx, current.scoutProfile.userId, {
         kind: 'TRAVAIL_ECHEANCE_MODIFIEE',
@@ -388,13 +385,11 @@ export class AssignmentsService {
       await tx.learningAssignmentEvent.create({
         data: { assignmentId: id, kind: 'ANNULEE', actorId: actor.userId, reason },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'assignment.cancelled',
-          entityType: 'LearningAssignment',
-          entityId: id,
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'assignment.cancelled',
+        entityType: 'LearningAssignment',
+        entityId: id,
       });
       await notify(tx, current.scoutProfile.userId, {
         kind: 'TRAVAIL_ANNULE',

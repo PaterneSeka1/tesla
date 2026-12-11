@@ -65,6 +65,7 @@ import {
   toUserSummary,
   userSummarySelect,
 } from './presenters.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 function matriculeAlreadyUsed(): ConflictException {
   return new ConflictException({
@@ -316,19 +317,17 @@ export class ScoutProfilesService {
             },
           });
         }
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'scout_profile.created',
-            entityType: 'ScoutProfile',
-            entityId: profile.id,
-            metadata: {
-              teamId: data.teamId ?? null,
-              priorStages: recognitions.map((row) => row.stage.code),
-              missing: (['matricule', 'joinedAt'] as const).filter(
-                (field) => data[field] === undefined || data[field] === null,
-              ),
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'scout_profile.created',
+          entityType: 'ScoutProfile',
+          entityId: profile.id,
+          metadata: {
+            teamId: data.teamId ?? null,
+            priorStages: recognitions.map((row) => row.stage.code),
+            missing: (['matricule', 'joinedAt'] as const).filter(
+              (field) => data[field] === undefined || data[field] === null,
+            ),
           },
         });
         return profile;
@@ -376,14 +375,12 @@ export class ScoutProfilesService {
           sex: data.sex,
         },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'scout_profile.created',
-          entityType: 'ScoutProfile',
-          entityId: profile.id,
-          metadata: { kind: 'ADULTE' },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'scout_profile.created',
+        entityType: 'ScoutProfile',
+        entityId: profile.id,
+        metadata: { kind: 'ADULTE' },
       });
       return profile;
     });
@@ -461,33 +458,29 @@ export class ScoutProfilesService {
         const completions = changes.filter((change) => change.kind === 'COMPLETION');
         const corrections = changes.filter((change) => change.kind === 'CORRECTION');
         if (completions.length > 0) {
-          await tx.auditLog.create({
-            data: {
-              actorId: actor.userId,
-              action: 'scout_profile.completed',
-              entityType: 'ScoutProfile',
-              entityId: scoutProfileId,
-              metadata: {
-                changes: completions.map(({ field, next: value }) => ({ field, next: value })),
-              },
+          await recordAudit(tx, {
+            actorId: actor.userId,
+            action: 'scout_profile.completed',
+            entityType: 'ScoutProfile',
+            entityId: scoutProfileId,
+            metadata: {
+              changes: completions.map(({ field, next: value }) => ({ field, next: value })),
             },
           });
         }
         if (corrections.length > 0) {
-          await tx.auditLog.create({
-            data: {
-              actorId: actor.userId,
-              action: 'scout_profile.corrected',
-              entityType: 'ScoutProfile',
-              entityId: scoutProfileId,
-              metadata: {
-                reason: data.reason ?? null,
-                changes: corrections.map(({ field, previous: old, next: value }) => ({
-                  field,
-                  previous: old,
-                  next: value,
-                })),
-              },
+          await recordAudit(tx, {
+            actorId: actor.userId,
+            action: 'scout_profile.corrected',
+            entityType: 'ScoutProfile',
+            entityId: scoutProfileId,
+            metadata: {
+              reason: data.reason ?? null,
+              changes: corrections.map(({ field, previous: old, next: value }) => ({
+                field,
+                previous: old,
+                next: value,
+              })),
             },
           });
         }
@@ -597,14 +590,12 @@ export class ScoutProfilesService {
         where: { id: scoutProfileId },
         data: { isActive: active },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: active ? 'scout_profile.activated' : 'scout_profile.deactivated',
-          entityType: 'ScoutProfile',
-          entityId: scoutProfileId,
-          metadata: { closedAssignmentId },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: active ? 'scout_profile.activated' : 'scout_profile.deactivated',
+        entityType: 'ScoutProfile',
+        entityId: scoutProfileId,
+        metadata: { closedAssignmentId },
       });
       return profile;
     });
@@ -672,14 +663,12 @@ export class ScoutProfilesService {
           data: { userId },
         });
         if (count === 0) throw profileAlreadyLinked();
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'scout_profile.account_linked',
-            entityType: 'ScoutProfile',
-            entityId: scoutProfileId,
-            metadata: { userId },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'scout_profile.account_linked',
+          entityType: 'ScoutProfile',
+          entityId: scoutProfileId,
+          metadata: { userId },
         });
         return tx.scoutProfile.findUniqueOrThrow({ where: { id: scoutProfileId } });
       });

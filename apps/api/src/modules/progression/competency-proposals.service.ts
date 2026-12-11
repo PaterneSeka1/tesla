@@ -46,6 +46,7 @@ import {
 import { computedStageOf, loadStageContext, type StageContext } from '../pathway/computed-stage.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
 import { assertCanAtWrite } from '../auth/write-authority.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -346,14 +347,12 @@ export class CompetencyProposalsService {
         await this.createEvidences(tx, actor, proposal.id, scout.id, data.evidences);
         await this.assertEnoughEvidence(tx, proposal.id, competency.minEvidenceCount);
         await this.recordEvent(tx, actor, proposal.id, 'SOUMISE', null, 'EN_ATTENTE', null);
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'competency.proposed',
-            entityType: 'CompetencyProposal',
-            entityId: proposal.id,
-            metadata: { scoutProfileId: scout.id, competencyId: competency.id },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'competency.proposed',
+          entityType: 'CompetencyProposal',
+          entityId: proposal.id,
+          metadata: { scoutProfileId: scout.id, competencyId: competency.id },
         });
         // Responsable plein en fonction (D188) : sa propre proposition n'attend aucune validation ;
         // décision officielle « acquis » dans la même transaction, motivée par sa justification.
@@ -530,21 +529,19 @@ export class CompetencyProposalsService {
           ? 'REFUSEE'
           : 'COMPLEMENT_DEMANDE';
     await this.recordEvent(tx, actor, id, action, 'EN_ATTENTE', decision, comment);
-    await tx.auditLog.create({
-      data: {
-        actorId: actor.userId,
-        action:
-          decision === 'APPROUVEE'
-            ? 'competency.validated'
-            : decision === 'REFUSEE'
-              ? 'competency.rejected'
-              : 'competency.complement_requested',
-        entityType: 'CompetencyProposal',
-        entityId: id,
-        metadata: {
-          scoutProfileId: proposal.scoutProfileId,
-          competencyId: proposal.competencyId,
-        },
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action:
+        decision === 'APPROUVEE'
+          ? 'competency.validated'
+          : decision === 'REFUSEE'
+            ? 'competency.rejected'
+            : 'competency.complement_requested',
+      entityType: 'CompetencyProposal',
+      entityId: id,
+      metadata: {
+        scoutProfileId: proposal.scoutProfileId,
+        competencyId: proposal.competencyId,
       },
     });
   }
@@ -575,18 +572,16 @@ export class CompetencyProposalsService {
           message: 'Cette décision est déjà révoquée.',
         });
       }
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'competency.validation_revoked',
-          entityType: 'CompetencyValidation',
-          entityId: validationId,
-          metadata: {
-            scoutProfileId: validation.scoutProfileId,
-            competencyId: validation.competencyId,
-            decision: validation.decision,
-            reason,
-          },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'competency.validation_revoked',
+        entityType: 'CompetencyValidation',
+        entityId: validationId,
+        metadata: {
+          scoutProfileId: validation.scoutProfileId,
+          competencyId: validation.competencyId,
+          decision: validation.decision,
+          reason,
         },
       });
       return toValidation(

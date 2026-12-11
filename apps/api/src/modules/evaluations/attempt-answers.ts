@@ -13,11 +13,7 @@ import { type z } from 'zod';
 import { type Prisma } from '../../generated/prisma/client.js';
 import { computeEligibility } from './eligibility.js';
 import { questionInclude } from './evaluation-common.js';
-import {
-  effectiveMembership,
-  stillRequiredModuleWhere,
-  todayCivil,
-} from '../pathway/age-rules.js';
+import { effectiveMembership, stillRequiredModuleWhere, todayCivil } from '../pathway/age-rules.js';
 import { isModuleLocked, loadCatchUpLock } from '../pathway/catch-up-lock.js';
 import { computedStageIdOf, loadStageContext } from '../pathway/computed-stage.js';
 

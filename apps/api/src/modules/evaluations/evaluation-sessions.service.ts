@@ -51,11 +51,7 @@ import {
   moduleRefInclude,
   toModuleRef,
 } from './evaluation-common.js';
-import {
-  effectiveMembership,
-  stillRequiredModuleWhere,
-  todayCivil,
-} from '../pathway/age-rules.js';
+import { effectiveMembership, stillRequiredModuleWhere, todayCivil } from '../pathway/age-rules.js';
 import { isModuleLocked, loadCatchUpLock } from '../pathway/catch-up-lock.js';
 import { computedStageIdOf, loadStageContext } from '../pathway/computed-stage.js';
 

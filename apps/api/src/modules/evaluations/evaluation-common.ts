@@ -15,6 +15,7 @@ import { type Actor } from '../../common/actor.js';
 import { can } from '../../common/permissions.js';
 import { type Prisma } from '../../generated/prisma/client.js';
 import { toUserSummary, userSummarySelect } from '../scouts/presenters.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 export type EvaluationAccess = 'AUTEUR' | 'REDACTEUR_DU_MODULE' | 'RESPONSABLE';
 
@@ -146,18 +147,16 @@ export async function recordEvaluationEvent(
     },
   });
   if (event.audit) {
-    await tx.auditLog.create({
-      data: {
-        actorId: actor.userId,
-        action: event.audit,
-        entityType: 'EvaluationVersion',
-        entityId: event.versionId,
-        metadata: {
-          evaluationId: event.evaluationId,
-          from: event.fromStatus,
-          to: event.toStatus,
-          ...(event.comment && { comment: event.comment }),
-        },
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: event.audit,
+      entityType: 'EvaluationVersion',
+      entityId: event.versionId,
+      metadata: {
+        evaluationId: event.evaluationId,
+        from: event.fromStatus,
+        to: event.toStatus,
+        ...(event.comment && { comment: event.comment }),
       },
     });
   }

@@ -3,6 +3,7 @@ import { type Actor } from '../../common/actor.js';
 import { assertCan } from '../../common/permissions.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ageProgressionOf, loadRuleSetRow, todayCivil, toSnapshot } from './age-rules.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 export interface MembershipRunReport {
   referenceDate: string;
@@ -90,14 +91,12 @@ export class MembershipService {
               data: { endedAt: open.startedAt < exitOn ? exitOn : new Date(), endedById: actorId },
             });
           }
-          await tx.auditLog.create({
-            data: {
-              actorId,
-              action: 'membership.exited',
-              entityType: 'ScoutProfile',
-              entityId: profile.id,
-              metadata: { effectiveOn: progression.branchExitOn, ruleSetVersion: rules.version },
-            },
+          await recordAudit(tx, {
+            actorId,
+            action: 'membership.exited',
+            entityType: 'ScoutProfile',
+            entityId: profile.id,
+            metadata: { effectiveOn: progression.branchExitOn, ruleSetVersion: rules.version },
           });
           return true;
         });
@@ -139,17 +138,15 @@ export class MembershipService {
             data: { role: 'ADULTE' },
           });
           if (count === 0) return false;
-          await tx.auditLog.create({
-            data: {
-              actorId,
-              action: 'membership.account_adult',
-              entityType: 'User',
-              entityId: account.id,
-              metadata: {
-                previousRole: 'ROUTIER',
-                role: 'ADULTE',
-                scoutProfileId: account.scoutProfile?.id ?? null,
-              },
+          await recordAudit(tx, {
+            actorId,
+            action: 'membership.account_adult',
+            entityType: 'User',
+            entityId: account.id,
+            metadata: {
+              previousRole: 'ROUTIER',
+              role: 'ADULTE',
+              scoutProfileId: account.scoutProfile?.id ?? null,
             },
           });
           return true;

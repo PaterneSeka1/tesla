@@ -53,7 +53,7 @@ Production (D167) : web servi par Vercel, API en même origine (`/api/v1`) ; API
 | `modules/dashboards` | Indicateurs et tableaux de bord |
 | `modules/notifications` | Notifications internes |
 | `modules/medical` | Fiche médicale chiffrée du titulaire ; lecture seule par le plein en fonction (D225) |
-| `modules/audit` | Réservé (aucune route) ; le journal `audit_logs` est écrit par chaque service dans sa transaction |
+| `modules/audit` | Aucune route : `recordAudit(tx, entrée)` (`audit-log.ts`), point d'écriture unique du journal `audit_logs`, appelé par chaque service dans sa transaction |
 
 Règles : contrôleurs légers, logique dans les services, autorisation par `assertCan` puis revérification en transaction pour les décisions officielles, audit dans la même transaction. Voir `.claude/rules/backend.md`.
 

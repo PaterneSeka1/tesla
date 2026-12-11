@@ -11,14 +11,11 @@ import { parseInput } from '../../common/validation.js';
 import { type Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { stillRequiredModuleWhere } from '../pathway/age-rules.js';
-import {
-  computedStageOf,
-  loadStageContext,
-  type StageContext,
-} from '../pathway/computed-stage.js';
+import { computedStageOf, loadStageContext, type StageContext } from '../pathway/computed-stage.js';
 import { toIsoDate, toStageSummary } from '../scouts/presenters.js';
 import { LoginRateLimiter } from '../auth/login-rate-limiter.js';
 import { hashPassword, verifyPassword } from '../auth/password.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 /** Opérations de l'utilisateur connecté sur son propre compte (aucune permission métier requise). */
 @Injectable()
@@ -60,13 +57,11 @@ export class AccountSelfService {
         where: { userId, usedAt: null, revokedAt: null },
         data: { revokedAt: now },
       }),
-      this.prisma.auditLog.create({
-        data: {
-          actorId: userId,
-          action: 'account.password_changed',
-          entityType: 'User',
-          entityId: userId,
-        },
+      recordAudit(this.prisma, {
+        actorId: userId,
+        action: 'account.password_changed',
+        entityType: 'User',
+        entityId: userId,
       }),
     ]);
   }

@@ -28,6 +28,7 @@ import { computedStageOf, loadStageContext } from '../pathway/computed-stage.js'
 import { toStageSummary, toTeamResponse, toUserSummary, userSummarySelect } from './presenters.js';
 import { scoutProfileNotFound } from './presenters.js';
 import { assertRouteProfile } from './route-profile.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 const openAssignmentsCount = {
   _count: { select: { assignments: { where: { endedAt: null } } } },
@@ -125,14 +126,12 @@ export class TeamsService {
         const team = await tx.team.create({
           data: { name: data.name, description: data.description ?? null },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'team.created',
-            entityType: 'Team',
-            entityId: team.id,
-            metadata: { name: team.name },
-          },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'team.created',
+          entityType: 'Team',
+          entityId: team.id,
+          metadata: { name: team.name },
         });
         return team;
       });
@@ -158,16 +157,14 @@ export class TeamsService {
             ...(data.description !== undefined && { description: data.description }),
           },
         });
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'team.updated',
-            entityType: 'Team',
-            entityId: teamId,
-            metadata: {
-              previous: { name: previous.name, description: previous.description },
-              next: { name: team.name, description: team.description },
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'team.updated',
+          entityType: 'Team',
+          entityId: teamId,
+          metadata: {
+            previous: { name: previous.name, description: previous.description },
+            next: { name: team.name, description: team.description },
           },
         });
         return team;
@@ -207,14 +204,12 @@ export class TeamsService {
         data: { endedAt: now, endedById: actor.userId },
       });
       const team = await tx.team.update({ where: { id: teamId }, data: { archivedAt: now } });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'team.archived',
-          entityType: 'Team',
-          entityId: teamId,
-          metadata: { closedAssignments: count },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'team.archived',
+        entityType: 'Team',
+        entityId: teamId,
+        metadata: { closedAssignments: count },
       });
       return { team, closedAssignments: count };
     });
@@ -284,14 +279,12 @@ export class TeamsService {
           assignedById: actor.userId,
         },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'team_assignment.created',
-          entityType: 'ScoutProfile',
-          entityId: data.scoutProfileId,
-          metadata: { teamId: data.teamId, previousTeamId, assignmentId: assignment.id },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'team_assignment.created',
+        entityType: 'ScoutProfile',
+        entityId: data.scoutProfileId,
+        metadata: { teamId: data.teamId, previousTeamId, assignmentId: assignment.id },
       });
       return assignment;
     });
@@ -319,14 +312,12 @@ export class TeamsService {
         where: { id: open.id },
         data: { endedAt, endedById: actor.userId },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'team_assignment.ended',
-          entityType: 'ScoutProfile',
-          entityId: scoutProfileId,
-          metadata: { teamId: open.teamId, assignmentId: open.id },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'team_assignment.ended',
+        entityType: 'ScoutProfile',
+        entityId: scoutProfileId,
+        metadata: { teamId: open.teamId, assignmentId: open.id },
       });
     });
   }

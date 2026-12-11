@@ -29,8 +29,13 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { assertCanAtWrite } from '../auth/write-authority.js';
 import { toStageSummary, toUserSummary, userSummarySelect } from '../scouts/presenters.js';
 import { computedStageOf, loadStageContext, type StageContext } from './computed-stage.js';
-import { scoutProfileNotFound, scoutRefInclude, toScoutRef } from '../progression/progression-common.js';
+import {
+  scoutProfileNotFound,
+  scoutRefInclude,
+  toScoutRef,
+} from '../progression/progression-common.js';
 import { assertRouteProfile } from '../scouts/route-profile.js';
+import { recordAudit } from '../audit/audit-log.js';
 
 // Correction exceptionnelle et temporaire de l'étape (procédure de secours, D176). Réservée au
 // responsable plein en fonction (`progression.supervise`, revérifiée dans la transaction). La
@@ -195,20 +200,18 @@ export class StageOverridesService {
           include: overrideInclude,
         });
         // Journal sans le motif (confidentiel, conservé dans l'exception elle-même).
-        await tx.auditLog.create({
-          data: {
-            actorId: actor.userId,
-            action: 'stageOverride.created',
-            entityType: 'StageOverride',
-            entityId: row.id,
-            metadata: {
-              scoutProfileId,
-              stage: checked.stage.code,
-              computedStage: checked.computedStage?.code ?? null,
-              startsOn: data.startsOn,
-              endsOn: data.endsOn,
-              ruleSetVersion: context.ruleSet?.version ?? null,
-            },
+        await recordAudit(tx, {
+          actorId: actor.userId,
+          action: 'stageOverride.created',
+          entityType: 'StageOverride',
+          entityId: row.id,
+          metadata: {
+            scoutProfileId,
+            stage: checked.stage.code,
+            computedStage: checked.computedStage?.code ?? null,
+            startsOn: data.startsOn,
+            endsOn: data.endsOn,
+            ruleSetVersion: context.ruleSet?.version ?? null,
           },
         });
         return toOverride(row, context.today, checked.exitOn);
@@ -255,14 +258,12 @@ export class StageOverridesService {
         where: { id: overrideId },
         include: { ...overrideInclude, scoutProfile: { select: { birthDate: true } } },
       });
-      await tx.auditLog.create({
-        data: {
-          actorId: actor.userId,
-          action: 'stageOverride.lifted',
-          entityType: 'StageOverride',
-          entityId: overrideId,
-          metadata: { scoutProfileId: row.scoutProfileId, stage: row.stage.code },
-        },
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: 'stageOverride.lifted',
+        entityType: 'StageOverride',
+        entityId: overrideId,
+        metadata: { scoutProfileId: row.scoutProfileId, stage: row.stage.code },
       });
       const context = await loadStageContext(tx);
       const exitOn = computedStageOf(
