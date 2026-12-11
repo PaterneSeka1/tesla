@@ -64,7 +64,9 @@ cat > "$root/bin/curl" <<'FAKE'
 printf '%s\n' "${@: -1}" >> "$FAKE_CURL_LOG"
 FAKE
 chmod +x "$root/bin/rclone" "$root/bin/curl"
-export PATH="$root/bin:$PATH" FAKE_REMOTE_ROOT="$root/remote" FAKE_CURL_LOG="$root/curl.log"
+# TESLA_RCLONE_DIR : backup.sh place ce dossier devant le PATH (D226) ; le double doit y rester
+# prioritaire, même sur un serveur où /opt/rclone-tesla existe.
+export PATH="$root/bin:$PATH" TESLA_RCLONE_DIR="$root/bin" FAKE_REMOTE_ROOT="$root/remote" FAKE_CURL_LOG="$root/curl.log"
 touch "$FAKE_CURL_LOG"
 
 # Clé de sauvegarde jetable (aucune phrase secrète) ; trousseau distinct pour la « mauvaise clé ».

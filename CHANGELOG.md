@@ -6,6 +6,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Corrigé — sauvegardes R2 pendant un déploiement, 2026-12-11 (D226)
 - La sauvegarde lancée par `deploy.sh` utilise le rclone de TESLA (`/opt/rclone-tesla`, `TESLA_RCLONE_DIR`) comme les sauvegardes planifiées : plus d'erreur `501 NotImplemented` de R2 avec le rclone 1.60 d'Ubuntu.
+- Le test des sauvegardes (`backup-scripts.test.sh`) garde son rclone simulé prioritaire via `TESLA_RCLONE_DIR`, y compris sur un serveur où `/opt/rclone-tesla` existe.
 
 ### Ajouté — travaux attribués et fiches médicales, 2026-12-11 (D224, D225)
 - **Leçons attribuées** : depuis la fiche d'un routier, le responsable plein attribue une leçon et un questionnaire publiés, avec une date limite et une consigne ; il peut prolonger l'échéance ou annuler, avec historique.
