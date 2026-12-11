@@ -1,6 +1,22 @@
 # État d'implémentation
 
-Dernière mise à jour : 2026-11-25 — **excellence immersive** (D204–D211), voir [§ Excellence immersive](#excellence-immersive-2026-11-25) ; branche `feat/tesla-immersive-excellence`, non commitée. Même jour : **parcours des routiers** (D203), vue d'ensemble de l'encadrement par étape (`/administration/parcours`, `GET /statistics/pathways/board`) ; branche `feat/tesla-immersive-audit`, non commitée. Le 2026-11-24 : **fiabilité de l'entraînement et jeux** (D201, D202), voir [§ Audit post-implémentation](#audit-post-implémentation-de-lexpérience-immersive-2026-11-24) ; même jour : **expérience immersive** (D194–D200), voir [§ Expérience immersive](#expérience-immersive-2026-11-24). Le 2026-11-17 : **fiche médicale pour tout le monde** (D191) et **routier sorti considéré comme adulte** (D190), voir [§ Sortie vers adulte](#routier-sorti-considéré-comme-adulte-2026-11-17) ; **référencement et métadonnées** (D189), voir [§ Référencement](#référencement-et-métadonnées-2026-11-17) ; **actes du plein sans validation** (D188), voir [§ Actes du plein](#actes-du-plein-sans-validation-2026-11-17) ; **préparation de la migration du web vers OVH** (D187, non déployée), voir [§ Migration du web vers OVH](#migration-du-web-vers-ovh-2026-11-17) ; même jour : **lien d'activation valable 7 jours** (D186), voir [§ Lien d'activation](#lien-dactivation-de-7-jours-2026-11-17). Le 2026-11-16 : **apprenants adultes** (D185), voir [§ Apprenants adultes](#apprenants-adultes-2026-11-16). Même jour : **invitation à installer l'application, iPhone compris** (D184), voir [§ Installation](#installation-de-lapplication-2026-11-16) ; **sexe du routier** (D183), voir [§ Sexe du routier](#sexe-du-routier-2026-11-16) ; **refonte mobile : barre inférieure commune, ajout direct de leçons** (D182), voir [§ Refonte mobile](#refonte-mobile-2026-11-16) ; **parcours officiel des routiers : étape toujours déterminée, parcours antérieur reconnu, lecture libre** (D181), voir [§ Parcours officiel](#parcours-officiel-2026-11-16).
+Dernière mise à jour : 2026-12-11 — **parcours, accessibilité, travaux attribués et fiches médicales du plein** (D223–D225), voir [§ Parcours et travaux attribués](#parcours-et-travaux-attribués-2026-12-11) ; branche `feat/parcours-attributions-medical`, **non commitée, non poussée**.
+
+## Parcours et travaux attribués (2026-12-11)
+
+Branche `feat/parcours-attributions-medical` (depuis `main` 62ad37e). Décisions D223–D225 ; documentation [FEATURES/TRAVAUX_ATTRIBUES.md](FEATURES/TRAVAUX_ATTRIBUES.md). Migration additive `20261211090000_learning_assignments` appliquée **uniquement** à une base de test locale (PGlite, voir limites), jamais à `tesla`.
+
+| Domaine | État | Références |
+| --- | --- | --- |
+| Expéditions : étapes par identité de leçon, ordre des exercices figé, « passée » ≠ « faite », migration des progressions | fait | D223, `lib/expedition.ts`, `expeditions/expedition.tsx` |
+| Lecteur : position par compte et leçon, contexte d'expédition conservé, titre et focus de séquence, fin de lecture confirmée par le serveur (erreur, attente, réessai) | fait | D223, `reader-state.ts`, `lesson-reader.tsx` |
+| Accueil : travail urgent, rattrapage, travail, « Continuer ma révision » vers la prochaine leçon non lue | fait | D223, `lib/home.ts` |
+| Travaux attribués : API, notifications, rappel quotidien, papier, hors ligne, écrans plein et routier | fait | D224 |
+| Fiches médicales consultées par le plein : API, annuaire, détail, audit, exclusion hors ligne, texte au titulaire | fait | D225 |
+| Accessibilité : focus des plein écrans (cérémonie, chant collectif), Espace et flèches laissés aux contrôles, cartes mémo lisibles, mémoire sans retournement minuté, champs obligatoires annoncés, identifiant unique de la vitesse audio, défilement sans animation si demandé, titre de question des évaluations | fait | `use-modal-focus.ts`, composants concernés |
+| Vue simple / immersive partagée, raccourcis de révision par leçon, préservation de la destination après préparation de l'appareil | non fait | — |
+| Recette navigateur (clavier, lecteur d'écran, axe) et téléphones réels | **non exécutée** | — |
+| Suites d'intégration concurrentes et tri ICU sur PostgreSQL réel | **non exécutées** (12 échecs propres à PGlite, voir CHANGELOG) | — |
 
 ## Audit post-implémentation de l'expérience immersive (2026-11-24)
 

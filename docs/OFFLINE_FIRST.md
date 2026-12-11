@@ -156,6 +156,8 @@ Une saisie refusée reste sur l'appareil (`CONFLIT`/`REJETE`, message du serveur
 ## 11. Stockage et confidentialité
 
 - **Fiche médicale (D137)** : `/me/medical-record` et son PDF ne sont jamais conservés sur l'appareil (exclusion du dépôt local, requête sans conservation en mémoire), jamais préparés ni rejoués ; le reste du parcours personnel (`/me/dashboard`, `/me/attempts`…) reste disponible hors ligne. Test : `offline-first.test.ts`.
+- **Fiches médicales consultées par le plein (D225)** : `/medical-records/` (annuaire et détail) exclu du dépôt local, `gcTime: 0`, `Cache-Control: no-store`. Test : `offline-first.test.ts`.
+- **Travaux attribués (D224)** : `/me/assignments` reste lisible hors ligne (copie locale), mais l'échéance est appréciée à la **réception par le serveur** ; l'autorisation hors ligne d'une copie attribuée expire au plus tard à l'échéance ; une copie synchronisée après l'échéance est conservée sur le serveur (code `ASSIGNMENT_DEADLINE_PASSED`, message dédié) et remise après prolongation depuis « Mes leçons à travailler ».
 - **Fichiers joints (D143)** : fichiers stockés sur R2 consultables en ligne uniquement, listés comme indisponibles dans un module téléchargé ; aucune URL signée ni fichier joint dans le coffre ; aucun envoi de fichier sans réseau (refus immédiat, pas de file). Les images du texte des leçons restent téléchargées comme avant. Voir [STORAGE_R2.md](STORAGE_R2.md) § 8.
 - **Reprise de lecture** : la dernière leçon ouverte (`reading:last`) est enregistrée dans le coffre chiffré de la personne et proposée sur l'accueil du routier.
 

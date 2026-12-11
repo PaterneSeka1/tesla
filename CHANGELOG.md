@@ -4,6 +4,25 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté — travaux attribués et fiches médicales, 2026-12-11 (D224, D225)
+- **Leçons attribuées** : depuis la fiche d'un routier, le responsable plein attribue une leçon et un questionnaire publiés, avec une date limite et une consigne ; il peut prolonger l'échéance ou annuler, avec historique.
+- **Mes leçons à travailler** (menu Mon parcours) : les travaux du routier, échéance la plus proche d'abord, avec « Étudier » et « Passer l'évaluation » ; une copie envoyée après l'échéance est conservée et peut être remise après prolongation.
+- Notifications d'attribution, de changement d'échéance, d'annulation et rappel 48 h avant l'échéance.
+- **Fiches médicales** (menu Routiers, responsable plein seul) : liste des routiers et des chefs avec l'état de leur fiche, consultation en lecture seule, chaque consultation enregistrée ; jamais conservées sur l'appareil.
+
+### Corrigé — parcours et accessibilité, 2026-12-11 (D223)
+- Une expédition ne mélange plus les exercices d'une étape en cours de route et retrouve sa place après une republication du module.
+- Passer une étape ne la compte plus comme faite.
+- La position de lecture est propre à chaque compte et à chaque leçon.
+- La fin d'une leçon n'est annoncée « enregistrée » qu'après confirmation ; une erreur se signale et peut être relancée.
+- L'accueil propose « Continuer ma révision » vers la prochaine leçon non lue.
+- Modes cérémonie et chant collectif : le focus reste dans la vue et revient à son origine ; Espace et flèches n'interceptent plus les boutons.
+- Cartes mémo lisibles par lecteur d'écran ; le jeu de mémoire ne recache plus les cartes au bout de 900 ms.
+- Champs obligatoires annoncés ; titre de question correctement associé dans les évaluations ; défilement sans animation quand l'appareil le demande.
+
+### Vérification — 2026-12-11
+- Intégration exécutée sur PGlite (PostgreSQL 17 embarqué, Docker indisponible) : 12 échecs dans des suites existantes, tous dus à PGlite (requêtes concurrentes entremêlées sur une seule connexion : `portal "" does not exist`, `unnamed prepared statement does not exist` ; collation ICU `fr-x-icu` absente). À rejouer sur PostgreSQL 18 réel avant fusion.
+
 ### Ajouté — excellence immersive, 2026-11-25 (D204–D209)
 - **Expéditions** : un module se parcourt comme une aventure guidée (haltes, exercices tirés du texte, L'Ascension, synthèse), à son rythme, avec reprise exacte et sans réseau.
 - **Enquêtes** : un nouveau jeu où l'on rassemble des indices vérifiés pour résoudre une énigme ; solution toujours accessible.

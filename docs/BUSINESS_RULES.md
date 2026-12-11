@@ -136,8 +136,13 @@ En ligne : `EN_COURS → A_CORRIGER` (remise, correction objective). Papier : `P
 - **Réponse courte** : correction automatique uniquement par égalité avec une variante acceptée déclarée par l'auteur, après normalisation des espaces et de la casse ; sinon note humaine, jamais zéro automatique (D138).
 - **Mode jeu à paliers** : même tentative, même notation, aucun corrigé sur l'appareil, score communiqué selon la règle habituelle (D140).
 - **Résultats d'un questionnaire** : consultables par tout l'encadrement, sans classement ni valeur estimée (D139).
-- **Fiche médicale** : une par compte, pour tout le monde : routier, adulte, encadrement et administrateur (D191) ; titulaire seul (lecture, modification illimitée, impression, suppression) ; aucune permission pédagogique ou administrative n'y donne accès ; chiffrée ; jamais hors ligne ni dans les statistiques (D135–D137).
+- **Fiche médicale** : une par compte, pour tout le monde : routier, adulte, encadrement et administrateur (D191) ; titulaire seul (lecture, modification illimitée, impression, suppression) ; aucune permission pédagogique ou administrative n'y donne accès ; chiffrée ; jamais hors ligne ni dans les statistiques (D135–D137). **Exception D225** : lecture seule par le responsable plein en fonction (voir règles du 2026-12-11).
 - **Arbitrage du responsable** : le seul travail de l'administrateur est la gestion des comptes, désignation de l'encadrement comprise (D142) ; le plein seul approuve et publie, et crée les fiches routiers.
+
+### Règles du 2026-12-11 (parcours, travaux attribués, fiches médicales)
+- **Fiche médicale (D225)** : en plus du titulaire, le **responsable plein en fonction** la consulte en lecture seule (routiers et encadrement) ; chaque consultation est journalisée ; aucun autre profil n'y accède ; le titulaire en est informé. Remplace, pour ce seul point, « titulaire seul » (D135–D137).
+- **Travaux attribués (D224)** : le plein en fonction attribue une leçon et un questionnaire publiés avec une échéance de **remise** ; l'attribution ne débloque aucune évaluation, ne crée aucune tentative et ne change ni étape, ni acquis, ni rattrapage ; après l'échéance la leçon reste lisible, la copie envoyée en retard est conservée sans être remise, sans zéro automatique ; seule une prolongation du plein permet la remise.
+- **Reprise du parcours (D223)** : lire une leçon n'est jamais une maîtrise ; toutes les leçons publiées restent libres d'accès, l'ordre est seulement guidé.
 
 ## Référentiel de progression (SAPF-Route)
 

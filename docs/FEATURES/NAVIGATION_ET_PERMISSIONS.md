@@ -53,12 +53,16 @@ Règle la plus précise (exacte, puis préfixe le plus long). Un chemin sans rè
 | `/modules` | `module.read` |
 | `/evaluations` | `evaluation.take` |
 | `/progression`, `/mes-resultats`, `/mes-rattrapages`, `/mes-competences`, `/mes-activites` | `progression.readOwn` |
+| `/mes-travaux` | `assignment.own` (routier, D224) |
 | `/encadrement/*` | `module.write` ; `/encadrement/evaluations` : `evaluation.write` ; `…/papier` : `attempt.preparePaper` ; `/encadrement/corrections` : `attempt.record` |
 | `/administration/*` | `scout.read` ; statistiques `statistics.read` ; activités `activity.read` ; présences `attendance.record` ; compétences et validations `competency.read` ; référentiel d'âge `ageRules.read` (responsable plein seul, D176) ; supervision de la progression et exception de secours `progression.supervise` (plein seul, section de la fiche routier) ; comptes `account.read` |
 | `/administration/{modules-a-valider, modules, historique-publications}` | `module.review` |
 | `/administration/evaluations` | `evaluation.review` |
 | `/administration/evaluations-a-valider` | `attempt.decide` |
 | `/administration/deblocages` | `waiver.manage` |
+| `/administration/fiches-medicales` | `medicalRecord.readAny` (plein en fonction seul, lecture, D225) |
+
+Section « Leçons attribuées » de la fiche routier : `assignment.manage` (plein en fonction, D224).
 
 Les préfixes d'URL `/encadrement` et `/administration` sont techniques et ne sont présentés nulle part comme des espaces (D134).
 
