@@ -414,7 +414,7 @@ Lire notamment :
 - `docs/BUSINESS_RULES.md`
 - `docs/IMPLEMENTATION_STATUS.md`
 - `docs/DECISIONS.md`
-- `docs/QUIZ_ENGINE.md`
+- `docs/FEATURES/QUIZ_ENGINE.md`
 - `docs/USER_JOURNEYS.md`
 - `docs/OFFLINE_FIRST.md`
 - `docs/REFERENTIEL_PEDAGOGIQUE.md`

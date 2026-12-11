@@ -277,7 +277,7 @@ Statut renvoyé : `{ id, status, syncStatus: LOCAL | SYNCHRONISE | REJETE, code,
 
 Erreurs : `403 EVALUATION_NOT_ELIGIBLE`, `409 ATTEMPT_ALREADY_OPEN`, `404 OFFLINE_ATTEMPT_NOT_FOUND` (tentative d'un autre compte), `409 OFFLINE_PACKAGE_CONFLICT` (autorisation ou version différente), `409 OFFLINE_ALREADY_RECEIVED` (autre copie déjà reçue), `409 OFFLINE_INCOMPLETE`, `400` (réponses invalides ou champ inconnu, dont un score). Les routes de passation en ligne refusent les tentatives `HORS_LIGNE` (404). Le contrat suggéré `GET /offline/modules/:id/manifest` n'existe pas : la version publiée est lue par `GET /modules/:slug` et le paquet contient la version exacte. Détails : [OFFLINE_FIRST.md](OFFLINE_FIRST.md).
 
-## Fichiers des modules (D143, [STORAGE_R2.md](STORAGE_R2.md))
+## Fichiers des modules (D143, [STORAGE_R2.md](operations/STORAGE_R2.md))
 
 | Méthode | Route | Accès | Effet |
 | --- | --- | --- | --- |

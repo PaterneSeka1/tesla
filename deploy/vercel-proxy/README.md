@@ -11,4 +11,4 @@ partagé `x-tesla-proxy-secret` lu dans la variable Vercel **sensible** `TESLA_P
 - Cache CDN de Vercel désactivé (`x-vercel-enable-rewrite-caching: 0`, doublé par
   `Vercel-CDN-Cache-Control: no-store` côté Nginx).
 
-Procédure, essais en prévisualisation et retour arrière : [docs/migration-ovh/07-bascule-vercel.md](../../docs/migration-ovh/07-bascule-vercel.md).
+Procédure, essais en prévisualisation et retour arrière : [docs/operations/migration-ovh/07-bascule-vercel.md](../../docs/operations/migration-ovh/07-bascule-vercel.md).

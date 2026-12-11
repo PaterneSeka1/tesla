@@ -1,6 +1,6 @@
 # Moteur de quiz
 
-Un seul moteur pour les questions, tentatives, corrections et résultats (`packages/shared/src/grading.ts`, `apps/api/src/modules/evaluations/`). Workflow de rédaction et d'approbation : [FEATURES/EVALUATION_WORKFLOW.md](FEATURES/EVALUATION_WORKFLOW.md).
+Un seul moteur pour les questions, tentatives, corrections et résultats (`packages/shared/src/grading.ts`, `apps/api/src/modules/evaluations/`). Workflow de rédaction et d'approbation : [FEATURES/EVALUATION_WORKFLOW.md](EVALUATION_WORKFLOW.md).
 
 ## Types de questions
 | Type | Correction |
@@ -22,7 +22,7 @@ Un seul moteur pour les questions, tentatives, corrections et résultats (`packa
 | --- | --- |
 | Classique (`/evaluations/:id/passer`) | une question par écran, navigation libre |
 | Jeu à paliers (`/evaluations/:id/jeu`) | même tentative, mêmes questions dans l'ordre de l'auteur, échelle de questions, palier toutes les 3 questions, 2 jokers « passer pour plus tard », écran final (D140) |
-| Hors ligne, papier | inchangés ([OFFLINE_FIRST.md](OFFLINE_FIRST.md), [FEATURES/PAPER_EVALUATIONS.md](FEATURES/PAPER_EVALUATIONS.md)) |
+| Hors ligne, papier | inchangés ([OFFLINE_FIRST.md](../OFFLINE_FIRST.md), [FEATURES/PAPER_EVALUATIONS.md](PAPER_EVALUATIONS.md)) |
 
 Le mode jeu ne connaît pas le corrigé : aucun retour immédiat bonne/mauvaise réponse, aucun « 50/50 », aucun score à la fin ; le score suit la règle de communication (D61 : après examen du responsable, sans les bonnes réponses). Rendre le corrigé consultable après remise reste une décision **à valider**.
 

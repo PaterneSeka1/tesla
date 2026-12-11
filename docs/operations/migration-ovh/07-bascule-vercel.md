@@ -47,5 +47,5 @@ Critère d'échec → [08](08-rollback.md) sans attendre : connexion impossible,
 ## 4. Après une semaine stable
 
 - Désactiver le relais de l'ancien web : rien à faire côté Vercel ; conserver le vhost API (retour arrière) jusqu'à décision.
-- Mettre à jour [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md) et le rapport final avec les résultats réels.
+- Mettre à jour [IMPLEMENTATION_STATUS.md](../../IMPLEMENTATION_STATUS.md) et le rapport final avec les résultats réels.
 - Ensuite seulement, envisager la suppression de `TESLA_API_ORIGIN` du projet Vercel (ce qui rendrait l'ancien déploiement inutilisable).

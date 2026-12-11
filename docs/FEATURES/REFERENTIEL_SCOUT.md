@@ -1,6 +1,6 @@
 # Référentiel scout
 
-Décisions : D220 (référentiel), D221 (enregistrements et paroles synchronisées), D222 (copies audio hors ligne). Suivi du chantier : [TESLA_SCOUT_REFERENCE_PROGRESS.md](../TESLA_SCOUT_REFERENCE_PROGRESS.md).
+Décisions : D220 (référentiel), D221 (enregistrements et paroles synchronisées), D222 (copies audio hors ligne). Suivi du chantier : [TESLA_SCOUT_REFERENCE_PROGRESS.md](../chantiers/TESLA_SCOUT_REFERENCE_PROGRESS.md).
 
 ## Principe
 

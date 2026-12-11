@@ -44,7 +44,7 @@ Chromium 1248 sans interface, piloté par Playwright (`playwright-core` 1.56, ut
 
 Défauts trouvés à l'écran puis corrigés : libellés d'axe coupés ou repliés (« Compagnonnage », « Équipe Faraday »), légende triée par ordre alphabétique, « Mois sans séance : 0 » affiché sans période de programme, titres de séance trop tronqués sur mobile, colonnes du détail par équipe trop serrées à 360 px.
 
-Captures retenues : [docs/QUALITY/ui-ux-2026-11-03/](QUALITY/ui-ux-2026-11-03/). **Pas de capture « avant » pour les écrans refondus** : l'outil de capture a été mis en place après les premières modifications des statistiques et du programme. Les captures « avant » existent seulement pour « Cet appareil » et la bibliothèque, qui n'ont pas changé de présentation.
+Captures retenues : [docs/audits/ui-ux-2026-11-03/](ui-ux-2026-11-03/). **Pas de capture « avant » pour les écrans refondus** : l'outil de capture a été mis en place après les premières modifications des statistiques et du programme. Les captures « avant » existent seulement pour « Cet appareil » et la bibliothèque, qui n'ont pas changé de présentation.
 
 Messages de la console en développement : avertissements Next.js « Could not validate that a segment in your UI has instant navigation » sur toutes les routes, et un 401 attendu sur `/auth/me` avant la connexion. Ils sont **antérieurs à la refonte** (non liés aux fichiers modifiés).
 

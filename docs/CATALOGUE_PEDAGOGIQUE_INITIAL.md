@@ -50,7 +50,7 @@ Titre, code, description, étape recommandée, 3 ou 4 objectifs, leçons ordonn�
 
 ## 3. Contenus à produire ou à valider
 
-**Mise à jour du 2026-11-02 (finalisation, D152–D157)** : plus aucune leçon vide dans le catalogue ; questionnaires préparés pour les 14 modules d'apprentissage (139 questions) ; « Base du scoutisme » corrigée avec trace en note. Les points encore ouverts et l'action attendue du responsable sont tenus à jour dans [QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md](QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md) § 3 et par `npm run pedagogy:audit`. Le tableau ci-dessous est l'état du 2026-10-30.
+**Mise à jour du 2026-11-02 (finalisation, D152–D157)** : plus aucune leçon vide dans le catalogue ; questionnaires préparés pour les 14 modules d'apprentissage (139 questions) ; « Base du scoutisme » corrigée avec trace en note. Les points encore ouverts et l'action attendue du responsable sont tenus à jour dans [QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md](audits/AUDIT_PEDAGOGIQUE_2026-11-02.md) § 3 et par `npm run pedagogy:audit`. Le tableau ci-dessous est l'état du 2026-10-30.
 
 | Module | À compléter (absent des sources) | À vérifier |
 | --- | --- | --- |

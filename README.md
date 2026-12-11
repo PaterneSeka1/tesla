@@ -2,7 +2,7 @@
 
 Plateforme pédagogique de la **Communauté Nikola Tesla** — Branche Route, District Requin de Sable, Abidjan — pour l'année scoute 2026–2027 : modules de formation, lecture hors ligne, évaluations encadrées et suivi de progression.
 
-> **État (2026-10-30) : prêt pour un pilote encadré, pas pour la production générale.** Comptes, routiers et équipes, modules et publication, évaluations en ligne et sur papier, progression par l'âge, mandats, hors ligne et fichiers d'exploitation sont développés et testés localement. Restent : règles pédagogiques à valider (manuel SAPF-Route), contenus à rédiger et publier, installation et recette en préproduction. Décision et conditions : [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
+> **État (2026-10-30) : prêt pour un pilote encadré, pas pour la production générale.** Comptes, routiers et équipes, modules et publication, évaluations en ligne et sur papier, progression par l'âge, mandats, hors ligne et fichiers d'exploitation sont développés et testés localement. Restent : règles pédagogiques à valider (manuel SAPF-Route), contenus à rédiger et publier, installation et recette en préproduction. Décision et conditions : [docs/operations/PRODUCTION_READINESS.md](docs/operations/PRODUCTION_READINESS.md).
 
 ## Prérequis
 - Node.js ≥ 22.12 (`.nvmrc` : 22) et npm ≥ 10
@@ -74,7 +74,7 @@ scripts/          Outils du dépôt (audit des dépendances)
 docs/             Documentation (architecture, règles métier, API, base, exploitation…)
 .claude/rules/    Règles pour les agents de développement
 ```
-Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ; index de la documentation : [docs/README.md](docs/README.md).
 
 ## Tests
 `npm run test` n'exige pas de base de données. Les tests d'intégration exigent une base dédiée dont le nom finit par `_test` (jamais la base de développement). Les recettes navigateur (`apps/web/test/*.browser.mjs`) s'exécutent sur les builds de production. La CI (`.github/workflows/ci.yml`) exécute formatage, lint, types, tests unitaires, build, audit des dépendances, migrations et intégration sur PostgreSQL éphémère, puis les recettes navigateur ; elle ne déploie rien. Détails : [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
@@ -82,4 +82,4 @@ Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Documentation
 [Architecture](docs/ARCHITECTURE.md) · [Règles métier](docs/BUSINESS_RULES.md) · [Base de données](docs/DATABASE.md) · [API](docs/API.md) · [Hors ligne](docs/OFFLINE_FIRST.md) · [Gouvernance IA](docs/AI_GOVERNANCE.md) · [Feuille de route](docs/ROADMAP.md) · [Décisions](docs/DECISIONS.md) · [État d'avancement](docs/IMPLEMENTATION_STATUS.md)
 
-Production : [Bilan](docs/PRODUCTION_READINESS.md) · [Audit](docs/PRODUCTION_AUDIT.md) · [Sécurité](docs/SECURITY_AUDIT.md) · [Déploiement](docs/DEPLOYMENT.md) · [Sauvegarde et restauration](docs/BACKUP_RESTORE.md) · [Plan de tests](docs/TEST_PLAN.md) · [Liste de contrôle de livraison](docs/RELEASE_CHECKLIST.md)
+Production : [Bilan](docs/operations/PRODUCTION_READINESS.md) · [Audit](docs/audits/PRODUCTION_AUDIT.md) · [Sécurité](docs/audits/SECURITY_AUDIT.md) · [Déploiement](docs/operations/DEPLOYMENT.md) · [Sauvegarde et restauration](docs/operations/BACKUP_RESTORE.md) · [Plan de tests](docs/TEST_PLAN.md) · [Liste de contrôle de livraison](docs/operations/RELEASE_CHECKLIST.md)

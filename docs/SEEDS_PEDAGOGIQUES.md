@@ -38,7 +38,7 @@ L'étape portée par chaque module est une **recommandation de lecture** reprise
 
 ## Contenus à compléter
 
-**État au 2026-11-02** : toutes les leçons ci-dessous sont rédigées (révision 2, D152–D153) ; la liste est conservée pour l'historique. Points encore ouverts : [QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md](QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md).
+**État au 2026-11-02** : toutes les leçons ci-dessous sont rédigées (révision 2, D152–D153) ; la liste est conservée pour l'historique. Points encore ouverts : [QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md](audits/AUDIT_PEDAGOGIQUE_2026-11-02.md).
 
 - **Leçons vides (état du 2026-10-29)** (soumission refusée tant qu'elles ne sont pas rédigées) : M02 « Comprendre et appliquer la loi dans la vie quotidienne » ; M03 « Loi et promesse », « Vie en petit groupe », « Vie dans la nature », « Soutien adulte et cadre symbolique », « Éducation par l'action », « Progression personnelle et engagement communautaire » ; M04 « Exercice de transmission en équipe ».
 - **Développements absents** : origines du scoutisme (M01), signification de la fleur de lys et rôle de l'OMMS (M01), promesse scoute (M03), durées du point, du trait et des silences (M04).

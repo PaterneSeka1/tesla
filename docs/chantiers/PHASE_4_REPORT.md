@@ -6,7 +6,7 @@ Date : 2026-10-29. Reprise des modifications déjà présentes, complétées san
 
 Progression et décisions officielles humaines, dossier pédagogique sans dépendance au compte, référentiel de compétences, preuves et propositions, complément/refus/approbation/révocation, suivi des modules étudiés, import annuel vérifiable, activités et comptes rendus, présences groupées, tableaux de bord par rôle et statistiques réelles filtrables.
 
-Les parcours sont décrits dans [PROGRESSION.md](PROGRESSION.md), [COMPETENCES.md](COMPETENCES.md), [PROGRAMME_ANNUEL.md](PROGRAMME_ANNUEL.md), [SUIVI_ACTIVITES.md](SUIVI_ACTIVITES.md) et [DASHBOARDS.md](DASHBOARDS.md). Ces documents constituent aussi le catalogue des endpoints sous `/api/v1`.
+Les parcours sont décrits dans [PROGRESSION.md](../FEATURES/PROGRESSION.md), [COMPETENCES.md](../FEATURES/COMPETENCES.md), [PROGRAMME_ANNUEL.md](../FEATURES/PROGRAMME_ANNUEL.md), [SUIVI_ACTIVITES.md](../FEATURES/SUIVI_ACTIVITES.md) et [DASHBOARDS.md](../FEATURES/DASHBOARDS.md). Ces documents constituent aussi le catalogue des endpoints sous `/api/v1`.
 
 ## Modèles et migration
 
@@ -132,7 +132,7 @@ Liste de l'ensemble des modifications de phase 4 présentes à la livraison, y c
 - `docs/DECISIONS.md`
 - `docs/FEATURES/COMPETENCES.md`
 - `docs/FEATURES/DASHBOARDS.md`
-- `docs/FEATURES/PHASE_4_REPORT.md`
+- `docs/chantiers/PHASE_4_REPORT.md`
 - `docs/FEATURES/PROGRAMME_ANNUEL.md`
 - `docs/FEATURES/PROGRESSION.md`
 - `docs/FEATURES/SUIVI_ACTIVITES.md`

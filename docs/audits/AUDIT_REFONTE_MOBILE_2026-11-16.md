@@ -83,7 +83,7 @@ Scénario obligatoire couvert : module « Prières et textes de la Route » ; Pr
 
 ## 6. Captures avant / après
 
-`docs/QUALITY/refonte-mobile-2026-11-16/` : mêmes écrans sur `23b1331` (avant) et la branche (après), données fictives — accueil, cours et module (routier, 390 px), accueil, routiers, module en ligne et menu (chef, 390 px), module en ligne (1280 px).
+`docs/audits/refonte-mobile-2026-11-16/` : mêmes écrans sur `23b1331` (avant) et la branche (après), données fictives — accueil, cours et module (routier, 390 px), accueil, routiers, module en ligne et menu (chef, 390 px), module en ligne (1280 px).
 
 ## 7. Limites et suites
 

@@ -1,4 +1,4 @@
-# Deux sauvegardes par jour (RPO cible ≤ 12 h, à valider : docs/BACKUP_RESTORE.md).
+# Deux sauvegardes par jour (RPO cible ≤ 12 h, à valider : docs/operations/BACKUP_RESTORE.md).
 [Unit]
 Description=TESLA — sauvegarde PostgreSQL (%i)
 

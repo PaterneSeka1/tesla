@@ -8,9 +8,9 @@
 # ces releases servent au retour arrière. Build en échec → release supprimée ; santé en échec →
 # release marquée FAILED (conservée pour diagnostic, jamais choisie par rollback.sh).
 # WEB_HOSTING=vercel (fichier d'instance) : seule l'API est construite et redémarrée ; le web est
-# déployé par Vercel depuis GitHub (docs/DEPLOYMENT_VERCEL_OVH.md). WEB_HOSTING=ovh ou local : web
+# déployé par Vercel depuis GitHub (docs/operations/DEPLOYMENT_VERCEL_OVH.md). WEB_HOSTING=ovh ou local : web
 # et API construits et redémarrés ; en mode ovh, le web est relayé par Vercel (proxy seul) et appelle
-# l'API en même origine (NEXT_PUBLIC_API_URL=/api/v1 obligatoire, docs/migration-ovh/04-deploiement.md).
+# l'API en même origine (NEXT_PUBLIC_API_URL=/api/v1 obligatoire, docs/operations/migration-ovh/04-deploiement.md).
 # Node.js : celui de TESLA_NODE_DIR (/opt/node22/bin par défaut) pour npm ci, Prisma et les builds ;
 # le Node.js système et les autres applications du serveur ne sont pas concernés.
 # Usage : deploy.sh <production|preproduction> <commit|étiquette>

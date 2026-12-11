@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Fonctions communes des scripts d'exploitation (sourcé, jamais exécuté seul).
-# Arborescence d'une instance (docs/DEPLOYMENT_VERCEL_OVH.md § 2) :
+# Arborescence d'une instance (docs/operations/DEPLOYMENT_VERCEL_OVH.md § 2) :
 #   ${TESLA_DEPLOY_ROOT}/<instance>/{repo,releases/<AAAAMMJJhhmmss>-<sha12>,current,shared}
 # TESLA_DEPLOY_ROOT : /var/www/tesla par défaut (variable d'environnement ou fichier d'instance).
 # TESLA_CONFIG_DIR  : /etc/tesla par défaut ; autre valeur réservée aux tests locaux.
@@ -42,7 +42,7 @@ tesla_load_env() {
 }
 
 # Hébergement du web : « vercel » (API seule sur le VPS, Next.js sur Vercel), « ovh » (web et API
-# sur le VPS derrière le domaine Vercel, simple proxy : docs/migration-ovh/03-architecture.md) ou
+# sur le VPS derrière le domaine Vercel, simple proxy : docs/operations/migration-ovh/03-architecture.md) ou
 # « local » (mode historique, Next.js servi par tesla-web@ derrière le même Nginx, sans Vercel).
 tesla_web_hosting() {
   case "${WEB_HOSTING:-local}" in
@@ -99,7 +99,7 @@ tesla_check_node() {
   version="$("${dir}/node" --version 2> /dev/null || true)"
   IFS=. read -r major minor _ <<< "${version#v}"
   [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ ]] && (( major > 22 || (major == 22 && minor >= 12) )) ||
-    { echo "Node.js ≥ 22.12 requis dans ${dir} (trouvé : ${version:-aucun}). Voir docs/DEPLOYMENT_VERCEL_OVH.md § 3." >&2; exit 1; }
+    { echo "Node.js ≥ 22.12 requis dans ${dir} (trouvé : ${version:-aucun}). Voir docs/operations/DEPLOYMENT_VERCEL_OVH.md § 3." >&2; exit 1; }
   [[ -x "${dir}/npm" && -x "${dir}/npx" ]] || { echo "npm ou npx absent de ${dir}." >&2; exit 1; }
 }
 

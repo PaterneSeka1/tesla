@@ -51,7 +51,7 @@ Principes appliqués : minimisation (pas de téléphone ni d'adresse postale), a
 
 ## 5. Mesures d'exploitation
 
-PostgreSQL non exposé (écoute locale), API sur `127.0.0.1`, pare-feu limité à 22/80/443, TLS Let's Encrypt, sauvegardes chiffrées avec une clé publique (clé privée hors du VPS), copie hors site, journaux dans journald (90 jours), sudoers limité au redémarrage des services. Voir [DEPLOYMENT.md](DEPLOYMENT.md) et [BACKUP_RESTORE.md](BACKUP_RESTORE.md).
+PostgreSQL non exposé (écoute locale), API sur `127.0.0.1`, pare-feu limité à 22/80/443, TLS Let's Encrypt, sauvegardes chiffrées avec une clé publique (clé privée hors du VPS), copie hors site, journaux dans journald (90 jours), sudoers limité au redémarrage des services. Voir [DEPLOYMENT.md](../operations/DEPLOYMENT.md) et [BACKUP_RESTORE.md](../operations/BACKUP_RESTORE.md).
 
 ## 6. Conservation (à valider)
 

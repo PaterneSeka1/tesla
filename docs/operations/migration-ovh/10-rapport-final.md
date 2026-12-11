@@ -19,7 +19,7 @@ Production publique fonctionnelle : web Next.js servi par Vercel, API sur OVH (`
 | `deploy/scripts/bootstrap.sh` | Mode ovh : port du web vérifié libre, vhost d'origine + certificat, `tesla-web@` activé (non démarré), vhost API conservé |
 | `deploy/env/production.env.example` | `WEB_HOSTING=ovh`, `WEB_ORIGIN_DOMAIN` |
 | `deploy/scripts/tests/*` | Tests du mode ovh et de la configuration du proxy |
-| `docs/migration-ovh/01…10` | Audit, PWA, architecture, déploiement, données, tests, bascule, retour arrière, exploitation |
+| `docs/operations/migration-ovh/01…10` | Audit, PWA, architecture, déploiement, données, tests, bascule, retour arrière, exploitation |
 
 Aucun code applicatif (web, API, shared) modifié ; `sw.js` et le manifeste intacts.
 

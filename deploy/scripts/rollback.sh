@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Retour arrière du code vers une version précédente déjà installée (sans rebuild ni migration).
 # Les migrations de TESLA sont additives : l'ancien code fonctionne sur le schéma plus récent.
-# Si une migration non additive a été appliquée, suivre docs/BACKUP_RESTORE.md (restauration).
+# Si une migration non additive a été appliquée, suivre docs/operations/BACKUP_RESTORE.md (restauration).
 # Avec WEB_HOSTING=vercel, ne concerne que l'API : le web se ramène par « Instant Rollback » Vercel.
 # Usage : rollback.sh <production|preproduction> [dossier_de_release]
 set -euo pipefail

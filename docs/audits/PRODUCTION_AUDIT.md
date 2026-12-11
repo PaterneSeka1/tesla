@@ -6,7 +6,7 @@ Audit du 2026-10-30, branche `chore/preparation-production` créée depuis `main
 
 Gravité : **P0** bloque toute mise en service ; **P1** à corriger avant un pilote ; **P2** avant la production ; **P3** amélioration. Statuts : *Corrigé* (correction et test exécutés), *Partiel*, *Ouvert*, *Bloqué (décision)*.
 
-Mise en service et décision : [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md). Sécurité détaillée : [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
+Mise en service et décision : [PRODUCTION_READINESS.md](../operations/PRODUCTION_READINESS.md). Sécurité détaillée : [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 
 ## 1. Contrôles de départ (constatés sur `main`)
 
@@ -29,7 +29,7 @@ Mise en service et décision : [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md
 | --- | --- | --- | --- | --- | --- | --- |
 | AUD-001 | Aucun cycle de vie des comptes : pas de création, d'activation, de mot de passe, de désactivation. Seuls le seed de démonstration ou une requête SQL créaient un compte. | `apps/api/src/modules/users/users.module.ts` : « Module réservé : aucune route exposée » | Mise en service impossible sans manipuler la base ; mots de passe transmis en clair | Module `users` : création par périmètre, liens d'activation/réinitialisation à usage unique, désactivation, sessions, compte personnel ; installation du premier administrateur en ligne de commande (D118–D121) | `test/accounts.int-spec.ts` (9 tests) ; recette navigateur `apps/web/test/accounts.browser.mjs` (9 contrôles, 390 et 1280 px) | Corrigé |
 | AUD-002 | Fuite entre comptes sur un appareil partagé : après expiration de la session de A, le coffre local de A restait ouvert ; B connecté écrivait ses copies dans le coffre de A et pouvait lire celles de A en cas d'erreur réseau. | `login-form.tsx` posait `/auth/me` en cache sans `confirmServerUser` ; `auth.ts` appelait `confirmServerUser` sans l'attendre | Divulgation de fiches et d'observations ; opérations de B rejouées sous l'identité de A | Confirmation du propriétaire (verrouillage du coffre d'un autre compte) avant toute lecture, à la connexion et dans `/auth/me` | Recette offline-first 28/28 (contrôle de changement de compte) ; test dédié « expiration puis autre compte » **non automatisé** | Corrigé (partiellement vérifié) |
-| AUD-003 | Aucun élément d'exploitation : déploiement, supervision des processus, sauvegarde, restauration, TLS. | Absence de fichiers ; `IMPLEMENTATION_STATUS` : « déploiement non développé » | Perte de données sans retour possible | `deploy/` (systemd, Nginx, scripts), [DEPLOYMENT.md](DEPLOYMENT.md), [BACKUP_RESTORE.md](BACKUP_RESTORE.md) | Sauvegarde chiffrée, restauration d'essai, restauration, refus d'écrasement et altération testés sur `tesla_test` ; **aucun test sur VPS** | Partiel |
+| AUD-003 | Aucun élément d'exploitation : déploiement, supervision des processus, sauvegarde, restauration, TLS. | Absence de fichiers ; `IMPLEMENTATION_STATUS` : « déploiement non développé » | Perte de données sans retour possible | `deploy/` (systemd, Nginx, scripts), [DEPLOYMENT.md](../operations/DEPLOYMENT.md), [BACKUP_RESTORE.md](../operations/BACKUP_RESTORE.md) | Sauvegarde chiffrée, restauration d'essai, restauration, refus d'écrasement et altération testés sur `tesla_test` ; **aucun test sur VPS** | Partiel |
 
 ### P1
 

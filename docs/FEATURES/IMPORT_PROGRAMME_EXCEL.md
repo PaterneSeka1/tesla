@@ -1,6 +1,6 @@
 # Import Excel du programme annuel et suivi prévu / réalisé
 
-Décision : [D172](../DECISIONS.md). Guide pour les chefs : [GUIDE_IMPORT_PROGRAMME_EXCEL.md](../GUIDE_IMPORT_PROGRAMME_EXCEL.md).
+Décision : [D172](../DECISIONS.md). Guide pour les chefs : [GUIDE_IMPORT_PROGRAMME_EXCEL.md](../guides/GUIDE_IMPORT_PROGRAMME_EXCEL.md).
 
 Le classeur Excel est la **source officielle de planification** ; Tesla est la **source de vérité de l'exécution** (statut, date effective, présences, compte rendu). Un import ne réécrit jamais l'exécution.
 
@@ -130,7 +130,7 @@ L'import exige une connexion : l'écran le signale et n'envoie rien ; aucune éc
 
 ## 11. Déploiement
 
-1. Sauvegarde PostgreSQL chiffrée avant tout (procédure [DEPLOYMENT_VERCEL_OVH.md](../DEPLOYMENT_VERCEL_OVH.md) §11).
+1. Sauvegarde PostgreSQL chiffrée avant tout (procédure [DEPLOYMENT_VERCEL_OVH.md](../operations/DEPLOYMENT_VERCEL_OVH.md) §11).
 2. Déploiement API par le workflow existant (Node.js 22 isolé) : `npm run db:deploy` applique la migration additive (aucune donnée modifiée).
 3. Déploiement web Vercel.
 4. Vérifications : `GET /api/v1/health` ; écran « Programme annuel » ; analyse du classeur officiel **sans confirmer** ; vérifier que le relais Vercel transmet un corps de ~350 ko (classeur officiel) et que Nginx (`client_max_body_size 10m`) l'accepte.

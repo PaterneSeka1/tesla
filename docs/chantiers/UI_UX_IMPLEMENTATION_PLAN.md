@@ -2,14 +2,14 @@
 
 Branche `feat/refonte-ui-ux-tesla` (depuis `main` 0e28d59). Travail local uniquement : aucun déploiement, aucune base distante. Mise à jour : 2026-11-03.
 
-Principe retenu : **consolider plutôt que réécrire**. L'audit ([UI_UX_AUDIT.md](UI_UX_AUDIT.md)) montre un socle cohérent (accueil, bibliothèque, lecture, routiers, évaluations) et des écarts concentrés dans cinq fichiers. Les écrans qui fonctionnent bien ne sont pas réécrits (CLAUDE.md : « ne jamais réécrire inutilement du code fonctionnel »).
+Principe retenu : **consolider plutôt que réécrire**. L'audit ([UI_UX_AUDIT.md](../audits/UI_UX_AUDIT.md)) montre un socle cohérent (accueil, bibliothèque, lecture, routiers, évaluations) et des écarts concentrés dans cinq fichiers. Les écrans qui fonctionnent bien ne sont pas réécrits (CLAUDE.md : « ne jamais réécrire inutilement du code fonctionnel »).
 
 ## Réalisé dans cette branche
 
 | Phase de la mission | Réalisé | Fichiers principaux |
 |---|---|---|
 | 0. Environnement | Base `tesla_local` distincte (même conteneur local, port 5433) ; migrations, seed, données fictives créées via l'API (encadrement, 3 équipes, 15 activités, présences) ; 3 modules publiés par `pedagogy:release` (sans `--notes-verifiees`) | aucun fichier du dépôt |
-| 1. Audit | 68 routes, doublons, comptages | `docs/UI_UX_AUDIT.md` |
+| 1. Audit | 68 routes, doublons, comptages | `docs/audits/UI_UX_AUDIT.md` |
 | 2. Design system | `StatCard`, `ChartCard`, graphiques, `ProgressBar`, `Stepper`, `Disclosure`, `SearchInput`, jetons `--chart-*`, `formatMonth`, `formatBytes`, `useDebouncedValue`, `TableSkeleton` annoncé | `components/*`, `lib/*`, `globals.css` |
 | 3. Navigation | Intertitres de rubrique (D169), « Compétences » au lieu de « Référentiel de compétences » | `lib/navigation.ts`, `components/layout/app-nav.tsx` |
 | 4. Accueil | `Kpi` remplacé par `StatCard` ; contenu inchangé (déjà adapté aux permissions) | `components/progression/pedagogy-dashboard.tsx` |

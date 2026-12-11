@@ -20,13 +20,13 @@ Branche `feat/parcours-attributions-medical` (depuis `main` 62ad37e). Décisions
 
 ## Audit post-implémentation de l'expérience immersive (2026-11-24)
 
-Branche `feat/tesla-immersive-audit` (depuis `feat/tesla-immersive-learning` 8362a4f, **non commitée, non poussée**). Décisions D201, D202 ; suivi [TESLA_IMMERSIVE_PROGRESS.md](TESLA_IMMERSIVE_PROGRESS.md#chantier-2--audit-et-perfectionnement-2026-11-24). Migration additive `20261126090000_practice_attempts_badges` appliquée sur `tesla_test` seulement.
+Branche `feat/tesla-immersive-audit` (depuis `feat/tesla-immersive-learning` 8362a4f, **non commitée, non poussée**). Décisions D201, D202 ; suivi [TESLA_IMMERSIVE_PROGRESS.md](chantiers/TESLA_IMMERSIVE_PROGRESS.md#chantier-2--audit-et-perfectionnement-2026-11-24). Migration additive `20261126090000_practice_attempts_badges` appliquée sur `tesla_test` seulement.
 - Terminé : lots B et C (idempotence, versions, erreurs, badges, révisions, identité des leçons, sauvegarde des parties), disponibilité commune des jeux, sélection des exercices, L'Ascension et jeu de mémoire reliés au suivi, refonte visuelle de L'Ascension, du jeu de mémoire et de la salle des défis.
 - Non réalisé : carte d'aventure illustrée, expéditions, éditeur (difficulté et désactivation des exercices dérivés), missions, jeu collectif, carnet personnalisé, recette navigateur et mesures de performance de ce chantier.
 
 ## Excellence immersive (2026-11-25)
 
-Suivi détaillé, tests et limites : [TESLA_IMMERSIVE_PROGRESS.md](TESLA_IMMERSIVE_PROGRESS.md) (§ Chantier 3).
+Suivi détaillé, tests et limites : [TESLA_IMMERSIVE_PROGRESS.md](chantiers/TESLA_IMMERSIVE_PROGRESS.md) (§ Chantier 3).
 
 | Domaine | État | Références |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Suivi détaillé, tests et limites : [TESLA_IMMERSIVE_PROGRESS.md](TESLA_IMMERSI
 
 ## Expérience immersive (2026-11-24)
 
-Branche `feat/tesla-immersive-learning` (depuis `fix/progression-audit` + `origin/main`, **non commitée, non poussée**). Décisions D194–D200 ; documentation [FEATURES/EXPERIENCE_IMMERSIVE.md](FEATURES/EXPERIENCE_IMMERSIVE.md) ; suivi des lots [TESLA_IMMERSIVE_PROGRESS.md](TESLA_IMMERSIVE_PROGRESS.md). Migration additive `20261125090000_learning_events_practice` appliquée sur `tesla_test` seulement ; aucun déploiement.
+Branche `feat/tesla-immersive-learning` (depuis `fix/progression-audit` + `origin/main`, **non commitée, non poussée**). Décisions D194–D200 ; documentation [FEATURES/EXPERIENCE_IMMERSIVE.md](FEATURES/EXPERIENCE_IMMERSIVE.md) ; suivi des lots [TESLA_IMMERSIVE_PROGRESS.md](chantiers/TESLA_IMMERSIVE_PROGRESS.md). Migration additive `20261125090000_learning_events_practice` appliquée sur `tesla_test` seulement ; aucun déploiement.
 
 ### Réalisé
 - Bloc « Activité » des leçons (7 types) dans l'éditeur, le lecteur, le PDF et la version imprimable ; banque d'entraînement issue des seules versions publiées, complétée d'activités dérivées du texte publié.
@@ -50,14 +50,14 @@ Branche `feat/tesla-immersive-learning` (depuis `fix/progression-audit` + `origi
 - Lecteur en mode concentration (Découverte / lecture intégrale), accueil apprenant (une aventure, une suggestion), carte d'aventure du module, préférences de confort, barre inférieure à 4 destinations pour les apprenants.
 
 ### Vérifications
-- Voir [TESLA_IMMERSIVE_PROGRESS.md § Tests exécutés](TESLA_IMMERSIVE_PROGRESS.md#tests-exécutés).
+- Voir [TESLA_IMMERSIVE_PROGRESS.md § Tests exécutés](chantiers/TESLA_IMMERSIVE_PROGRESS.md#tests-exécutés).
 
 ### Reste
 - Missions, jeu collectif, avatar, notes et favoris (décisions attendues) ; appliquer la migration sur `tesla` et en production sur autorisation ; recette sur téléphones réels.
 
 ## Audit de la progression (2026-11-23)
 
-Branche `fix/progression-audit` (commits c4dd5da à ca5d349 et documentation, non poussée). Décisions D192 (alerte et rappels, fenêtre 7 jours) et D193 (annonce du passage d'étape). Migrations additives `20261123090000_catch_up_reminders` et `20261124090000_stage_transition_notifications` appliquées sur `tesla_test` seulement ; base `tesla` et production intouchées ; aucun déploiement. Rapport : [QUALITY/AUDIT_PROGRESSION_2026-11-23.md](QUALITY/AUDIT_PROGRESSION_2026-11-23.md) (comparaison avec le suivi pédagogique CMG).
+Branche `fix/progression-audit` (commits c4dd5da à ca5d349 et documentation, non poussée). Décisions D192 (alerte et rappels, fenêtre 7 jours) et D193 (annonce du passage d'étape). Migrations additives `20261123090000_catch_up_reminders` et `20261124090000_stage_transition_notifications` appliquées sur `tesla_test` seulement ; base `tesla` et production intouchées ; aucun déploiement. Rapport : [QUALITY/AUDIT_PROGRESSION_2026-11-23.md](audits/AUDIT_PROGRESSION_2026-11-23.md) (comparaison avec le suivi pédagogique CMG).
 
 ### Réalisé
 - Indicateurs de rattrapage alignés sur la fiche (`summarizeOpenCatchUps`, champ `toReview`) ; `assertCanAtWrite` sur `decideCatchUp` ; garde apprenant adulte dans le plan de rattrapage ; `syncAllCatchUps` pour le traitement quotidien (chargement unique, erreurs isolées).
@@ -121,7 +121,7 @@ Décision D188. Aucune migration, aucun déploiement.
 
 ## Migration du web vers OVH (2026-11-17)
 
-Décision D187. Préparation dans le dépôt uniquement : **aucune action sur le VPS ni sur Vercel** (pas d'accès SSH autorisé ni d'accès au projet Vercel depuis le poste). Aucun code applicatif modifié. Dossier : [migration-ovh/](migration-ovh/10-rapport-final.md).
+Décision D187. Préparation dans le dépôt uniquement : **aucune action sur le VPS ni sur Vercel** (pas d'accès SSH autorisé ni d'accès au projet Vercel depuis le poste). Aucun code applicatif modifié. Dossier : [migration-ovh/](operations/migration-ovh/10-rapport-final.md).
 
 ### Réalisé
 - Mode `WEB_HOSTING=ovh` (`common.sh`, `deploy.sh`, `healthcheck.sh`, `rollback.sh`, `bootstrap.sh`, modèle d'environnement) ; vhost d'origine `deploy/nginx/tesla-origin.conf` ; proxy Vercel `deploy/vercel-proxy/vercel.json`.
@@ -140,7 +140,7 @@ Décision D187. Préparation dans le dépôt uniquement : **aucune action sur le
 - Constat préexistant : `tesla-alert` échoue (`ALERT_URL` : « Bad hostname ») — alertes non reçues.
 
 ### Reste
-- Essai du proxy dans un projet Vercel séparé ; **bascule Vercel** ([07](migration-ovh/07-bascule-vercel.md) § 3) ; recette sur téléphones réels ; corriger `ALERT_URL`.
+- Essai du proxy dans un projet Vercel séparé ; **bascule Vercel** ([07](operations/migration-ovh/07-bascule-vercel.md) § 3) ; recette sur téléphones réels ; corriger `ALERT_URL`.
 
 ## Lien d'activation de 7 jours (2026-11-17)
 
@@ -226,14 +226,14 @@ Branche `feat/refonte-mobile-lecons` (worktree séparé, intègre D181 ; non pou
 - Recettes `refonte-mobile` (Chromium et WebKit) et `accessibilite` (axe-core) ; recettes `referentiel-age` et `profil-progression` remises en conformité avec D176, D177 et D181.
 
 ### Vérifications
-lint, typecheck, build OK ; unitaires API 297, web 128 ; intégration 188 (1 ignoré) ; recettes : refonte mobile 20/20 (Chromium et WebKit), accessibilité 33 écrans sans violation, ui-sweep sans problème, et 12 recettes de non-régression réussies. Détail et limites : [QUALITY/AUDIT_REFONTE_MOBILE_2026-11-16.md](QUALITY/AUDIT_REFONTE_MOBILE_2026-11-16.md).
+lint, typecheck, build OK ; unitaires API 297, web 128 ; intégration 188 (1 ignoré) ; recettes : refonte mobile 20/20 (Chromium et WebKit), accessibilité 33 écrans sans violation, ui-sweep sans problème, et 12 recettes de non-régression réussies. Détail et limites : [QUALITY/AUDIT_REFONTE_MOBILE_2026-11-16.md](audits/AUDIT_REFONTE_MOBILE_2026-11-16.md).
 
 ### Reste
 Fusion dans `main` ; recette sur iPhone et Android réels ; validation de l'absence d'onglet Évaluations pour le routier ; `programme-import` non rejouée (classeur réel hors dépôt).
 
 ## Parcours officiel (2026-11-16)
 
-D181 intégré à `main` par `774ff0c`. Migration additive `20261119090000_prior_stage_recognitions` appliquée sur la base jetable `tesla_parcours_test` seulement. Aucun déploiement ; base `tesla` et production intouchées (lecture seule pour l'audit). Audit : [QUALITY/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md](QUALITY/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md) ; fonctionnel : [FEATURES/PARCOURS_ANTERIEUR.md](FEATURES/PARCOURS_ANTERIEUR.md).
+D181 intégré à `main` par `774ff0c`. Migration additive `20261119090000_prior_stage_recognitions` appliquée sur la base jetable `tesla_parcours_test` seulement. Aucun déploiement ; base `tesla` et production intouchées (lecture seule pour l'audit). Audit : [QUALITY/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md](audits/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md) ; fonctionnel : [FEATURES/PARCOURS_ANTERIEUR.md](FEATURES/PARCOURS_ANTERIEUR.md).
 
 ### Réalisé
 - Invariant « routier actif = une étape » : date de naissance obligatoire, refus explicite si l'étape est indéterminable (inscription, correction, réactivation), aperçu serveur `GET /scouts/stage-preview`, trigger SQL contre le retrait de la date.
@@ -255,7 +255,7 @@ D181 intégré à `main` par `774ff0c`. Migration additive `20261119090000_prior
 
 ## Parcours officiel (2026-11-16)
 
-Branche `feat/parcours-anterieur-progression` (depuis `main` 23b1331, **non commitée, non poussée**). Décision D181. Migration additive `20261119090000_prior_stage_recognitions` appliquée sur la base jetable `tesla_parcours_test` seulement. Aucun déploiement ; base `tesla` et production intouchées (lecture seule pour l'audit). Audit : [QUALITY/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md](QUALITY/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md) ; fonctionnel : [FEATURES/PARCOURS_ANTERIEUR.md](FEATURES/PARCOURS_ANTERIEUR.md).
+Branche `feat/parcours-anterieur-progression` (depuis `main` 23b1331, **non commitée, non poussée**). Décision D181. Migration additive `20261119090000_prior_stage_recognitions` appliquée sur la base jetable `tesla_parcours_test` seulement. Aucun déploiement ; base `tesla` et production intouchées (lecture seule pour l'audit). Audit : [QUALITY/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md](audits/AUDIT_PARCOURS_ROUTIERS_2026-11-16.md) ; fonctionnel : [FEATURES/PARCOURS_ANTERIEUR.md](FEATURES/PARCOURS_ANTERIEUR.md).
 
 ### Réalisé
 - Invariant « routier actif = une étape » : date de naissance obligatoire, refus explicite si l'étape est indéterminable (inscription, correction, réactivation), aperçu serveur `GET /scouts/stage-preview`, trigger SQL contre le retrait de la date.
@@ -286,7 +286,7 @@ Branche `feat/refonte-ux-editeur-hors-ligne` (non poussée). Décisions D178–D
 - Notifications info/avertissement, sans répétition.
 
 ### Vérifications
-lint, typecheck, build OK ; unitaires API 287, web 112 ; intégration 183 (1 ignoré) ; recettes Chromium : éditeur 15/15, mot de passe unique 17/17, offline-first 28/28, catalogue 8/8, gestion des modules 13/13, papier 7/7, balayage 343 affichages. Détail : [QUALITY/UX_ACCEPTANCE_TESTS.md](QUALITY/UX_ACCEPTANCE_TESTS.md) ; bilan : [QUALITY/REFONTE_FINAL_REPORT.md](QUALITY/REFONTE_FINAL_REPORT.md).
+lint, typecheck, build OK ; unitaires API 287, web 112 ; intégration 183 (1 ignoré) ; recettes Chromium : éditeur 15/15, mot de passe unique 17/17, offline-first 28/28, catalogue 8/8, gestion des modules 13/13, papier 7/7, balayage 343 affichages. Détail : [QUALITY/UX_ACCEPTANCE_TESTS.md](audits/UX_ACCEPTANCE_TESTS.md) ; bilan : [QUALITY/REFONTE_FINAL_REPORT.md](audits/REFONTE_FINAL_REPORT.md).
 
 ### Reste
 Validation humaine D178–D180 et des durées ; préproduction (migration, R2 réel et CORS `GET`, Safari iOS) ; tableaux de bord, navigation et éditeur de questions non refondus.
@@ -398,7 +398,7 @@ Branche `feat/profil-progression-automatique` (depuis `main` ce09603, **non comm
 
 ## Import Excel du programme annuel et suivi prévu / réalisé (2026-11-05)
 
-Branche `feat/import-excel-programme` (non fusionnée, non poussée). Détails : [FEATURES/IMPORT_PROGRAMME_EXCEL.md](FEATURES/IMPORT_PROGRAMME_EXCEL.md), guide : [GUIDE_IMPORT_PROGRAMME_EXCEL.md](GUIDE_IMPORT_PROGRAMME_EXCEL.md), décision D172.
+Branche `feat/import-excel-programme` (non fusionnée, non poussée). Détails : [FEATURES/IMPORT_PROGRAMME_EXCEL.md](FEATURES/IMPORT_PROGRAMME_EXCEL.md), guide : [GUIDE_IMPORT_PROGRAMME_EXCEL.md](guides/GUIDE_IMPORT_PROGRAMME_EXCEL.md), décision D172.
 
 - Import `.xlsx` (lecteur interne borné, sans dépendance), colonnes détectées par libellé avec correspondance manuelle, choix de feuille et de ligne d'en-tête, anomalies localisées (feuille, ligne, colonne), prévisualisation sans écriture, rapprochements à décider, séances protégées, absentes signalées, confirmation liée à l'empreinte, historique des imports. Import Markdown conservé (même moteur).
 - Migration additive `20261114090000_programme_excel_import` (colonnes facultatives, `activity_categories.planned_content`, `programme_imports` en ajout seul, contrôles CHECK) ; vérifiée sur base jetable, aucune dérive Prisma.
@@ -420,7 +420,7 @@ Fusionnée dans `main` (58e62f1) le 2026-11-05 ; finalisation sur `fix/modules-v
 ### Vérifications (2026-11-04, local)
 - `npm run lint`, `typecheck` (API, web), `format:check`, `build` : réussis. `npm run test` : API 213, web 99 réussis.
 - Intégration (`tesla_test`) : 17 fichiers, 154 tests réussis, dont `modules-management.int-spec.ts` (10, tri français compris). `prisma migrate diff` : aucune dérive.
-- Recette Chromium (`apps/web/test/modules-management.browser.mjs`, base isolée `tesla_modulesv2_test`, données fictives) : **13/13 contrôles réussis** le 2026-11-05 (liste, recherche, filtres, vues rapides, duplication et retour, Précédent, module publié non supprimable, suppression avec double clic → une requête, abandon de version, pagination corrigée, tri alphabétique français, responsive 360 / 390 / 768 / 1024 / 1440 px sans débordement de la page ni du tableau, périmètre et menu du chef). Captures : [QUALITY/modules-v2-2026-11-04/](QUALITY/modules-v2-2026-11-04/).
+- Recette Chromium (`apps/web/test/modules-management.browser.mjs`, base isolée `tesla_modulesv2_test`, données fictives) : **13/13 contrôles réussis** le 2026-11-05 (liste, recherche, filtres, vues rapides, duplication et retour, Précédent, module publié non supprimable, suppression avec double clic → une requête, abandon de version, pagination corrigée, tri alphabétique français, responsive 360 / 390 / 768 / 1024 / 1440 px sans débordement de la page ni du tableau, périmètre et menu du chef). Captures : [QUALITY/modules-v2-2026-11-04/](audits/modules-v2-2026-11-04/).
 
 ### Restant
 - Vérifier la collation `fr-x-icu` sur le PostgreSQL de production avant déploiement.
@@ -431,7 +431,7 @@ Fusionnée dans `main` (58e62f1) le 2026-11-05 ; finalisation sur `fix/modules-v
 Branche `feat/refonte-ui-ux-tesla` (depuis `main` 0e28d59, non commitée à la date du rapport, non poussée). Décision D169. Aucun déploiement ; aucun changement backend ni de migration.
 
 ### Réalisé
-- Audit des 68 routes : [UI_UX_AUDIT.md](UI_UX_AUDIT.md). Design system : [UI_UX_DESIGN_SYSTEM.md](UI_UX_DESIGN_SYSTEM.md).
+- Audit des 68 routes : [UI_UX_AUDIT.md](audits/UI_UX_AUDIT.md). Design system : [UI_UX_DESIGN_SYSTEM.md](architecture/UI_UX_DESIGN_SYSTEM.md).
 - Statistiques : 8 indicateurs, 5 graphiques Recharts avec tableau des valeurs, détail par équipe, filtres étiquetés.
 - Programme annuel : synthèse (avancement, à venir, en retard, mois sans séance), calendrier mensuel, chronologie, import Markdown et correspondance repliés (logique inchangée).
 - Activités, présences, détail d'activité, progression, mes compétences, mes activités : remis dans le design system (états, dates formatées, champs étiquetés, pagination partagée).
@@ -442,11 +442,11 @@ Branche `feat/refonte-ui-ux-tesla` (depuis `main` 0e28d59, non commitée à la d
 - Fiche médicale (D170) : quatre sections communes au formulaire et au PDF, aides à la saisie, champs facultatifs repliés, PDF réorganisé ; aucun champ, chiffrement, permission ni route modifiés.
 
 ### Vérifications exécutées
-Voir [UI_UX_TEST_REPORT.md](UI_UX_TEST_REPORT.md) : lint, typecheck, tests (API 207, web 93), format et build réussis ; captures Playwright de 360 à 1440 px sur une base locale `tesla_local` (données fictives), aucun débordement horizontal.
+Voir [UI_UX_TEST_REPORT.md](audits/UI_UX_TEST_REPORT.md) : lint, typecheck, tests (API 207, web 93), format et build réussis ; captures Playwright de 360 à 1440 px sur une base locale `tesla_local` (données fictives), aucun débordement horizontal.
 
 ### Non exécuté / restant
 - Écritures (statut, présences, import, passation) non rejouées dans le navigateur ; hors ligne préparé non testé visuellement.
-- P2 restants et arbitrage de la règle `/administration/equipes` : [UI_UX_IMPLEMENTATION_PLAN.md](UI_UX_IMPLEMENTATION_PLAN.md).
+- P2 restants et arbitrage de la règle `/administration/equipes` : [UI_UX_IMPLEMENTATION_PLAN.md](chantiers/UI_UX_IMPLEMENTATION_PLAN.md).
 
 ## Node.js 22 isolé sur le VPS OVH (2026-11-03)
 
@@ -539,7 +539,7 @@ Branche `feat/distribution-collective-comptes` (depuis `main` 87e9eab, non pouss
 
 ## Entreprise routière et domaines d'action (2026-11-02)
 
-Branche `feat/finalisation-entreprise-domaines`. Décisions D158–D160. Rapport avant/après et GO / NO-GO : [QUALITY/AUDIT_ENTREPRISE_DOMAINES_2026-11-02.md](QUALITY/AUDIT_ENTREPRISE_DOMAINES_2026-11-02.md).
+Branche `feat/finalisation-entreprise-domaines`. Décisions D158–D160. Rapport avant/après et GO / NO-GO : [QUALITY/AUDIT_ENTREPRISE_DOMAINES_2026-11-02.md](audits/AUDIT_ENTREPRISE_DOMAINES_2026-11-02.md).
 
 ### Réalisé
 - `NT-ROUTE-M09` réécrit (8 → 13 leçons, sections comprendre → bilan, 15 parties du dossier, budget, étude de cas externe, boîte à outils) d'après le Guide de l'Entreprise Nikola Tesla, la fiche technique n° 7, l'ossature et le SAPF-Route.
@@ -556,7 +556,7 @@ Publication (aucun plein désigné) ; suppression des 21 brouillons vides (par l
 
 ## Finalisation du catalogue pédagogique (2026-11-02)
 
-Décisions D152–D157. Rapport avant/après et matrice des 36 modules : [QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md](QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md).
+Décisions D152–D157. Rapport avant/après et matrice des 36 modules : [QUALITY/AUDIT_PEDAGOGIQUE_2026-11-02.md](audits/AUDIT_PEDAGOGIQUE_2026-11-02.md).
 
 ### Audit initial (base `tesla`)
 36 modules, tous en brouillon, aucun publié ; 29 leçons vides (21 brouillons « Découvrir la Route », 8 dans `NT-SCOUT-M02`–`M04`) ; aucun questionnaire en base ; aucun responsable plein désigné ; `NT-SCOUT-M01`–`M04` « à classer ».
@@ -581,7 +581,7 @@ Décisions D152–D157. Rapport avant/après et matrice des 36 modules : [QUALIT
 
 ## Consolidation production (2026-11-02)
 
-Branche `chore/tesla-production-hardening`. Détails : [PRODUCTION_AUDIT.md § 5](PRODUCTION_AUDIT.md#5-audit-de-consolidation-du-2026-11-02), décisions D145–D151.
+Branche `chore/tesla-production-hardening`. Détails : [PRODUCTION_AUDIT.md § 5](audits/PRODUCTION_AUDIT.md#5-audit-de-consolidation-du-2026-11-02), décisions D145–D151.
 - **Hors ligne** : phrase oubliée (effacement explicite), verrou inter-onglets, mise à niveau IndexedDB, échéance de réservation, alerte d'effacement du stockage, coupures sans consommation d'essai, reprise de lecture.
 - **Pédagogie** : rattrapage limité aux modules encore obligatoires (P1) ; acquittement des points « à vérifier » à l'approbation et dans `pedagogy:release` (`--notes-verifiees`).
 - **R2** : purge des envois abandonnés sans course avec une confirmation ; sauvegarde en échec si les fichiers ne sont pas copiés.
@@ -633,7 +633,7 @@ Envoi des liens de compte par e-mail, changement de rôle d'accès d'un compte, 
 - Tableaux de bord par rôle, statistiques filtrées par équipe, étape et période ; parcours personnels progression/compétences/activités.
 - Sept migrations synchronisées sur les bases locales `tesla` et `tesla_test` ; aucune réinitialisation de la base de développement. Références initialisées sans compte de démonstration. Diff Prisma/base vide.
 
-Détails fonctionnels et vérifications : [rapport de livraison](FEATURES/PHASE_4_REPORT.md), [progression](FEATURES/PROGRESSION.md), [compétences](FEATURES/COMPETENCES.md), [programme](FEATURES/PROGRAMME_ANNUEL.md), [activités](FEATURES/SUIVI_ACTIVITES.md), [tableaux de bord](FEATURES/DASHBOARDS.md).
+Détails fonctionnels et vérifications : [rapport de livraison](chantiers/PHASE_4_REPORT.md), [progression](FEATURES/PROGRESSION.md), [compétences](FEATURES/COMPETENCES.md), [programme](FEATURES/PROGRAMME_ANNUEL.md), [activités](FEATURES/SUIVI_ACTIVITES.md), [tableaux de bord](FEATURES/DASHBOARDS.md).
 
 Limites : source officielle des séances absente du dépôt ; référentiel de compétences et correspondances à valider humainement. Gestion structurée séparée des actions d'accompagnement à échéance (les observations et propositions restent utilisables). Le build Turbopack est bloqué par l'environnement ; compilation Webpack vérifiée. Le seuil d'affichage des absences reste provisoire (D74).
 
@@ -681,7 +681,7 @@ Non vérifié : rendu visuel de l'encart de provenance (pas de recette navigateu
 
 ## Phase 6 — navigation par rôle, UX et stabilisation (2026-10-29)
 
-Implémenté (détails : [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md), [QUALITY/UX_UI_AUDIT.md](QUALITY/UX_UI_AUDIT.md), [QUALITY/ESLINT_AUDIT.md](QUALITY/ESLINT_AUDIT.md), décisions D86–D90) :
+Implémenté (détails : [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md), [QUALITY/UX_UI_AUDIT.md](audits/UX_UI_AUDIT.md), [QUALITY/ESLINT_AUDIT.md](audits/ESLINT_AUDIT.md), décisions D86–D90) :
 - Orientation automatique par rôle (`lib/navigation.ts`) : connexion, `/`, `/connexion` déjà connecté, rechargement, session restaurée ; `?suivant=` limité aux pages internes autorisées ; route non autorisée → notification et tableau de bord ; session expirée en cours d'usage → connexion avec retour.
 - Menu unique groupé par rôle et cadre commun (`(espaces)/layout.tsx`) : sidebar desktop, menu latéral mobile, barre d'accès rapides du routier. Écran de choix d'espace supprimé.
 - Aucun modèle multirôle : le responsable dispose déjà de toutes les permissions des chefs (D86).
@@ -725,7 +725,7 @@ Non vérifié : animations des écrans connectés (cadre, tableaux de bord, menu
 
 ## Refonte — parcours Route et mandats (2026-10-29)
 
-Branche `feat/refonte-parcours-route-mandats`. Détails : [REFERENTIEL_PEDAGOGIQUE.md](REFERENTIEL_PEDAGOGIQUE.md) (audit, matrice de traçabilité), [FEATURES/PROGRESSION_PAR_AGE.md](FEATURES/PROGRESSION_PAR_AGE.md), [FEATURES/RATTRAPAGE.md](FEATURES/RATTRAPAGE.md), [FEATURES/MANDATS_RESPONSABLES.md](FEATURES/MANDATS_RESPONSABLES.md), décisions D93–D107.
+Branche `feat/refonte-parcours-route-mandats`. Détails : [REFERENTIEL_PEDAGOGIQUE.md](REFERENTIEL_PEDAGOGIQUE.md) (audit, matrice de traçabilité), [FEATURES/PROGRESSION_PAR_AGE.md](FEATURES/PROGRESSION_PAR_AGE.md), [FEATURES/RATTRAPAGE.md](FEATURES/RATTRAPAGE.md), `FEATURES/MANDATS_RESPONSABLES.md` (supprimé en 9d83d4e, remplacé par [FEATURES/ENCADREMENT.md](FEATURES/ENCADREMENT.md)), décisions D93–D107.
 
 Implémenté :
 - Moteur d'âge pur et déterministe (Abidjan, 29 février, mois calendaires), référentiel d'âge versionné et figé, version `2026.1` limitée aux deux règles fournies.
@@ -750,7 +750,7 @@ Non vérifié :
 
 ### Mise en service
 1. Sauvegarder la base, puis `npm run db:deploy -w @tesla/api` (deux migrations, additives).
-2. Créer le premier compte d'administration technique : `admin:create` (lien d'activation à usage unique, voir [DEPLOYMENT.md](DEPLOYMENT.md) § 3).
+2. Créer le premier compte d'administration technique : `admin:create` (lien d'activation à usage unique, voir [DEPLOYMENT.md](operations/DEPLOYMENT.md) § 3).
 3. Dans `/mandats` (administration technique) : déclarer l'année scoute en cours, puis consigner la nomination du responsable plein avec l'autorité de nomination. **Jusque-là, aucune décision officielle n'est possible** (D107).
 4. Le responsable plein consigne l'adjoint et les assistants, résout les comptes « sans mandat », et délègue si nécessaire.
 5. Renseigner les dates de naissance manquantes (indicateur du tableau de bord).
@@ -801,13 +801,13 @@ Non vérifié :
 
 ## Préparation à la production (2026-10-30)
 
-Branche `chore/preparation-production` (commits atomiques, non poussée). Audit : [PRODUCTION_AUDIT.md](PRODUCTION_AUDIT.md) ; bilan et décision : [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) ; décisions D118–D123.
+Branche `chore/preparation-production` (commits atomiques, non poussée). Audit : [PRODUCTION_AUDIT.md](audits/PRODUCTION_AUDIT.md) ; bilan et décision : [PRODUCTION_READINESS.md](operations/PRODUCTION_READINESS.md) ; décisions D118–D123.
 
 Implémenté :
 - **Comptes** (API `/users`, `/auth/account-link/*`, `/auth/password`, `/auth/profile`, `/auth/sessions*` ; écrans `/activation`, `/compte`, `/administration/comptes`, « Créer son compte » sur la fiche) ; commande `admin:create` ; migration additive `20261104090000_account_lifecycle` (`account_tokens`, `auth_throttles`) appliquée sur `tesla_test` uniquement.
 - **Sécurité** : limitation persistante, en-têtes, `no-store`, journaux sans chaîne de requête, `API_HOST`, délégation liée au mandat du délégataire, coffre d'un autre compte verrouillé avant lecture.
 - **Offline-first** : lectures strictes (préparation, téléchargement), pas de fusion après envoi interrompu, pages de fiche préparées, boucle de redirection supprimée, pas de rechargement à la première installation du service worker.
-- **Exploitation** : `deploy/` (systemd, Nginx, scripts), [DEPLOYMENT.md](DEPLOYMENT.md), [BACKUP_RESTORE.md](BACKUP_RESTORE.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+- **Exploitation** : `deploy/` (systemd, Nginx, scripts), [DEPLOYMENT.md](operations/DEPLOYMENT.md), [BACKUP_RESTORE.md](operations/BACKUP_RESTORE.md), [RELEASE_CHECKLIST.md](operations/RELEASE_CHECKLIST.md).
 - **CI** : jobs `quality` (+ formatage, audit), `integration`, `browser` ; [TEST_PLAN.md](TEST_PLAN.md).
 
 Vérifications exécutées : format, lint, types, build réussis ; tests unitaires API 144 et web 74 ; intégration 94 (9 fichiers) ; dérive migrations nulle ; `audit:prod` 0 vulnérabilité (532 paquets) ; recettes Chromium offline-first 28/28 et comptes 9/9 à 390 et 1280 px ; sauvegarde, restauration d'essai, restauration, refus d'écrasement et détection d'altération sur `tesla_test`.
@@ -885,7 +885,7 @@ Non vérifié :
 
 ## Académie — navigation, fiches médicales, quiz (2026-10-30)
 
-Branche `feat/academie-quiz-fiches-medicales` (depuis `main` 9d83d4e ; 7 commits le 2026-11-02, non poussée). Décisions D135–D142. Détails : [MEDICAL_RECORDS.md](MEDICAL_RECORDS.md), [QUIZ_ENGINE.md](QUIZ_ENGINE.md), [USER_JOURNEYS.md](USER_JOURNEYS.md), [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md).
+Branche `feat/academie-quiz-fiches-medicales` (depuis `main` 9d83d4e ; 7 commits le 2026-11-02, non poussée). Décisions D135–D142. Détails : [MEDICAL_RECORDS.md](FEATURES/MEDICAL_RECORDS.md), [QUIZ_ENGINE.md](FEATURES/QUIZ_ENGINE.md), [USER_JOURNEYS.md](USER_JOURNEYS.md), [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md).
 
 ### Audit initial
 Déjà en place et réutilisé : suppression des mandats et application unique (D132–D134), comptes avec activation à usage unique rattachée à la fiche (D118–D121), bibliothèque et catalogue initial, PDF de cours, hors ligne, moteur d'âge et rattrapages, 5 types de questions, passation en ligne, papier et hors ligne. Manquants : menu à 5 rubriques (≈ 30 entrées en 8 groupes), fiches médicales, correction automatique des réponses courtes, association/classement, mode jeu, résultats par questionnaire, reprise du dernier cours. Arbitrage du responsable : matrice de permissions inchangée (voir DECISIONS.md).
@@ -914,7 +914,7 @@ Déjà en place et réutilisé : suppression des mandats et application unique (
 
 ## Stockage objet Cloudflare R2 et sauvegardes externes (2026-11-02)
 
-Branche `feat/stockage-r2`. Audit, architecture, configuration Cloudflare, coûts et checklist : [STORAGE_R2.md](STORAGE_R2.md) ; décisions D143–D144.
+Branche `feat/stockage-r2`. Audit, architecture, configuration Cloudflare, coûts et checklist : [STORAGE_R2.md](operations/STORAGE_R2.md) ; décisions D143–D144.
 
 Implémenté :
 - Audit : aucun fichier n'était téléversé ni écrit durablement par l'application (PDF en mémoire, images externes) ; aucune migration de fichiers locaux nécessaire. Trois écarts de sauvegarde corrigés (contrôle d'archive sous `pipefail`, table gelée dans `verify-backup.sh`, `MEDICAL_DATA_KEY` absente de l'exemple de production).
@@ -927,7 +927,7 @@ Vérifications exécutées :
 - `npm run lint`, `npm run typecheck`, `npm run build` (API et web) : réussis.
 - `npm run test` : API 187 tests (23 fichiers, dont 26 nouveaux : signatures binaires, liste blanche, noms de fichiers, contrats, URL signées hors réseau, configuration R2), web 72 tests (6 fichiers) — réussis.
 - `npm run test:int -w @tesla/api` (`tesla_test`) : 129 tests (13 fichiers) réussis, dont 9 nouveaux (`test/module-files.int-spec.ts`, stockage simulé en mémoire) : envoi valide et clé générée, double confirmation, trop volumineux, type interdit, extension trompeuse, fichier inexistant, contenu falsifié, empreinte différente, fichier rejeté non attachable, panne du stockage, routier et chef étranger refusés, identifiant d'un autre module refusé, brouillon invisible des routiers puis lisible après publication, empreinte du paquet hors ligne, nouvelle version sans copie d'objet, modification de clé et suppression refusées par la base, CHECK adresse/fichier, nettoyage avec échec puis reprise, orphelins signalés, absence d'URL signée et de clé dans les journaux, stockage non configuré.
-- `deploy/scripts/tests/backup-scripts.test.sh` : 8 contrôles réussis (voir [BACKUP_RESTORE.md](BACKUP_RESTORE.md) § 7).
+- `deploy/scripts/tests/backup-scripts.test.sh` : 8 contrôles réussis (voir [BACKUP_RESTORE.md](operations/BACKUP_RESTORE.md) § 7).
 
 Non vérifié :
 - **Aucun appel à Cloudflare R2 réel** (aucun compte ni jeton fourni) : signature de `If-None-Match` et `content-length` par R2, CORS, verrou et cycle de vie, rclone R2, erreurs réelles du fournisseur. À recetter en préproduction (STORAGE_R2.md § 13).
@@ -937,4 +937,4 @@ Non vérifié :
 
 ## Référentiel scout (2026-11-25, chantier parallèle)
 
-Branche `feat/tesla-scout-reference` (worktree `../tesla-scout-reference`, depuis 58b231f, **non commitée**). Décisions D220–D222 ; documentation [FEATURES/REFERENTIEL_SCOUT.md](FEATURES/REFERENTIEL_SCOUT.md) ; suivi, tests et stratégie d'intégration avec le chantier immersif : [TESLA_SCOUT_REFERENCE_PROGRESS.md](TESLA_SCOUT_REFERENCE_PROGRESS.md). Migration additive `20261130090000_scout_reference` appliquée sur `tesla_scout` et `tesla_scout_test` seulement.
+Branche `feat/tesla-scout-reference` (worktree `../tesla-scout-reference`, depuis 58b231f, **non commitée**). Décisions D220–D222 ; documentation [FEATURES/REFERENTIEL_SCOUT.md](FEATURES/REFERENTIEL_SCOUT.md) ; suivi, tests et stratégie d'intégration avec le chantier immersif : [TESLA_SCOUT_REFERENCE_PROGRESS.md](chantiers/TESLA_SCOUT_REFERENCE_PROGRESS.md). Migration additive `20261130090000_scout_reference` appliquée sur `tesla_scout` et `tesla_scout_test` seulement.

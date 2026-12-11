@@ -4,7 +4,7 @@ Date : 2026-11-03 · Branche `feat/refonte-ui-ux-tesla` (depuis `main` 0e28d59).
 
 Ce document a deux parties :
 
-1. **Suites données** (ci-dessous) : ce qui a été traité dans cette branche, ce qui a été écarté après vérification et ce qui reste à faire. Voir aussi [UI_UX_IMPLEMENTATION_PLAN.md](UI_UX_IMPLEMENTATION_PLAN.md).
+1. **Suites données** (ci-dessous) : ce qui a été traité dans cette branche, ce qui a été écarté après vérification et ce qui reste à faire. Voir aussi [UI_UX_IMPLEMENTATION_PLAN.md](../chantiers/UI_UX_IMPLEMENTATION_PLAN.md).
 2. **Audit par route** : lecture du code des 68 `page.tsx`. Les comptages viennent de `grep` au moment de l'audit, donc **avant** la refonte : les numéros de ligne cités renvoient à l'état initial.
 
 ## Suites données

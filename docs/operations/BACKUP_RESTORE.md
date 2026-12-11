@@ -1,6 +1,6 @@
 # Sauvegarde et restauration
 
-Scripts : [`deploy/scripts/`](../deploy/scripts). Déploiement : [DEPLOYMENT.md](DEPLOYMENT.md).
+Scripts : [`deploy/scripts/`](../../deploy/scripts). Déploiement : [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 1. Objectifs à valider
 

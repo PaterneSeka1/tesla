@@ -130,7 +130,7 @@ Obtenus par `bootstrap.sh` (`certbot certonly --webroot -w /var/www/tesla/acme`)
 ## 8. Projet Vercel
 
 1. *Add New → Project* → dépôt GitHub `tesla` ; **Root Directory : `apps/web`** ; *Include files outside the root directory* : activé (par défaut) ; framework Next.js ; **Node.js 22.x**.
-2. Installation et build : définis par [`apps/web/vercel.json`](../apps/web/vercel.json) — `npm ci` à la racine du monorepo, puis `npm run build:shared && npm run build -w @tesla/web` (le package `@tesla/shared` est compilé avant Next.js).
+2. Installation et build : définis par [`apps/web/vercel.json`](../../apps/web/vercel.json) — `npm ci` à la racine du monorepo, puis `npm run build:shared && npm run build -w @tesla/web` (le package `@tesla/shared` est compilé avant Next.js).
 3. Variables d'environnement, environnement **Production** uniquement :
 
    | Variable | Valeur | Nature |
@@ -197,6 +197,6 @@ Navigateur : connexion, une fiche, un PDF (module, copie papier), déconnexion ;
 
 ## 12. Vérifications locales et limites
 
-Exécuté localement le 2026-11-03 (détails : [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)) : `deploy-scripts.test.sh` (releases, retour arrière, verrou, rétention, garde-fous de chemins, modes vercel/local ; deux Node.js simulés — 20 en tête du `PATH`, 22 dans `TESLA_NODE_DIR` : `npm ci`, builds et Prisma sur 22, aucun appel à 20, refus d'un dossier en 20, absent ou sous `/home`, refus d'unités sur un autre `node`, `exec.sh`), release `git archive` réelle construite avec un Node.js 22 isolé et un faux Node.js 20 bloquant en tête du `PATH` (`npm ci`, `@tesla/shared`, API, `prisma validate` / `migrate status`), ShellCheck, `systemd-analyze verify`, `nginx -t` (nginx 1.24 d'Ubuntu 24.04, deux instances + mode historique + un autre site), chaîne réelle web (`next start`, build `/api/v1`) → relais → Nginx TLS → API → PostgreSQL 18.
+Exécuté localement le 2026-11-03 (détails : [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md)) : `deploy-scripts.test.sh` (releases, retour arrière, verrou, rétention, garde-fous de chemins, modes vercel/local ; deux Node.js simulés — 20 en tête du `PATH`, 22 dans `TESLA_NODE_DIR` : `npm ci`, builds et Prisma sur 22, aucun appel à 20, refus d'un dossier en 20, absent ou sous `/home`, refus d'unités sur un autre `node`, `exec.sh`), release `git archive` réelle construite avec un Node.js 22 isolé et un faux Node.js 20 bloquant en tête du `PATH` (`npm ci`, `@tesla/shared`, API, `prisma validate` / `migrate status`), ShellCheck, `systemd-analyze verify`, `nginx -t` (nginx 1.24 d'Ubuntu 24.04, deux instances + mode historique + un autre site), chaîne réelle web (`next start`, build `/api/v1`) → relais → Nginx TLS → API → PostgreSQL 18.
 
 À vérifier sur OVH et Vercel (non testable localement) : comportement exact du relais Vercel (transmission de `Set-Cookie`, `Origin`, corps binaires volumineux, délai maximal d'une réponse relayée — ZIP de lots), réécriture effective de `x-forwarded-for` par Vercel, isolation systemd réelle (`TemporaryFileSystem`), coexistence avec les autres sites Nginx (`listen 443 ssl http2` partagé), Certbot, R2 réel et CORS avec l'origine Vercel, appareils réels.

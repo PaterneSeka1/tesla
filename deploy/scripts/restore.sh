@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restaure une sauvegarde chiffrée dans une NOUVELLE base (jamais par-dessus une base existante).
 # La bascule de l'application vers cette base est une étape distincte, documentée dans
-# docs/BACKUP_RESTORE.md (arrêt des services, DATABASE_URL, redémarrage, contrôles).
+# docs/operations/BACKUP_RESTORE.md (arrêt des services, DATABASE_URL, redémarrage, contrôles).
 # Usage : restore.sh <fichier.dump.gpg> <nouvelle_base>
 #   BACKUP_RESTORE_CHECK_URL  connexion de maintenance avec droit CREATEDB (base « postgres »)
 #   RESTORE_OWNER             facultatif : rôle propriétaire de la nouvelle base (ex. tesla)
@@ -34,4 +34,4 @@ psql --dbname="$admin_url" -qAtc "CREATE DATABASE \"${target}\"${owner_clause}" 
 target_url="${admin_url%/*}/${target}"
 pg_restore --no-owner --no-privileges --exit-on-error \
   ${RESTORE_OWNER:+--role="$RESTORE_OWNER"} --dbname="$target_url" "$work/backup.dump"
-echo "Base ${target} restaurée. Suite : docs/BACKUP_RESTORE.md § Bascule."
+echo "Base ${target} restaurée. Suite : docs/operations/BACKUP_RESTORE.md § Bascule."

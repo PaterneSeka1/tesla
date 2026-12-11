@@ -180,12 +180,12 @@ Lire les documents existants, notamment :
 - `README.md`
 - `docs/DECISIONS.md`
 - `docs/IMPLEMENTATION_STATUS.md`
-- `docs/TESLA_IMMERSIVE_PROGRESS.md`
+- `docs/chantiers/TESLA_IMMERSIVE_PROGRESS.md`
 - `docs/prompts/TESLA_IMMERSIVE_LEARNING.md`
 - `docs/FEATURES/EXPERIENCE_IMMERSIVE.md`
 - `docs/FEATURES/PROGRESSION_PAR_AGE.md`
 - `docs/FEATURES/RATTRAPAGE.md`
-- `docs/QUIZ_ENGINE.md`
+- `docs/FEATURES/QUIZ_ENGINE.md`
 - `docs/OFFLINE_FIRST.md`
 - `docs/USER_JOURNEYS.md`
 - `docs/DATABASE.md`
@@ -2524,7 +2524,7 @@ Aucun déploiement en production sans autorisation.
 
 Maintenir un suivi dans :
 
-`docs/TESLA_IMMERSIVE_PROGRESS.md`
+`docs/chantiers/TESLA_IMMERSIVE_PROGRESS.md`
 
 Pour chaque lot, documenter :
 

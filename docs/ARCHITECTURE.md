@@ -1,146 +1,109 @@
 # Architecture
 
+État actuel du dépôt. L'historique des choix figure dans [DECISIONS.md](DECISIONS.md) ; l'avancement dans [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+
 ## Vue d'ensemble
 
 ```
-Navigateur / PWA ──HTTPS──► apps/web (Next.js 16)
+Navigateur / PWA ──HTTPS──► apps/web (Next.js 16, App Router)
         │                        │
         └──── fetch JSON ───────►│ apps/api (NestJS 12)  /api/v1
                                  │        │ Prisma 7 + @prisma/adapter-pg
                                  │        ▼
-                                 │   PostgreSQL 18
-packages/shared ◄── importé par web et api (schémas Zod, constantes)
+                                 │   PostgreSQL 18      stockage objet R2 (fichiers)
+packages/shared ◄── importé par web et api (schémas Zod, constantes, calculs purs)
 packages/config ◄── tsconfig de base, configuration ESLint
 ```
 
-En production (D167), le web est servi par Vercel et appelle l'API **en même origine** (`/api/v1`, relayé par `src/proxy.ts`) ; l'API, PostgreSQL et les sauvegardes sont sur le VPS OVHcloud Ubuntu 24.04 (2 vCore, 4 Go RAM, partagé avec d'autres applications), derrière Nginx, sous `/var/www/tesla`. Voir [DEPLOYMENT_VERCEL_OVH.md](DEPLOYMENT_VERCEL_OVH.md). En développement, le navigateur appelle directement l'API (CORS restreint aux origines déclarées).
+Production (D167) : web servi par Vercel, API en même origine (`/api/v1`) ; API, PostgreSQL et sauvegardes sur le VPS OVHcloud derrière Nginx. Le mode `WEB_HOSTING=ovh` (web aussi sur le VPS, Vercel réduit à un proxy, D187) est préparé, pas déployé. Voir [operations/DEPLOYMENT_VERCEL_OVH.md](operations/DEPLOYMENT_VERCEL_OVH.md). En développement, le navigateur appelle directement l'API (CORS restreint).
 
 ## Paquets
 
 | Paquet | Rôle | Sortie |
 | --- | --- | --- |
-| `apps/web` (`@tesla/web`) | Interface PWA : accueil, connexion, tableaux de bord par rôle (routier, chef, responsable) | `.next/` |
-| `apps/api` (`@tesla/api`) | API REST, configuration validée, accès base, Swagger | `dist/` |
-| `packages/shared` (`@tesla/shared`) | Contrats partagés : `healthResponseSchema`, `apiErrorSchema`, `ROLES`, `PROGRESSION_STAGES` | `dist/` (ESM + `.d.ts`) |
-| `packages/config` (`@tesla/config`) | `tsconfig.base.json`, `createTypeScriptConfig` (ESLint) | sources |
+| `apps/web` (`@tesla/web`) | Application unique (PWA) : pages, composants, client d'API, hors ligne | `.next/` |
+| `apps/api` (`@tesla/api`) | API REST, autorisation, transactions, audit, PDF, traitements quotidiens | `dist/` |
+| `packages/shared` (`@tesla/shared`) | Contrats d'API (Zod), constantes métier, matrice des permissions, calculs purs (âge, échéances, correction objective) | `dist/` (ESM + `.d.ts`) |
+| `packages/config` (`@tesla/config`) | `tsconfig.base.json`, configuration ESLint | sources |
 
-`@tesla/shared` est compilé (`npm run build:shared`) car l'API, en ESM Node, exécute du JavaScript. Les scripts racine `dev`, `typecheck` et `test` le compilent automatiquement.
-
-## Web (`apps/web/src`)
-
-| Dossier | Contenu |
-| --- | --- |
-| `app/` | Routes App Router : `/`, `/connexion`, `(espaces)/routier`, `/chef` (+ `/chef/modules`, `/chef/modules/nouveau`, `/chef/modules/[id]/{modifier,apercu}`, `/chef/soumissions`), `/responsable`, `(espaces)/administration/{equipes,routiers}` (liste, création, fiche, modification), `(espaces)/administration/{modules,modules-a-valider,modules/[id]/revision,historique-publications}`, évaluations : `/chef/evaluations` (+ `nouvelle`, `[id]/{modifier,apercu}`, `papier`, `papier/[code]`), `/chef/corrections` (+ `[code]`), `/administration/{evaluations,evaluations/[id],evaluations-a-valider,evaluations-a-valider/[id],deblocages}`, `(espaces)/evaluations` (`/evaluations`, `/evaluations/[id]`, `/evaluations/[id]/passer`), `/mes-resultats`, `(espaces)/modules` (bibliothèque : `/modules`, `/modules/[slug]`, `/modules/[slug]/lecons/[id]`, `/modules/[slug]/imprimer`), `/hors-ligne`, `manifest.ts`, pages 404/erreur/chargement |
-| `proxy.ts` | Redirection vers `/connexion` sans cookie de session (contrôle optimiste) |
-| `components/ui/` | Primitives shadcn/ui (button, card, badge, alert, input, label, skeleton, textarea, native-select, table, dialog, toaster) |
-| `components/layout/` | `DashboardShell` (cadre unique monté par `(espaces)/layout.tsx` : sidebar groupée desktop, en-tête et menu latéral mobile, barre d'accès rapides du routier, `SessionGate`), `app-nav.tsx` |
-| `components/auth/` | `SessionGate` (vérifie `/auth/me` et le rôle, fournit `useSessionUser`), `UserMenu`, `ResponsableOnly` |
-| `components/modules/` | `LessonEditor` (Tiptap), `LessonContent` (rendu sûr du JSON), `ModuleVersionView`, `ModuleMetadataForm`, `EditorModuleList`, `ModuleHistory`, `ResourceList`, `CommentDialog`, `ModuleStatusBadge`, tableaux de bord éditorial et de validation, `useModuleAction` |
-| `components/evaluations/` | `QuestionForm`, `QuestionList`, `EvaluationSettingsForm`, `EvaluationList`, `CorrectionWorkspace` (saisie papier, notation, soumission), `CopyHeader`/`CopyAnswers`/`CopyHistory`, `AttemptTable`, badges, `useEvaluationAction` |
-| `components/` | `ConfirmDialog`, `Pagination`, `QueryError`/`TableSkeleton`, `FormField`, `FollowUpOverview` (indicateurs) |
-| `lib/api/` | `apiFetch`/`apiSend` (client typé, cookie, en-tête anti-CSRF, erreurs normalisées) et `queryOptions` par domaine (`auth`, `teams`, `scouts`, `modules`, `evaluations`) |
-| `lib/offline/` | IndexedDB (`db.ts`), coffres chiffrés par compte et identité locale (`vault.ts`), dépôt de lecture (`repository.ts`), file d'opérations (`operations.ts`), préparation de l'appareil (`preparation.ts`), mises à jour (`app-update.ts`), modules avec images (`downloads.ts`), copies d'évaluation (`attempts.ts`) — voir [OFFLINE_FIRST.md](OFFLINE_FIRST.md) |
-| `lib/navigation.ts` | Source unique, sans rôle : page d'arrivée commune (`HOME_ROUTE`), accès par chemin selon les permissions (`canAccessPath`), destination après connexion (`resolvePostLoginPath`), menu unique filtré (`NAVIGATION`, `navigationFor`). Voir [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md) |
-| `public/sw.js` | Service worker (enregistré en production uniquement) |
+`@tesla/shared` est compilé (`npm run build:shared`) car l'API exécute du JavaScript ESM ; les scripts racine `dev`, `typecheck` et `test` le compilent. Tout passe par `src/index.ts` : les applications importent toujours `@tesla/shared`, jamais un fichier interne.
 
 ## API (`apps/api/src`)
 
 | Dossier | Contenu |
 | --- | --- |
-| `config/` | Validation Zod des variables, chargement du `.env` racine, version |
-| `prisma/` | `PrismaService` (client unique, connexion paresseuse) |
+| `config/` | Variables d'environnement validées (Zod), chargement du `.env` racine |
+| `prisma/` | `PrismaService` ; schéma et migrations dans `apps/api/prisma/` |
+| `common/` | Filtre d'erreurs, CSRF, en-têtes de sécurité, journal des requêtes, idempotence (`x-tesla-operation-id`), `Actor`, `assertCan` / `assertCanAtWrite`, validation Zod, OpenAPI, outils PDF et ZIP |
+| `storage/` | Stockage objet privé (R2 / S3, mémoire en test), signatures de fichiers |
 | `health/` | `GET /api/v1/health` |
-| `common/` | Filtre d'erreurs homogène, journalisation des requêtes, protection CSRF, `Actor`, matrice des permissions (`assertCan`), validation Zod, schémas OpenAPI dérivés de Zod, erreurs Prisma |
-| `modules/auth/` | `AuthController` (`/auth/login`, `/logout`, `/me`), `AuthService` (sessions), `SessionGuard` (garde globale, `@Public()`, `@CurrentActor()`), `LoginRateLimiter`, Argon2id |
-| `modules/scouts/` | Contrôleurs `/scouts`, `/teams`, `/scouts/:id/observations` ; `ScoutProfilesService` (liste, fiche, inscription, modification, étape, activation, rattachement de compte, historique pédagogique), `TeamsService` (équipes, archivage, affectations, historique), `ObservationsService` |
-| `modules/progression/` | Étapes, historique des étapes, compétences, études ; `PathwayService` (étape théorique par l'âge, plan de rattrapage, indicateurs de parcours, référentiel d'âge), `MembershipService` (sortie de la branche), `age-rules.ts` (référentiel en vigueur, appartenance effective) |
-| `modules/leadership/` | `LeadershipService` : composition de l'encadrement, désignation et fin de fonction (plein, adjoint, assistants) par l'administrateur, historique ; transactions sérialisées et journalisées (D132) |
-| `jobs/daily.ts` | Traitement quotidien idempotent (`npm run jobs:daily -w @tesla/api`) : sorties de branche, plans de rattrapage |
-| `modules/evaluations/` | Contrôleurs `/editor/evaluations`, `/admin/evaluations`, `/evaluations` + `/attempts` + `/me/attempts`, `/paper-attempts` + `/corrections` + `/admin/attempts`, `/admin/waivers` ; services `EvaluationEditorService` (rédaction), `EvaluationReviewService` (approbation, publication), `EvaluationSessionsService` (passation en ligne), `EvaluationAttemptsService` (papier, correction, examen), `EvaluationWaiversService`, `EvaluationResultsService` (résultats par questionnaire, D139) ; `eligibility.ts` (fonction pure), `attempt-answers.ts` (validation, correction objective), `attempt-code.ts`, `paper-pdf.ts` (pdfkit) |
-| `modules/pedagogy/` | Contrôleurs `/modules` (bibliothèque), `/editor` (rédaction), `/admin/modules` (approbation) ; `ModuleCatalogService`, `ModuleEditorService`, `ModuleReviewService` ; `module-common.ts` (accès, verrous, historique, présentation) |
-| `modules/medical/` | `/me/medical-record` : fiche médicale du compte connecté (D135–D137) ; chiffrement AES-256-GCM (`medical-crypto.ts`), PDF (`medical-pdf.ts`) ; aucune route par identifiant |
-| `modules/` (autres) | Modules réservés : `users`, `programmes`, `audit` (vides) |
-| `app.setup.ts` | Configuration HTTP partagée entre `main.ts` et les tests e2e |
+| `jobs/` | Traitement quotidien idempotent (`daily.ts`), création de l'administrateur, diagnostic des étapes |
+| `modules/auth` | Sessions opaques, garde globale (`@Public()`, `@CurrentActor()`), limitation des tentatives |
+| `modules/users` | Comptes, invitations, mot de passe, appareils hors ligne |
+| `modules/leadership` | Fonctions d'encadrement (plein, adjoint, assistants), désignées par l'administrateur |
+| `modules/scouts` | Fiches routiers et adultes, équipes et affectations, observations |
+| `modules/pedagogy` | Modules : rédaction, approbation, publication, bibliothèque, fichiers, PDF ; entraînement et carnet de l'apprenant |
+| `modules/reference` | Référentiel scout (rubriques de modules) |
+| `modules/evaluations` | Questionnaires (rédaction, publication), passation en ligne, hors ligne et papier, correction, examen, dérogations, résultats |
+| `modules/assignments` | Travaux attribués par le plein (D224), rappels |
+| `modules/progression` | Étape selon l'âge, exceptions de secours, rattrapages, parcours antérieur, compétences et propositions, études |
+| `modules/programmes` | Programme annuel (import Excel / Markdown), activités, présences |
+| `modules/dashboards` | Indicateurs et tableaux de bord |
+| `modules/notifications` | Notifications internes |
+| `modules/medical` | Fiche médicale chiffrée du titulaire ; lecture seule par le plein en fonction (D225) |
+| `modules/audit` | Réservé (aucune route) ; le journal `audit_logs` est écrit par chaque service dans sa transaction |
 
-## Authentification
+Règles : contrôleurs légers, logique dans les services, autorisation par `assertCan` puis revérification en transaction pour les décisions officielles, audit dans la même transaction. Voir `.claude/rules/backend.md`.
+
+## Web (`apps/web/src`)
+
+| Dossier | Contenu |
+| --- | --- |
+| `app/` | Pages publiques (`/`, `/connexion`, `/activation`, `/inscription`, mot de passe, `/hors-ligne`) et pages connectées dans `(espaces)/`, dont le `layout.tsx` unique monte `DashboardShell` |
+| `app/(espaces)/` | Parcours personnel (`/accueil`, `/modules`, `/referentiel`, `/evaluations`, `/defis`, `/carnet`, `/progression`, `/mes-*`), encadrement (`/encadrement/*` : rédaction, corrections, distribution), décisions et gestion (`/administration/*`), `/compte`, `/appareil`, `/communaute` |
+| `proxy.ts` | Contrôle optimiste du cookie de session ; relais `/api` en même origine |
+| `components/ui/` | Primitives shadcn/ui |
+| `components/<domaine>/` | Composants par domaine (`modules`, `evaluations`, `practice`, `games`, `pathway`, `progression`, `activities`, `accounts`, `reference`, `offline`, `assignments`…) |
+| `lib/api/` | `apiFetch` / `apiSend` (client typé, CSRF, erreurs normalisées, copie locale) et `queryOptions` par domaine |
+| `lib/offline/` | Coffre chiffré IndexedDB, dépôt de lecture, file d'opérations, préparation de l'appareil, copies d'évaluation. Voir [OFFLINE_FIRST.md](OFFLINE_FIRST.md) |
+| `lib/navigation.ts` | Menu unique et accès par chemin selon les permissions effectives. Voir [FEATURES/NAVIGATION_ET_PERMISSIONS.md](FEATURES/NAVIGATION_ET_PERMISSIONS.md) |
+| `public/sw.js` | Service worker (production) |
+
+## Authentification et autorisation
 
 ```
-Navigateur ── POST /auth/login (x-tesla-csrf) ──► AuthService : limiteur → Argon2id → INSERT session (hash du jeton)
+Navigateur ── POST /auth/login (x-tesla-csrf) ──► AuthService : limiteur → Argon2id → session (hash du jeton)
            ◄── Set-Cookie tesla_session (httpOnly, SameSite=Lax, Secure en prod)
-Navigateur ── toute requête (cookie) ──► SessionGuard : hash → session valide ? compte actif ? → request.actor
-                                         → contrôleur → service : assertCan(actor, permission) → Prisma (+ AuditLog)
-Web : proxy.ts (cookie présent ?) → SessionGate (/auth/me, rôle) → écrans ; chaque donnée reste filtrée par l'API.
+Navigateur ── requête (cookie) ──► SessionGuard : session valide ? compte actif ? → Actor (rôle + fonction en cours)
+                                   → contrôleur → service : assertCan(actor, permission) → Prisma (+ audit)
+Web : proxy.ts (cookie ?) → SessionGate (/auth/me → permissions) → menu et pages ; l'API reste l'autorité.
 ```
 
-## Modules pédagogiques
+Rôles d'accès internes `ROUTIER`, `ADULTE`, `ENCADREMENT`, `ADMINISTRATEUR`, jamais affichés ; niveau `OFFICIEL` = responsable plein en fonction, recalculé à chaque requête. Matrice : `packages/shared/src/permissions.ts`.
+
+## Modules pédagogiques et évaluations
 
 ```
-Chef ── /editor/* (session + module.write) ──► ModuleEditorService : resolveAccess (auteur | collaborateur | responsable)
-                                              → verrou de la version → contrôle d'état et de révision → écriture
-                                              → module_version_events (+ AuditLog pour la soumission)
-Responsable ── /admin/modules/* (module.review) ──► ModuleReviewService : verrou → transition → événement + AuditLog
-                                                   publication : archive l'ancienne + publie + bascule le pointeur (1 transaction)
-Tous ── /modules/* (module.read) ──► ModuleCatalogService : version publiée courante uniquement
-PostgreSQL : triggers (contenu figé hors brouillon, transitions, pointeur), index uniques partiels (1 version de travail, 1 publiée)
+Encadrement ── /editor/* (module.write) ──► rédaction : accès (auteur | collaborateur | plein) → verrou → révision → écriture + événement
+Plein ── /admin/modules/* (module.review) ──► approbation, publication atomique (archive + publie + bascule du pointeur)
+Tous ── /modules/* (module.read) ──► version publiée courante uniquement
+PostgreSQL : triggers (contenu figé hors brouillon, transitions), index uniques partiels (une version de travail, une publiée)
 ```
 
-Le contenu des leçons circule en JSON validé par `lessonDocumentSchema` (même schéma côté web et API) et est rendu en éléments React, sans HTML interprété. Détail : [FEATURES/WORKFLOW_PUBLICATION.md](FEATURES/WORKFLOW_PUBLICATION.md).
-
-## Configuration
-
-Un seul fichier `.env` à la racine (modèle : `.env.example`), lu par Docker Compose, l'API (`loadRootEnvFile`), Prisma (`prisma.config.ts`) et Next.js (`next.config.ts`). Les variables déjà définies dans l'environnement sont prioritaires.
+Les questionnaires suivent le même circuit. Le contenu des leçons circule en JSON validé par `lessonDocumentSchema`, rendu en éléments React, jamais en HTML. Voir [FEATURES/WORKFLOW_PUBLICATION.md](FEATURES/WORKFLOW_PUBLICATION.md) et [FEATURES/EVALUATION_WORKFLOW.md](FEATURES/EVALUATION_WORKFLOW.md).
 
 ## Suivi hybride numérique / papier
 
-Le **profil routier** (`ScoutProfile`) est le pivot : un routier sans compte est inscrit, affecté à une équipe, évalué et suivi comme les autres. Le compte (`User`) ne sert qu'à se connecter et peut être rattaché plus tard.
+Le profil routier (`ScoutProfile`) est le pivot : un routier sans compte est inscrit, affecté, évalué et suivi comme les autres. Les modes `EN_LIGNE`, `HORS_LIGNE` et `PAPIER` partagent les mêmes tables de tentatives, le même moteur de correction et le même historique ; le code `NT-AAAA-NNNNNN` est toujours émis par le serveur. PDF générés à la demande par pdfkit, sans stockage. Voir [FEATURES/PAPER_EVALUATIONS.md](FEATURES/PAPER_EVALUATIONS.md).
 
-```
-Chef (application)                     API (NestJS)                                PostgreSQL
-──────────────────                     ────────────                                ──────────
-Choisir routier + évaluation ──────────► GET /evaluations?scoutProfileId (éligibilité calculée)
-Créer la tentative ─────────────────────► POST /paper-attempts : permissions → éligibilité → version publiée
-                                           → issueAttemptCode (compteur annuel verrouillé) ─► INSERT tentative PREPAREE + événement
-Imprimer / réimprimer ──────────────────► GET /paper-attempts/:code/pdf (pdfkit ; questionnaire sans corrigé ; lecture seule)
-   … le routier répond sur papier …
-Retrouver « NT-2027-000125 » ───────────► GET /corrections/:code (permissions)
-Transcrire, noter, observer ────────────► POST /corrections/:code/answers → A_CORRIGER (correction objective, instantané)
-Soumettre ──────────────────────────────► POST /corrections/:code/submit-review → SOUMISE
-Responsable : examiner ─────────────────► accept-review → VALIDEE (+ AuditLog) | request-correction → A_CORRIGER ; aucune modification d'étape
-```
+## Hors ligne
 
-- Le code de tentative est **toujours** émis par le serveur, dans la même transaction que la tentative (en ligne comme sur papier) ; le web ne fait que l'afficher et le saisir.
-- Le code est un identifiant de recherche, pas un secret : toute lecture passe par les permissions.
-- Les modes `EN_LIGNE` et `PAPIER` partagent les mêmes tables (`evaluation_attempts`, `attempt_answers`), le même moteur de correction et le même historique . `HORS_LIGNE` (phase 5) utilise les mêmes tables, avec une réservation serveur et une réception idempotente (`OfflineService`).
-- PDF serveur : **pdfkit** (JavaScript pur, polices standard intégrées aux lecteurs PDF, aucune ressource distante) génère questionnaire, corrigé et grille en mémoire, à la demande, sans stockage. Le support de cours reste imprimé depuis le navigateur (`/modules/[slug]/imprimer`).
-- Les services reçoivent un `Actor` fourni par la garde de session.
+Un seul chemin réseau : `apiFetch` lit le réseau puis la copie chiffrée du compte ; `apiSend(…, offline)` met une écriture rejouable en file ; l'API rejoue de façon idempotente et revérifie les droits. Données sensibles (corrigés, fiches médicales, supervision) exclues. Voir [OFFLINE_FIRST.md](OFFLINE_FIRST.md).
 
-## Phase 4 — domaines implémentés
+## Configuration
 
-Le module NestJS `progression` gère étapes, référentiel, propositions et études ; `programmes` gère programmes annuels, import Excel et Markdown (moteur commun, [IMPORT_PROGRAMME_EXCEL.md](FEATURES/IMPORT_PROGRAMME_EXCEL.md)), activités et présences ; `dashboards` calcule les indicateurs. Contrats Zod dans `packages/shared/src/{progression,programmes,dashboards}.ts`, clients dans `apps/web/src/lib/api/`, composants réutilisés par rôle. Détails : [progression](FEATURES/PROGRESSION.md), [compétences](FEATURES/COMPETENCES.md), [programme annuel](FEATURES/PROGRAMME_ANNUEL.md), [activités](FEATURES/SUIVI_ACTIVITES.md), [tableaux de bord](FEATURES/DASHBOARDS.md).
+Un seul `.env` à la racine (modèle `.env.example`), lu par Docker Compose, l'API, Prisma et Next.js ; les variables d'environnement déjà définies priment.
 
-## Phase 5 — hors ligne
+## Documentation
 
-- **API** : `OfflineController`/`OfflineService` dans le module `evaluations` (réservation, réception transactionnelle et idempotente, statut) ; `GET /modules/:slug/offline-package` dans `pedagogy`. Contrats dans `packages/shared/src/offline.ts`. Aucun service supplémentaire (ni Redis, ni file de messages, ni tâche de fond) : le traitement se fait à la requête.
-- **Web** : coquille publique `/hors-ligne` (alias `/telechargements`, `/synchronisation`) rendue par `DashboardShell offline` sans `SessionGate` ; `OfflineHub`, `OfflineReader`, `OfflineAttempt`, `DownloadModuleButton` ; `OfflineRuntime` (dans `Providers`) planifie les envois et relance les requêtes en erreur au retour du réseau. `AnswerFields` est partagé avec la passation en ligne.
-- **Service worker `v2`** : pré-cache de la coquille et de ses ressources statiques ; `/api` et `/connexion` jamais interceptés.
-
-Détails : [OFFLINE_FIRST.md](OFFLINE_FIRST.md). Remplacé côté web par l'offline-first global ci-dessous.
-
-## Offline-first global (2026-10-30)
-
-- **Un seul chemin réseau** : `apiFetch` lit le réseau puis la copie chiffrée du compte (`repository.ts`) ; `apiSend(…, offline)` rend une écriture rejouable et la met en file sans réseau (`operations.ts`). Les écrans gardent leurs `queryOptions` et mutations ; seules les fonctions d'écriture différables portent un descripteur `OfflineWrite`.
-- **Session** : `meQueryOptions` retombe sur l'identité locale sans réseau ; `SessionGate` propose le déverrouillage de l'appareil ; `/appareil` gère coffre, préparation, file, copies d'évaluation et stockage.
-- **Service worker `v4`** : pages, charges RSC et ressources statiques (voir OFFLINE_FIRST § 3).
-- **API** : `IdempotencyInterceptor` global (`APP_INTERCEPTOR`) actif seulement avec `x-tesla-operation-id` ; versions de référence facultatives dans les schémas partagés (`expectedUpdatedAt`, `expectedTeamId`, `expectedStatus`) . Aucun nouveau service d'infrastructure.
-
-## Refonte 2026-10-29 — âge, rattrapages (encadrement : voir « Gouvernance simplifiée »)
-- **Calculs purs partagés** (`packages/shared/src/age-progression.ts`, `permissions.ts`, `pathway.ts`) : âge, échéances, étape théorique, statut de rattrapage, écart d'étapes et matrice de permissions sont des fonctions déterministes testées sans base ; les services n'ajoutent que la lecture et l'écriture transactionnelles.
-- **Habilitations** : `SessionGuard` construit l'`Actor` (`role`, `leaderFunction`) à chaque requête via `AuthService.resolveAuthority` ; `assertCan` s'appuie sur `hasPermission` (@tesla/shared), aussi utilisé par le web pour l'affichage (`/auth/me` → `permissions`).
-- **Lecture d'abord** : appartenance, étape théorique, statuts de rattrapage sont évalués à la lecture ; `jobs/daily.ts` n'enregistre que les événements et obligations (idempotent).
-- **Web** : voir « Gouvernance simplifiée » ci-dessous ; [FEATURES/PROGRESSION_PAR_AGE.md](FEATURES/PROGRESSION_PAR_AGE.md).
-
-## Gouvernance simplifiée et application unique (2026-10-30, D132–D134)
-- **Une seule application** : aucun espace par rôle. Le web ne lit que les permissions effectives (`/auth/me`) : menu unique `NAVIGATION` filtré, règles d'accès par permission, accueil commun `/accueil` (`HomeDashboard`) composé des tableaux de bord existants selon les permissions, page `/communaute` (encadrement). Anciennes URL redirigées dans `next.config.ts`.
-- **Autorisation** : rôles d'accès internes (`ROUTIER`, `ENCADREMENT`, `ADMINISTRATEUR`) + fonction en cours (`leadership_assignments`, `ended_at IS NULL`). Niveau `OFFICIEL` = plein en fonction. Recalcul à chaque requête : un remplacement de plein s'applique à la requête suivante, sans tâche planifiée ni fermeture de session. Côté web, une réponse 403 relit `/auth/me`.
-- **Données** : `leadership_assignments` (index uniques partiels : un plein, une fonction par personne ; trigger d'immutabilité) ; `leadership_mandates`, `delegations`, `scout_years` conservées en lecture seule (trigger `archived_table_guard`).
-- **Hors ligne** : l'identité locale ne porte plus d'échéance d'autorité ; le serveur revérifie chaque opération rejouée (D133). Voir [OFFLINE_FIRST.md](OFFLINE_FIRST.md), [FEATURES/ENCADREMENT.md](FEATURES/ENCADREMENT.md).
+Index : [README.md](README.md).

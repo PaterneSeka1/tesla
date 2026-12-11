@@ -35,7 +35,7 @@ Amélioration attendue : voir [01-audit.md](01-audit.md) § 6 (préparation hors
 
 ## 3. Données hors ligne
 
-Inchangées par la migration (aucun code client modifié). Rappel de l'existant ([OFFLINE_FIRST.md](../OFFLINE_FIRST.md)) : coffre IndexedDB chiffré par compte (clé d'appareil remise par l'API, inchangée), opération non confirmée jamais supprimée automatiquement (déconnexion, mise à jour, quota ; seul « Abandonner » confirmé la retire). Aucune migration de schéma local n'est nécessaire. Limite inchangée : Safari iOS peut effacer le stockage d'une PWA inutilisée pendant 7 jours.
+Inchangées par la migration (aucun code client modifié). Rappel de l'existant ([OFFLINE_FIRST.md](../../OFFLINE_FIRST.md)) : coffre IndexedDB chiffré par compte (clé d'appareil remise par l'API, inchangée), opération non confirmée jamais supprimée automatiquement (déconnexion, mise à jour, quota ; seul « Abandonner » confirmé la retire). Aucune migration de schéma local n'est nécessaire. Limite inchangée : Safari iOS peut effacer le stockage d'une PWA inutilisée pendant 7 jours.
 
 Point d'attention : pendant le redémarrage de `tesla-web@` (quelques secondes), une navigation reçoit la page de maintenance (réponse HTTP, donc pas de bascule sur le cache hors ligne). Les envois de la file d'opérations passent par `/api/v1`, servi par l'API et non par Next.js : ils ne sont pas affectés par un redémarrage du web.
 

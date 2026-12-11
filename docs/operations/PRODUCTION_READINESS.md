@@ -2,7 +2,7 @@
 
 ## Bilan du 2026-11-02 (consolidation, branche `chore/tesla-production-hardening`)
 
-Anomalies et matrice de gouvernance : [PRODUCTION_AUDIT.md § 5](PRODUCTION_AUDIT.md#5-audit-de-consolidation-du-2026-11-02). Guide d'installation : [DEPLOYMENT.md](DEPLOYMENT.md). Les sections suivantes (2026-10-30) restent valables sauf mention contraire ci-dessous.
+Anomalies et matrice de gouvernance : [PRODUCTION_AUDIT.md § 5](../audits/PRODUCTION_AUDIT.md#5-audit-de-consolidation-du-2026-11-02). Guide d'installation : [DEPLOYMENT.md](DEPLOYMENT.md). Les sections suivantes (2026-10-30) restent valables sauf mention contraire ci-dessous.
 
 ### Contrôles exécutés (2026-11-02, commit `c7d0c3f` puis documentation)
 
@@ -41,7 +41,7 @@ Aucun test exécuté n'échoue et aucun blocage logiciel connu n'empêche l'inst
 1. CI verte sur GitHub (quatre jobs) ;
 2. `bootstrap.sh` puis `deploy.sh` réussis sur un VPS Ubuntu 24.04, contrôles de [DEPLOYMENT.md](DEPLOYMENT.md) § 3 étape 8 réussis, alerte d'essai reçue ;
 3. parcours R2 réels ([STORAGE_R2.md](STORAGE_R2.md) § 13) et sauvegarde copiée puis restaurée depuis R2, durée mesurée ;
-4. recette Chrome Android et Safari iOS ([TEST_PLAN.md](TEST_PLAN.md) § 4) ;
+4. recette Chrome Android et Safari iOS ([TEST_PLAN.md](../TEST_PLAN.md) § 4) ;
 5. décisions bloquantes tranchées ou explicitement reportées (PRODUCTION_AUDIT § 4 et § 5.5), responsable plein désigné, contenu relu.
 
 Si l'un échoue : **NO-GO**.
@@ -50,7 +50,7 @@ Si l'un échoue : **NO-GO**.
 
 ## Historique : bilan du 2026-10-30
 
-État au 2026-10-30, branche `chore/preparation-production` (non poussée, non fusionnée). Anomalies : [PRODUCTION_AUDIT.md](PRODUCTION_AUDIT.md).
+État au 2026-10-30, branche `chore/preparation-production` (non poussée, non fusionnée). Anomalies : [PRODUCTION_AUDIT.md](../audits/PRODUCTION_AUDIT.md).
 
 Légende : **IV** implémentée et vérifiée · **INV** implémentée, non vérifiée · **P** partielle · **BD** bloquée par une décision métier · **NI** non implémentée.
 
@@ -102,7 +102,7 @@ Légende : **IV** implémentée et vérifiée · **INV** implémentée, non vér
 | Isolation entre comptes sur appareil partagé | P | Correction AUD-002 ; scénario d'expiration puis autre compte non automatisé |
 | Migrations du stockage IndexedDB | NI | AUD-021 |
 | Phrase oubliée, éviction du stockage, plusieurs onglets | NI | AUD-019, AUD-023, AUD-020 |
-| Chrome Android, Safari iOS, Firefox | NI (non exécuté) | Procédure : [TEST_PLAN.md](TEST_PLAN.md) § 4 |
+| Chrome Android, Safari iOS, Firefox | NI (non exécuté) | Procédure : [TEST_PLAN.md](../TEST_PLAN.md) § 4 |
 
 ### Fiches médicales (2026-10-30, D135–D137)
 
@@ -117,7 +117,7 @@ Légende : **IV** implémentée et vérifiée · **INV** implémentée, non vér
 
 | Exigence | État | Preuve |
 | --- | --- | --- |
-| Autorisation serveur, CSRF, CORS, cookies, en-têtes | IV | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) |
+| Autorisation serveur, CSRF, CORS, cookies, en-têtes | IV | [SECURITY_AUDIT.md](../audits/SECURITY_AUDIT.md) |
 | Dépendances sans vulnérabilité connue | IV | `audit:prod` (532 paquets) |
 | CI complète (intégration, migrations, recettes, audit) | INV | Workflow écrit, jamais exécuté sur GitHub |
 | Fichiers Nginx, systemd, scripts | INV | Non chargés sur un serveur ; `nginx -t` non exécuté |
@@ -149,7 +149,7 @@ Le pilote s'entend : préproduction puis une instance restreinte, communauté Ni
 1. CI verte sur GitHub (trois jobs) ;
 2. installation en préproduction selon [DEPLOYMENT.md](DEPLOYMENT.md), `nginx -t`, TLS, pare-feu, PostgreSQL non joignable de l'extérieur ;
 3. sauvegarde copiée hors site, puis restauration vérifiée depuis cette copie ;
-4. recette manuelle Chrome Android et Safari iOS ([TEST_PLAN.md](TEST_PLAN.md) § 4, scénarios 1 à 9) ;
+4. recette manuelle Chrome Android et Safari iOS ([TEST_PLAN.md](../TEST_PLAN.md) § 4, scénarios 1 à 9) ;
 5. premier administrateur, année scoute et responsable plein consignés.
 
 Si l'un de ces points échoue : **NO-GO**.

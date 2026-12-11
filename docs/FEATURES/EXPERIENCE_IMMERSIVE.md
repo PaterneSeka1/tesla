@@ -1,6 +1,6 @@
 # Expérience immersive (D194–D202)
 
-Cahier des charges : [../prompts/TESLA_IMMERSIVE_LEARNING.md](../prompts/TESLA_IMMERSIVE_LEARNING.md). Décisions : [../DECISIONS.md](../DECISIONS.md#expérience-immersive-2026-11-24). Suivi des lots : [../TESLA_IMMERSIVE_PROGRESS.md](../TESLA_IMMERSIVE_PROGRESS.md).
+Cahier des charges : [../prompts/TESLA_IMMERSIVE_LEARNING.md](../prompts/TESLA_IMMERSIVE_LEARNING.md). Décisions : [../DECISIONS.md](../DECISIONS.md#expérience-immersive-2026-11-24). Suivi des lots : [../TESLA_IMMERSIVE_PROGRESS.md](../chantiers/TESLA_IMMERSIVE_PROGRESS.md).
 
 ## Trois piliers, une application
 Apprendre (lecteur), jouer (défis), vivre (activités de la communauté, existantes). Aucun espace ni navigation séparés : menu et barre découlent des permissions (D132).

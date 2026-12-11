@@ -1,6 +1,6 @@
 # Chantier « Référentiel scout » — suivi
 
-Chantier parallèle à « Tesla Immersive Excellence ». Documentation fonctionnelle : [FEATURES/REFERENTIEL_SCOUT.md](FEATURES/REFERENTIEL_SCOUT.md). Décisions D220–D222 (plage choisie pour éviter D204–D211, utilisées par le chantier immersif).
+Chantier parallèle à « Tesla Immersive Excellence ». Documentation fonctionnelle : [FEATURES/REFERENTIEL_SCOUT.md](../FEATURES/REFERENTIEL_SCOUT.md). Décisions D220–D222 (plage choisie pour éviter D204–D211, utilisées par le chantier immersif).
 
 ## Isolation
 

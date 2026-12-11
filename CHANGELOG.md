@@ -114,7 +114,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 - Mode de déploiement `WEB_HOSTING=ovh` : l'application web et l'API tournent sur le serveur OVH ; l'adresse `nikola-tesla-academie.vercel.app` ne change pas, Vercel ne fait plus que relayer.
 - Aucune réinstallation de l'application ni nouvelle connexion attendue : même adresse, même service worker, même manifeste, données locales conservées.
 - Retour arrière vers l'hébergement Vercel en une opération, sans effet sur les données.
-- Non déployé : la bascule attend la vérification du serveur, un essai en prévisualisation et l'autorisation du responsable (`docs/migration-ovh/`).
+- Non déployé : la bascule attend la vérification du serveur, un essai en prévisualisation et l'autorisation du responsable (`docs/operations/migration-ovh/`).
 
 ### Modifié — lien d'activation de compte, 2026-11-17 (D186)
 - Un lien d'activation (et son code de secours) reste valable 7 jours (`ACTIVATION_LINK_TTL_DAYS`) au lieu de 72 heures ; il ne sert toujours qu'une fois.
@@ -242,7 +242,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 - Statistiques en graphiques (Recharts 3.10.1, seule nouvelle dépendance, chargée par cette page uniquement) avec tableau des valeurs accessible (D169).
 - Programme annuel : synthèse, calendrier mensuel et chronologie des séances ; import Markdown replié en bas de page.
 - Composants partagés : `StatCard`, `ChartCard`, `ProgressBar`, `Stepper`, `Disclosure`, `SearchInput`, `ProgrammeCalendar` ; utilitaires `formatMonth`, `formatBytes`, `useDebouncedValue`, `lib/calendar.ts`.
-- Documentation : [UI_UX_AUDIT.md](docs/UI_UX_AUDIT.md), [UI_UX_DESIGN_SYSTEM.md](docs/UI_UX_DESIGN_SYSTEM.md), [UI_UX_IMPLEMENTATION_PLAN.md](docs/UI_UX_IMPLEMENTATION_PLAN.md), [UI_UX_TEST_REPORT.md](docs/UI_UX_TEST_REPORT.md).
+- Documentation : [UI_UX_AUDIT.md](docs/audits/UI_UX_AUDIT.md), [UI_UX_DESIGN_SYSTEM.md](docs/architecture/UI_UX_DESIGN_SYSTEM.md), [UI_UX_IMPLEMENTATION_PLAN.md](docs/chantiers/UI_UX_IMPLEMENTATION_PLAN.md), [UI_UX_TEST_REPORT.md](docs/audits/UI_UX_TEST_REPORT.md).
 
 ### Modifié — refonte UI/UX, 2026-11-03
 - Activités, présences, détail d'activité, progression, compétences et activités personnelles alignés sur le design system (états, dates, champs étiquetés, pagination).
@@ -261,7 +261,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ### Ajouté — déploiement Vercel + OVH, 2026-11-03
 - Web sur Vercel avec relais même origine `/api/v1` (`apps/web/src/lib/api-proxy.ts`, `apps/web/vercel.json`) ; API seule sur le VPS (`WEB_HOSTING=vercel`, D167).
-- Vhost `deploy/nginx/tesla-api.conf` (adresse client authentifiée par secret partagé, 503 JSON) ; `deploy/scripts/common.sh` ; test `deploy-scripts.test.sh` ; guide [DEPLOYMENT_VERCEL_OVH.md](docs/DEPLOYMENT_VERCEL_OVH.md).
+- Vhost `deploy/nginx/tesla-api.conf` (adresse client authentifiée par secret partagé, 503 JSON) ; `deploy/scripts/common.sh` ; test `deploy-scripts.test.sh` ; guide [DEPLOYMENT_VERCEL_OVH.md](docs/operations/DEPLOYMENT_VERCEL_OVH.md).
 
 ### Modifié
 - Racine de déploiement `/var/www/tesla` (au lieu de `/opt/tesla`), ACME et maintenance compris ; services isolés des autres dossiers de `/var/www`.
@@ -305,7 +305,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 - « Base du scoutisme » : coquilles et faits vérifiés corrigés (original conservé en note), codes Morse des abréviations recomposés depuis l'alphabet ; « La méthode scoute » recommandée au Noviciat, « Initiation au Morse » classé Complémentaire.
 
 ### Ajouté — préparation au déploiement OVH, 2026-11-02
-- Installation serveur reproductible `deploy/scripts/bootstrap.sh` (Ubuntu 24.04) et guide unique [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Installation serveur reproductible `deploy/scripts/bootstrap.sh` (Ubuntu 24.04) et guide unique [docs/operations/DEPLOYMENT.md](docs/operations/DEPLOYMENT.md).
 - Alertes d'exploitation (contrôle de santé, traitement quotidien, sauvegarde) vers `ALERT_URL` ; page de maintenance pendant les redémarrages.
 - « Phrase oubliée ? » dans « Cet appareil » ; alerte si le navigateur a effacé les données locales ; « Reprendre la lecture » sur la page d'un module.
 - CI : job `ops` (shellcheck, sauvegardes, `nginx -t`) et balayage de l'interface à sept largeurs.
@@ -431,7 +431,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 - `lib/spaces.ts`, `SpaceNav` et quatre composants inutilisés ; entrées « Téléchargements » et « Synchronisation » fusionnées en « Hors ligne » (URL conservées).
 
 ### Corrigé
-- Erreur ESLint `no-unused-vars` dans `apps/api/prisma/seed.ts` (voir docs/QUALITY/ESLINT_AUDIT.md).
+- Erreur ESLint `no-unused-vars` dans `apps/api/prisma/seed.ts` (voir docs/audits/ESLINT_AUDIT.md).
 
 ### Ajouté — modules « Bases du scoutisme », 2026-10-29
 - Seed pédagogique idempotent : quatre modules `NT-SCOUT-M01` à `M04` (21 leçons) importés en brouillon depuis « BASE DU SCOUTISME », sans approbation ni publication ; prévisualisation `npm run db:seed:pedagogy -- --dry-run` ; rapport d'écarts sans écrasement.

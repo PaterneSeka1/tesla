@@ -2,7 +2,7 @@
 
 > **Architecture de référence depuis le 2026-11-03 (D167) : web sur Vercel, API sur le VPS — voir [DEPLOYMENT_VERCEL_OVH.md](DEPLOYMENT_VERCEL_OVH.md).** Ce guide décrit le **mode historique** (`WEB_HOSTING=local` : web et API sur le VPS, `bootstrap.sh … --web-hosting local`) et les étapes communes (R2, sauvegardes, supervision, sécurité) auxquelles le guide Vercel renvoie.
 
-Guide opérationnel unique. Fichiers de référence : [`deploy/`](../deploy). Sauvegardes : [BACKUP_RESTORE.md](BACKUP_RESTORE.md). Stockage objet : [STORAGE_R2.md](STORAGE_R2.md). Liste de contrôle : [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+Guide opérationnel unique. Fichiers de référence : [`deploy/`](../../deploy). Sauvegardes : [BACKUP_RESTORE.md](BACKUP_RESTORE.md). Stockage objet : [STORAGE_R2.md](STORAGE_R2.md). Liste de contrôle : [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 **État au 2026-11-02** : aucun VPS OVH, aucun compte Cloudflare ni aucun téléphone réel n'a été utilisé. Les scripts ont été vérifiés localement (shellcheck, `nginx -t` sur nginx 1.24, sauvegarde/restauration sur PostgreSQL 18, recettes navigateur sur l'application de production) ; leur première exécution réelle doit se faire en **préproduction**.
 
@@ -129,7 +129,7 @@ git -C /var/www/tesla/production/repo fetch --tags && git -C /var/www/tesla/prod
 /var/www/tesla/production/repo/deploy/scripts/deploy.sh production <étiquette>
 ```
 - Toujours déployer d'abord la **même étiquette** en préproduction.
-- `migrate deploy` uniquement ; jamais `migrate reset` ni `db push`. Relire le SQL des nouvelles migrations ; une migration non additive exige un plan validé et une fenêtre de maintenance ([database.md](../.claude/rules/database.md)).
+- `migrate deploy` uniquement ; jamais `migrate reset` ni `db push`. Relire le SQL des nouvelles migrations ; une migration non additive exige un plan validé et une fenêtre de maintenance ([database.md](../../.claude/rules/database.md)).
 - Si les unités systemd, Nginx ou l'alerte ont changé dans la version, relancer `bootstrap.sh` (idempotent) depuis un clone à jour, en root.
 - Appareils hors ligne : une mise à jour ne supprime jamais les opérations en attente (IndexedDB) ; l'API doit continuer d'accepter les écritures rejouables de la version précédente (contrats additifs, `x-tesla-operation-id`). Pendant le redémarrage, Nginx affiche une page de maintenance et les appareils conservent leurs saisies.
 

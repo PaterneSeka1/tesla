@@ -6,7 +6,7 @@
 # sudoers. Jamais de suppression de site Nginx, de changement de version de Node.js ou de
 # PostgreSQL déjà installée, ni d'activation du pare-feu sans --enable-firewall.
 # Node.js : TESLA utilise son propre dossier (TESLA_NODE_DIR, /opt/node22/bin par défaut), installé
-# au préalable (docs/DEPLOYMENT_VERCEL_OVH.md § 3) ; /usr/bin/node n'est ni utilisé ni modifié.
+# au préalable (docs/operations/DEPLOYMENT_VERCEL_OVH.md § 3) ; /usr/bin/node n'est ni utilisé ni modifié.
 #   1. contrôles   2. paquets (PostgreSQL 18, Nginx, Certbot, rclone ; Node.js 22 vérifié)
 #   3. utilisateur « tesla » et arborescences   4. base et rôle PostgreSQL (écoute locale)
 #   5. /etc/tesla/<instance>.env (secrets générés : base, MEDICAL_DATA_KEY ; le reste à compléter)
@@ -89,7 +89,7 @@ env_value() { sed -n "s/^${1}=//p" "${2:-$env_file}" | tail -1; }
 # La racine de déploiement n'est jamais elle-même un clone : le dépôt de travail de l'instance est
 # ${root}/repo (propriété de tesla) ; la copie d'installation est ailleurs (ex. ~ubuntu/tesla).
 [[ ! -e "${deploy_root}/.git" ]] ||
-  { echo "${deploy_root} est un clone Git : cloner ailleurs (ex. ~/tesla), voir docs/DEPLOYMENT_VERCEL_OVH.md § 4." >&2; exit 1; }
+  { echo "${deploy_root} est un clone Git : cloner ailleurs (ex. ~/tesla), voir docs/operations/DEPLOYMENT_VERCEL_OVH.md § 4." >&2; exit 1; }
 
 # Ports : ceux d'un fichier d'instance existant font foi ; sinon valeur demandée ou défaut, libre.
 if [[ -f "$env_file" ]]; then
@@ -375,7 +375,7 @@ log "Valeurs restant à compléter dans ${env_file}"
 grep -nE '^[A-Z0-9_]+=.*<' "$env_file" | sed 's/=.*/=…/' || echo "Aucune."
 cat <<EOF
 
-Étapes suivantes (docs/DEPLOYMENT_VERCEL_OVH.md) :
+Étapes suivantes (docs/operations/DEPLOYMENT_VERCEL_OVH.md) :
   1. Compléter ${env_file} (R2, sauvegardes, ALERT_URL, CORS_ORIGINS) ; importer la clé PUBLIQUE GnuPG :
        sudo -u tesla gpg --import cle-publique.asc
      et configurer rclone pour tesla : sudo -u tesla rclone config
@@ -384,18 +384,18 @@ cat <<EOF
 EOF
 if [[ "$hosting" == ovh ]]; then
   cat <<EOF
-  4. Vercel, simple proxy (docs/migration-ovh/07-bascule-vercel.md) : destination
+  4. Vercel, simple proxy (docs/operations/migration-ovh/07-bascule-vercel.md) : destination
      https://${origin_domain} dans deploy/vercel-proxy/vercel.json et variable sensible
        TESLA_PROXY_SECRET=<valeur entre guillemets dans : sudo cat /etc/nginx/tesla/${instance}-proxy.conf>
-  5. Premier administrateur (instance neuve) : docs/DEPLOYMENT_VERCEL_OVH.md § 9.
+  5. Premier administrateur (instance neuve) : docs/operations/DEPLOYMENT_VERCEL_OVH.md § 9.
 EOF
 elif [[ "$hosting" == vercel ]]; then
   cat <<EOF
   4. Vercel (projet, variables d'environnement « Production ») :
        NEXT_PUBLIC_API_URL=/api/v1   TESLA_API_ORIGIN=https://${domain}
        TESLA_PROXY_SECRET=<valeur entre guillemets dans : sudo cat /etc/nginx/tesla/${instance}-proxy.conf>
-  5. Premier administrateur : docs/DEPLOYMENT_VERCEL_OVH.md § 9.
+  5. Premier administrateur : docs/operations/DEPLOYMENT_VERCEL_OVH.md § 9.
 EOF
 else
-  echo "  4. Premier administrateur : docs/DEPLOYMENT.md § 3, étape 9."
+  echo "  4. Premier administrateur : docs/operations/DEPLOYMENT.md § 3, étape 9."
 fi
