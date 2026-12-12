@@ -82,7 +82,7 @@ export function AssignmentsSection({ scout }: { scout: PresetScout }) {
                   Questionnaire {row.evaluation.code} — {row.evaluation.title}
                 </p>
                 <p>{formatDeadline(row.dueAt)}.</p>
-                {row.instructions && <p className="break-words">Consigne : {row.instructions}</p>}
+                {row.instructions && <p className="wrap-break-word">Consigne : {row.instructions}</p>}
                 {row.cancelReason && <p>Motif d’annulation : {row.cancelReason}</p>}
                 {row.attempt && (
                   <p className="text-xs text-muted-foreground">
