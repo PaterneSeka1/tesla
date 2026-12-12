@@ -18,6 +18,12 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  type AssignmentBatchPreview,
+  assignmentBatchInputSchema,
+  assignmentBatchPreviewInputSchema,
+  assignmentBatchPreviewSchema,
+  type AssignmentBatchResult,
+  assignmentBatchResultSchema,
   type AssignmentDetail,
   assignmentDetailSchema,
   type AssignmentList,
@@ -57,6 +63,33 @@ export class AssignmentsController {
   @ApiConflictResponse({ description: 'ASSIGNMENT_ALREADY_OPEN, ASSIGNMENT_ATTEMPT_OPEN' })
   create(@CurrentActor() actor: Actor, @Body() body: unknown): Promise<AssignmentDetail> {
     return this.assignments.create(actor, body);
+  }
+
+  @Post('batch/preview')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Vérifier une attribution (routiers × travaux) avant confirmation, sans écriture',
+    description:
+      'Contenus publiés seulement ; pour chaque routier et chaque travail : éligible ou bloqué, avec le motif.',
+  })
+  @ApiBody({ schema: openApiSchema(assignmentBatchPreviewInputSchema, 'input') })
+  @ApiOkResponse({ schema: openApiSchema(assignmentBatchPreviewSchema) })
+  preview(@CurrentActor() actor: Actor, @Body() body: unknown): Promise<AssignmentBatchPreview> {
+    return this.assignments.previewBatch(actor, body);
+  }
+
+  @Post('batch')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Attribuer une ou plusieurs leçons à un ou plusieurs routiers (D226)',
+    description:
+      'Un travail individuel par routier et par questionnaire, chacun dans sa transaction ; résultat détaillé (créé, déjà créé par cette demande, bloqué). Rejouable sans doublon (requestId).',
+  })
+  @ApiBody({ schema: openApiSchema(assignmentBatchInputSchema, 'input') })
+  @ApiOkResponse({ schema: openApiSchema(assignmentBatchResultSchema) })
+  @ApiConflictResponse({ description: 'ASSIGNMENT_CONTENT_CHANGED' })
+  createBatch(@CurrentActor() actor: Actor, @Body() body: unknown): Promise<AssignmentBatchResult> {
+    return this.assignments.createBatch(actor, body);
   }
 
   @Get(':id')

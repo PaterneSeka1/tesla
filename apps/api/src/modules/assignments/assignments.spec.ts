@@ -1,13 +1,20 @@
 import {
+  type Assignment,
+  assignmentBatchInputSchema,
+  type AssignmentState,
   assignmentState,
   compareAssignments,
   deadlineFromCivil,
   formatDeadline,
+  groupLessonsIntoWorks,
   hasPermission,
   isBeforeDeadline,
+  nextAssignedLesson,
   shortDeadline,
+  trackingCounts,
 } from '@tesla/shared';
 import { versionForNewAttempt } from './assignment-link.js';
+import { lessonsPhrase } from './assignments.service.js';
 
 const due = new Date('2026-12-21T00:00:00.000Z');
 
@@ -109,5 +116,128 @@ describe('permissions des travaux et du médical (D224, D225)', () => {
     for (const any of [plein, adjoint, admin, routier, adulte]) {
       expect(hasPermission(any, 'medicalRecord.own')).toBe(true);
     }
+  });
+});
+
+describe('attribution groupée (D226)', () => {
+  const ids = {
+    l1: '00000000-0000-4000-8000-000000000001',
+    l2: '00000000-0000-4000-8000-000000000002',
+    l3: '00000000-0000-4000-8000-000000000003',
+    q1: '00000000-0000-4000-8000-0000000000a1',
+    q2: '00000000-0000-4000-8000-0000000000a2',
+    s1: '00000000-0000-4000-8000-0000000000b1',
+  };
+  const lessons = [
+    { id: ids.l3, position: 2 },
+    { id: ids.l1, position: 0 },
+    { id: ids.l2, position: 1 },
+  ];
+  const dueAt = '2026-12-21T00:00:00.000Z';
+
+  it('un travail par questionnaire, leçons dans l’ordre pédagogique', () => {
+    const { works, missingEvaluation, missingDue } = groupLessonsIntoWorks(
+      lessons,
+      { [ids.l1]: ids.q1, [ids.l2]: ids.q1, [ids.l3]: ids.q1 },
+      () => dueAt,
+    );
+    expect(works).toEqual([{ evaluationId: ids.q1, lessonIds: [ids.l1, ids.l2, ids.l3], dueAt }]);
+    expect(missingEvaluation).toEqual([]);
+    expect(missingDue).toEqual([]);
+  });
+
+  it('questionnaires distincts : travaux et échéances distincts ; jamais de rattachement d’office', () => {
+    const { works, missingEvaluation, missingDue } = groupLessonsIntoWorks(
+      lessons,
+      { [ids.l1]: ids.q1, [ids.l3]: ids.q2 },
+      (evaluationId) => (evaluationId === ids.q1 ? dueAt : null),
+    );
+    expect(works).toEqual([{ evaluationId: ids.q1, lessonIds: [ids.l1], dueAt }]);
+    expect(missingEvaluation).toEqual([ids.l2]);
+    expect(missingDue).toEqual([ids.q2]);
+  });
+
+  it('refuse un questionnaire ou une leçon en double, et un routier répété', () => {
+    const base = {
+      requestId: ids.s1,
+      moduleSlug: 'histoire',
+      scoutProfileIds: [ids.s1],
+      works: [{ evaluationId: ids.q1, lessonIds: [ids.l1], dueAt }],
+    };
+    expect(assignmentBatchInputSchema.safeParse(base).success).toBe(true);
+    expect(
+      assignmentBatchInputSchema.safeParse({
+        ...base,
+        works: [base.works[0], { evaluationId: ids.q1, lessonIds: [ids.l2], dueAt }],
+      }).success,
+    ).toBe(false);
+    expect(
+      assignmentBatchInputSchema.safeParse({
+        ...base,
+        works: [base.works[0], { evaluationId: ids.q2, lessonIds: [ids.l1], dueAt }],
+      }).success,
+    ).toBe(false);
+    expect(
+      assignmentBatchInputSchema.safeParse({ ...base, scoutProfileIds: [ids.s1, ids.s1] }).success,
+    ).toBe(false);
+    expect(assignmentBatchInputSchema.safeParse({ ...base, scoutProfileIds: [] }).success).toBe(
+      false,
+    );
+  });
+
+  const row = (
+    scout: string,
+    state: AssignmentState,
+    read: (boolean | null)[],
+  ): Pick<Assignment, 'state' | 'scout' | 'lessons'> => ({
+    state,
+    scout: { id: scout, firstName: 'A', lastName: 'B', hasAccount: true },
+    lessons: read.map((value, index) => ({
+      id: ids.l1,
+      lessonKey: `00000000-0000-4000-8000-00000000000${index + 1}`,
+      title: `Leçon ${index + 1}`,
+      position: index,
+      currentId: null,
+      read: value,
+    })),
+  });
+
+  it('compteurs de suivi identiques pour une leçon ou un module ; annulés exclus', () => {
+    const rows = [
+      row('s1', 'A_COMMENCER', [true, false]),
+      row('s2', 'EN_COURS', [true]),
+      row('s3', 'ECHEANCE_DEPASSEE', [null, null]),
+      row('s4', 'CORRIGE', [true, true]),
+      row('s5', 'ANNULE', [true]),
+    ];
+    expect(trackingCounts(rows)).toEqual({
+      scouts: 4,
+      toStart: 1,
+      inProgress: 1,
+      submitted: 1,
+      overdue: 1,
+      results: 1,
+      read: 4,
+    });
+    const second = '00000000-0000-4000-8000-000000000002';
+    expect(trackingCounts(rows, second)).toMatchObject({ scouts: 3, read: 1, inProgress: 0 });
+  });
+
+  it('prochaine leçon : la première non lue dans l’ordre, sans verrou', () => {
+    expect(
+      nextAssignedLesson([
+        { position: 2, read: false, title: 'C' },
+        { position: 0, read: true, title: 'A' },
+        { position: 1, read: null, title: 'B' },
+      ])?.title,
+    ).toBe('B');
+    expect(nextAssignedLesson([{ position: 0, read: true }])).toBeNull();
+  });
+
+  it('phrase des leçons d’une notification', () => {
+    expect(lessonsPhrase(['A'])).toBe('Leçon « A »');
+    expect(lessonsPhrase(['A', 'B', 'C', 'D'])).toBe(
+      '4 leçons : « A », « B », « C » et 1 autre(s)',
+    );
   });
 });
