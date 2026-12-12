@@ -325,7 +325,7 @@ export function StageSupervisionSection({ scoutId }: { scoutId: string }) {
                             {STAGE_OVERRIDE_STATUS_LABELS[row.status]}
                           </Badge>
                         </p>
-                        <p className="break-words">{row.reason}</p>
+                        <p className="wrap-break-word">{row.reason}</p>
                         <p className="text-xs text-muted-foreground">
                           Étape normale à la demande : {row.computedStageAtRequest?.name ?? '—'}
                           {row.createdBy &&

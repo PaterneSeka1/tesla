@@ -582,7 +582,7 @@ function AssignForm({
               </div>
             ))}
             {instructions.trim() && (
-              <p className="text-sm break-words">Consigne : {instructions.trim()}</p>
+              <p className="text-sm wrap-break-word">Consigne : {instructions.trim()}</p>
             )}
           </section>
           <section aria-labelledby="assign-recipients" className="space-y-2">

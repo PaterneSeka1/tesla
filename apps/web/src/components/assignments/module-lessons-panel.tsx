@@ -118,7 +118,7 @@ export function ModuleLessonsPanel({
                   <div className="min-w-0 flex-1 space-y-1">
                     <label
                       htmlFor={`select-${lesson.id}`}
-                      className="block font-medium break-words"
+                      className="block font-medium wrap-break-word"
                     >
                       {label}
                     </label>

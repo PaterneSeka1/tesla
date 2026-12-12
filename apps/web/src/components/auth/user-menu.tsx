@@ -135,7 +135,7 @@ export function UserMenu({
         </span>
         <p
           className={cn(
-            'min-w-0 text-sm leading-tight font-medium break-words',
+            'min-w-0 text-sm leading-tight font-medium wrap-break-word',
             light ? 'text-foreground' : 'text-white',
           )}
         >

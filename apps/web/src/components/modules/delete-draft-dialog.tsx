@@ -104,7 +104,7 @@ export function DeleteDraftDialog({
                 <>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border bg-muted/30 p-3 text-sm text-foreground">
                     <dt className="text-muted-foreground">Module</dt>
-                    <dd className="font-medium break-words">{check.title}</dd>
+                    <dd className="font-medium wrap-break-word">{check.title}</dd>
                     <dt className="text-muted-foreground">Code</dt>
                     <dd>{check.code}</dd>
                     {check.status && (

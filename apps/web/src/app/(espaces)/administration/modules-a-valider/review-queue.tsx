@@ -58,7 +58,7 @@ export function ReviewQueue() {
                   <p className="text-xs text-muted-foreground">
                     {item.code} · version {item.version.version}
                   </p>
-                  <h3 className="font-semibold break-words text-tesla-bordeaux">
+                  <h3 className="font-semibold wrap-break-word text-tesla-bordeaux">
                     {item.version.title}
                   </h3>
                 </div>

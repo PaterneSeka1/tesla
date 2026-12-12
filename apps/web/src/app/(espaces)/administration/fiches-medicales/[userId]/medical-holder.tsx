@@ -19,7 +19,7 @@ import { formatDate, formatDateTime, fullName } from '@/lib/format';
 
 function Value({ value }: { value: string }) {
   return value ? (
-    <dd className="break-words whitespace-pre-line">{value}</dd>
+    <dd className="wrap-break-word whitespace-pre-line">{value}</dd>
   ) : (
     <dd className="text-muted-foreground italic">Non renseigné</dd>
   );

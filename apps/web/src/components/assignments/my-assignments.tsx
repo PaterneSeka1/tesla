@@ -137,7 +137,7 @@ function AssignmentItem({ row, compact }: { row: Assignment; compact: boolean })
         {compact ? `Échéance : ${shortDeadline(row.dueAt)}` : `${formatDeadline(row.dueAt)}.`}
       </p>
       {!compact && row.instructions && (
-        <p className="text-sm break-words">Consigne : {row.instructions}</p>
+        <p className="text-sm wrap-break-word">Consigne : {row.instructions}</p>
       )}
       {!compact && row.lesson.newerVersion && (
         <p className="text-xs text-muted-foreground">
@@ -241,11 +241,7 @@ export function MyAssignments({ compact = false }: { compact?: boolean }) {
             .flatMap((row) => row.lessons.map((l) => l.lessonKey)),
         ).size;
         return (
-          <section
-            key={group.slug}
-            aria-labelledby={`module-${group.slug}`}
-            className="space-y-2"
-          >
+          <section key={group.slug} aria-labelledby={`module-${group.slug}`} className="space-y-2">
             <h2 id={`module-${group.slug}`} className="text-lg font-semibold">
               {group.title}
               {lessonCount > 0 && (

@@ -177,7 +177,7 @@ export function PriorStagesPanel({
                   {item.recordedBy &&
                     ` par ${item.recordedBy.firstName} ${item.recordedBy.lastName}`}
                 </p>
-                {item.note && <p className="break-words">{item.note}</p>}
+                {item.note && <p className="wrap-break-word">{item.note}</p>}
                 {item.revokedAt && (
                   <p className="text-muted-foreground">
                     Révoquée le {formatDate(item.revokedAt)}

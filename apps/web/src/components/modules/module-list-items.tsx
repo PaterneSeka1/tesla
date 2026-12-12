@@ -174,7 +174,7 @@ export function ModuleCards({ items, canReview, review, returnTo }: ItemsProps) 
             <div className="min-w-0 flex-1 space-y-1.5">
               <Link
                 href={primaryHref(module, review, returnTo)}
-                className="block font-medium break-words text-tesla-rouge underline-offset-4 hover:underline"
+                className="block font-medium wrap-break-word text-tesla-rouge underline-offset-4 hover:underline"
               >
                 {shown.title}
               </Link>
