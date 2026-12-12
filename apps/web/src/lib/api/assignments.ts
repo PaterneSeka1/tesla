@@ -1,5 +1,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
+  type AssignmentBatchInput,
+  assignmentBatchPreviewSchema,
+  type AssignmentBatchPreviewInput,
+  assignmentBatchResultSchema,
   type AssignmentListQuery,
   assignmentDetailSchema,
   assignmentListSchema,
@@ -43,3 +47,13 @@ export const cancelAssignment = (id: string, input: CancelAssignmentInput) =>
 /** Renvoi de la copie conservée par le serveur après un envoi tardif, une fois l'échéance prolongée. */
 export const submitHeldAssignment = (id: string) =>
   apiSend('POST', `/me/assignments/${id}/submit`, myAssignmentsSchema);
+
+/**
+ * Attribution groupée (D226), moteur unique des trois méthodes : vérification sans écriture, puis
+ * création rejouable (`requestId`). Décision officielle : jamais mise en file hors ligne.
+ */
+export const previewAssignmentBatch = (input: AssignmentBatchPreviewInput) =>
+  apiSend('POST', '/assignments/batch/preview', assignmentBatchPreviewSchema, input);
+
+export const createAssignmentBatch = (input: AssignmentBatchInput) =>
+  apiSend('POST', '/assignments/batch', assignmentBatchResultSchema, input);
