@@ -971,11 +971,12 @@ model ModuleLesson {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  version     ModuleVersion        @relation(fields: [versionId], references: [id], onDelete: Restrict)
-  createdBy   User?                @relation("ModuleLessonCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  updatedBy   User?                @relation("ModuleLessonUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
-  resources   ModuleResource[]
-  assignments LearningAssignment[]
+  version           ModuleVersion              @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  createdBy         User?                      @relation("ModuleLessonCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy         User?                      @relation("ModuleLessonUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  resources         ModuleResource[]
+  assignments       LearningAssignment[]
+  assignmentLessons LearningAssignmentLesson[]
 
   @@unique([versionId, lessonKey])
   @@index([versionId, position])
@@ -2447,22 +2448,27 @@ model LearningAssignment {
   cancelledAt         DateTime?                  @map("cancelled_at") @db.Timestamptz(3)
   cancelledById       String?                    @map("cancelled_by_id") @db.Uuid
   cancelReason        String?                    @map("cancel_reason")
+  /// Demande d'attribution (collective ou non) ayant créé ce travail : rejouer la même demande ne
+  /// crée rien de plus (idempotence, unique par demande, routier et questionnaire).
+  requestId           String?                    @map("request_id") @db.Uuid
   createdAt           DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  scoutProfile      ScoutProfile              @relation(fields: [scoutProfileId], references: [id], onDelete: Restrict)
-  module            PedagogicalModule         @relation(fields: [moduleId], references: [id], onDelete: Restrict)
-  version           ModuleVersion             @relation(fields: [moduleVersionId], references: [id], onDelete: Restrict)
-  lesson            ModuleLesson              @relation(fields: [lessonId], references: [id], onDelete: Restrict)
-  evaluation        Evaluation                @relation(fields: [evaluationId], references: [id], onDelete: Restrict)
-  evaluationVersion EvaluationVersion         @relation(fields: [evaluationVersionId, evaluationId], references: [id, evaluationId], onDelete: Restrict)
-  attempt           EvaluationAttempt?        @relation(fields: [attemptId], references: [id], onDelete: Restrict)
-  assignedBy        User                      @relation("AssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
-  cancelledBy       User?                     @relation("AssignmentCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
+  scoutProfile      ScoutProfile               @relation(fields: [scoutProfileId], references: [id], onDelete: Restrict)
+  module            PedagogicalModule          @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+  version           ModuleVersion              @relation(fields: [moduleVersionId], references: [id], onDelete: Restrict)
+  lesson            ModuleLesson               @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  evaluation        Evaluation                 @relation(fields: [evaluationId], references: [id], onDelete: Restrict)
+  evaluationVersion EvaluationVersion          @relation(fields: [evaluationVersionId, evaluationId], references: [id, evaluationId], onDelete: Restrict)
+  attempt           EvaluationAttempt?         @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  assignedBy        User                       @relation("AssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+  cancelledBy       User?                      @relation("AssignmentCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
   events            LearningAssignmentEvent[]
+  lessons           LearningAssignmentLesson[]
 
   /// Un seul travail ouvert par routier et par questionnaire (pas de travaux concurrents).
   @@unique([scoutProfileId, evaluationId], map: "learning_assignments_one_open_per_scout", where: raw("closed_at IS NULL"))
+  @@unique([requestId, scoutProfileId, evaluationId], map: "learning_assignments_request_key")
   @@index([scoutProfileId, dueAt])
   @@index([status, dueAt])
   @@index([moduleId])
@@ -2472,6 +2478,28 @@ model LearningAssignment {
   @@index([assignedById])
   @@index([cancelledById])
   @@map("learning_assignments")
+}
+
+/// Leçons couvertes par un travail attribué, dans l'ordre pédagogique de la version attribuée
+/// (D226) : un travail = un routier, un questionnaire, une échéance, une ou plusieurs leçons d'un
+/// même module. Ajout seul (trigger) ; la première leçon reprend `learning_assignments.lesson_id`.
+model LearningAssignmentLesson {
+  assignmentId String @map("assignment_id") @db.Uuid
+  lessonId     String @map("lesson_id") @db.Uuid
+  /// Identité pédagogique stable de la leçon (`module_lessons.lesson_key`).
+  lessonKey    String @map("lesson_key") @db.Uuid
+  /// Titre au moment de l'attribution (historique lisible, jamais une clé).
+  lessonTitle  String @map("lesson_title")
+  /// Position dans la version attribuée (ordre recommandé).
+  position     Int
+
+  assignment LearningAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  lesson     ModuleLesson       @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+
+  @@id([assignmentId, lessonKey])
+  @@index([lessonKey])
+  @@index([lessonId])
+  @@map("learning_assignment_lessons")
 }
 
 /// Historique en ajout seul d'un travail attribué (trigger) : création, échéances, démarrage,

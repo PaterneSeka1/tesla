@@ -195,6 +195,9 @@ export type CancelAssignmentInput = z.infer<typeof cancelAssignmentInputSchema>;
 
 export const assignmentListQuerySchema = z.object({
   scoutProfileId: z.uuid().optional(),
+  /** Suivi depuis « Cours » : travaux d'un module, éventuellement d'une leçon (identité stable). */
+  moduleSlug: z.string().min(1).max(120).optional(),
+  lessonKey: z.uuid().optional(),
   /** `open` : non remis et non annulés ; `all` : historique compris. */
   status: z.enum(['open', 'all']).default('open'),
 });
@@ -235,6 +238,21 @@ export const assignmentSchema = z.object({
     /** Vrai si la version publiée du module a changé depuis l'attribution. */
     newerVersion: z.boolean(),
   }),
+  /**
+   * Leçons couvertes par le travail (D226), dans l'ordre pédagogique de la version attribuée. La
+   * première est `lesson`. `read` : lecture enregistrée par le routier (null : routier sans compte,
+   * lecture non mesurable). Lire ne vaut jamais maîtrise ni acquis.
+   */
+  lessons: z.array(
+    z.object({
+      id: z.uuid(),
+      lessonKey: z.uuid(),
+      title: z.string(),
+      position: z.number().int(),
+      currentId: z.uuid().nullable(),
+      read: z.boolean().nullable(),
+    }),
+  ),
   evaluation: z.object({
     id: z.uuid(),
     code: z.string(),
@@ -283,3 +301,223 @@ export const myAssignmentsSchema = z.object({
   items: z.array(assignmentSchema),
 });
 export type MyAssignments = z.infer<typeof myAssignmentsSchema>;
+
+// ─── Attribution groupée (D226) : un seul moteur pour la fiche routier, la leçon et le module ──
+
+/**
+ * Un **travail** = un routier, un questionnaire publié, une échéance et une ou plusieurs leçons du
+ * module. Les leçons qui partagent un questionnaire forment un seul travail (une seule copie, une
+ * seule échéance de remise) : la portée réelle du questionnaire est conservée, aucune
+ * correspondance leçon ↔ questionnaire n'est inventée et aucun questionnaire n'est généré.
+ */
+export const assignmentWorkInputSchema = z.object({
+  evaluationId: z.uuid(),
+  /** Leçons de la version publiée actuelle (identifiants physiques), ordre indifférent. */
+  lessonIds: z.array(z.uuid()).min(1, 'Choisissez au moins une leçon.').max(100),
+  dueAt: z.iso.datetime(),
+});
+export type AssignmentWorkInput = z.infer<typeof assignmentWorkInputSchema>;
+
+const batchBase = z.object({
+  moduleSlug: z.string().min(1).max(120),
+  scoutProfileIds: z.array(z.uuid()).min(1, 'Choisissez au moins un routier.').max(200),
+  works: z.array(assignmentWorkInputSchema).min(1).max(20),
+  instructions: z.string().trim().max(1000).optional(),
+});
+
+const distinctWorks = (value: z.infer<typeof batchBase>, ctx: z.RefinementCtx) => {
+  const evaluations = value.works.map((work) => work.evaluationId);
+  if (new Set(evaluations).size !== evaluations.length) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['works'],
+      message: 'Un même questionnaire ne peut former qu’un seul travail.',
+    });
+  }
+  const lessons = value.works.flatMap((work) => work.lessonIds);
+  if (new Set(lessons).size !== lessons.length) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['works'],
+      message: 'Une leçon ne peut appartenir qu’à un seul travail.',
+    });
+  }
+  if (new Set(value.scoutProfileIds).size !== value.scoutProfileIds.length) {
+    ctx.addIssue({ code: 'custom', path: ['scoutProfileIds'], message: 'Routier en double.' });
+  }
+};
+
+/** Vérification avant confirmation (aucune écriture). */
+export const assignmentBatchPreviewInputSchema = batchBase.superRefine(distinctWorks);
+export type AssignmentBatchPreviewInput = z.infer<typeof assignmentBatchPreviewInputSchema>;
+
+/**
+ * Création : `requestId` (UUID tiré par le client à l'ouverture du formulaire) rend la demande
+ * rejouable sans doublon (double clic, réseau coupé, nouvel envoi après une erreur partielle).
+ */
+export const assignmentBatchInputSchema = batchBase
+  .extend({ requestId: z.uuid() })
+  .superRefine(distinctWorks);
+export type AssignmentBatchInput = z.infer<typeof assignmentBatchInputSchema>;
+
+/** Causes de blocage d'un destinataire (codes stables, messages affichables). */
+export const ASSIGNMENT_BLOCK_CODES = [
+  'SCOUT_PROFILE_NOT_FOUND',
+  'ASSIGNMENT_NOT_ROUTIER',
+  'ASSIGNMENT_ALREADY_OPEN',
+  'ASSIGNMENT_ATTEMPT_OPEN',
+  'ASSIGNMENT_NOT_ELIGIBLE',
+] as const;
+export type AssignmentBlockCode = (typeof ASSIGNMENT_BLOCK_CODES)[number];
+
+const workSummarySchema = z.object({
+  evaluation: z.object({
+    id: z.uuid(),
+    code: z.string(),
+    title: z.string(),
+    version: z.number().int(),
+    scope: z.enum(ASSIGNMENT_SCOPES),
+  }),
+  /** Leçons du travail, dans l'ordre pédagogique du module publié. */
+  lessons: z.array(
+    z.object({ id: z.uuid(), lessonKey: z.uuid(), title: z.string(), position: z.number().int() }),
+  ),
+  dueAt: z.iso.datetime(),
+});
+export type AssignmentWorkSummary = z.infer<typeof workSummarySchema>;
+
+const recipientSchema = z.object({
+  id: z.uuid(),
+  firstName: z.string(),
+  lastName: z.string(),
+  hasAccount: z.boolean(),
+});
+
+export const assignmentBatchPreviewSchema = z.object({
+  module: z.object({ slug: z.string(), title: z.string(), version: z.number().int() }),
+  works: z.array(workSummarySchema),
+  recipients: z.array(
+    z.object({
+      scout: recipientSchema,
+      /** Un élément par travail, dans l'ordre de `works`. */
+      items: z.array(
+        z.object({
+          evaluationId: z.uuid(),
+          eligible: z.boolean(),
+          code: z.enum(ASSIGNMENT_BLOCK_CODES).nullable(),
+          reason: z.string().nullable(),
+        }),
+      ),
+    }),
+  ),
+});
+export type AssignmentBatchPreview = z.infer<typeof assignmentBatchPreviewSchema>;
+
+export const ASSIGNMENT_BATCH_OUTCOMES = ['CREE', 'DEJA_CREE', 'BLOQUE'] as const;
+export type AssignmentBatchOutcome = (typeof ASSIGNMENT_BATCH_OUTCOMES)[number];
+
+/** Résultat détaillé : chaque (routier, travail) est créé, déjà créé par cette demande, ou bloqué. */
+export const assignmentBatchResultSchema = z.object({
+  requestId: z.uuid(),
+  results: z.array(
+    z.object({
+      scout: recipientSchema,
+      evaluationId: z.uuid(),
+      outcome: z.enum(ASSIGNMENT_BATCH_OUTCOMES),
+      assignmentId: z.uuid().nullable(),
+      code: z.enum(ASSIGNMENT_BLOCK_CODES).nullable(),
+      reason: z.string().nullable(),
+    }),
+  ),
+});
+export type AssignmentBatchResult = z.infer<typeof assignmentBatchResultSchema>;
+
+/**
+ * Regroupe des leçons choisies par questionnaire (pur, partagé) : un travail par questionnaire,
+ * leçons dans l'ordre pédagogique. `choice` associe chaque leçon retenue à un questionnaire (choisi
+ * explicitement par le plein, ou l'unique questionnaire compatible) ; une leçon sans questionnaire
+ * est signalée et n'est jamais rattachée d'office.
+ */
+export function groupLessonsIntoWorks(
+  lessons: readonly { id: string; position: number }[],
+  choice: Readonly<Record<string, string | undefined>>,
+  dueFor: (evaluationId: string) => string | null,
+): { works: AssignmentWorkInput[]; missingEvaluation: string[]; missingDue: string[] } {
+  const ordered = [...lessons].sort((a, b) => a.position - b.position);
+  const byEvaluation = new Map<string, string[]>();
+  const missingEvaluation: string[] = [];
+  for (const lesson of ordered) {
+    const evaluationId = choice[lesson.id];
+    if (!evaluationId) {
+      missingEvaluation.push(lesson.id);
+      continue;
+    }
+    byEvaluation.set(evaluationId, [...(byEvaluation.get(evaluationId) ?? []), lesson.id]);
+  }
+  const works: AssignmentWorkInput[] = [];
+  const missingDue: string[] = [];
+  for (const [evaluationId, lessonIds] of byEvaluation) {
+    const dueAt = dueFor(evaluationId);
+    if (!dueAt) missingDue.push(evaluationId);
+    else works.push({ evaluationId, lessonIds, dueAt });
+  }
+  return { works, missingEvaluation, missingDue };
+}
+
+/** Compteurs de suivi d'une leçon (ou d'un module) — mêmes règles depuis « Cours » et la fiche. */
+export interface AssignmentTrackingCounts {
+  /** Routiers distincts ayant un travail non annulé couvrant la leçon. */
+  scouts: number;
+  toStart: number;
+  inProgress: number;
+  submitted: number;
+  overdue: number;
+  results: number;
+  /** Leçon lue par le routier (comptes rattachés seulement). */
+  read: number;
+}
+
+export function trackingCounts(
+  rows: readonly Pick<Assignment, 'state' | 'scout' | 'lessons'>[],
+  lessonKey?: string,
+): AssignmentTrackingCounts {
+  const counts: AssignmentTrackingCounts = {
+    scouts: 0,
+    toStart: 0,
+    inProgress: 0,
+    submitted: 0,
+    overdue: 0,
+    results: 0,
+    read: 0,
+  };
+  const scouts = new Set<string>();
+  for (const row of rows) {
+    if (row.state === 'ANNULE') continue;
+    const lessons = lessonKey
+      ? row.lessons.filter((lesson) => lesson.lessonKey === lessonKey)
+      : row.lessons;
+    if (lessons.length === 0) continue;
+    scouts.add(row.scout.id);
+    if (row.state === 'A_COMMENCER') counts.toStart++;
+    else if (row.state === 'EN_COURS') counts.inProgress++;
+    else if (row.state === 'ECHEANCE_DEPASSEE') counts.overdue++;
+    else if (row.state === 'REMIS') counts.submitted++;
+    else if (row.state === 'CORRIGE') {
+      counts.submitted++;
+      counts.results++;
+    }
+    counts.read += lessons.filter((lesson) => lesson.read === true).length;
+  }
+  counts.scouts = scouts.size;
+  return counts;
+}
+
+/**
+ * Prochaine leçon recommandée d'un travail : la première non lue dans l'ordre pédagogique, sinon
+ * aucune (toutes lues : place à l'évaluation). Ne verrouille rien : toutes restent ouvertes.
+ */
+export function nextAssignedLesson<T extends { position: number; read: boolean | null }>(
+  lessons: readonly T[],
+): T | null {
+  return [...lessons].sort((a, b) => a.position - b.position).find((l) => l.read !== true) ?? null;
+}

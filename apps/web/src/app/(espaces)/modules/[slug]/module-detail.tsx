@@ -34,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { AdventureTrail } from '@/components/modules/adventure-trail';
+import { ModuleLessonsPanel } from '@/components/assignments/module-lessons-panel';
 import { journalQueryOptions, practiceBankQueryOptions } from '@/lib/api/practice';
 import { catalogModuleQueryOptions, modulePdfUrl, practicalSheetPdfUrl } from '@/lib/api/modules';
 import { formatDate, formatDuration } from '@/lib/format';
@@ -181,6 +182,12 @@ export function ModuleDetail() {
       </header>
 
       <DownloadModuleButton slug={module.slug} />
+      {/* Attribution depuis les cours (D226) : plein en fonction ; l'API revérifie tout. */}
+      {userCan(user, 'assignment.manage') && (
+        <div id="attributions" className="scroll-mt-20">
+          <ModuleLessonsPanel module={module} canReview={userCan(user, 'module.review')} />
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <AdventureTrail
           seed={module.slug}

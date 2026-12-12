@@ -18,7 +18,10 @@ import { useSessionUser } from '@/components/auth/session-gate';
 import { lastReading, type LastReading } from '@/components/offline/use-offline-images';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { assignmentLessonHref } from '@/components/assignments/my-assignments';
+import {
+  assignmentLessonHref,
+  assignmentNextLesson,
+} from '@/components/assignments/my-assignments';
 import { myAssignmentsQueryOptions } from '@/lib/api/assignments';
 import { myDashboardQueryOptions } from '@/lib/api/dashboards';
 import { catalogModuleQueryOptions } from '@/lib/api/modules';
@@ -100,7 +103,7 @@ export function LearnerHome() {
     hasPractice: !!bank.data && isPlayable(gameMode('express')!, flattenBank(bank.data)),
     assignment: firstAssignment
       ? {
-          lessonTitle: firstAssignment.lesson.title,
+          lessonTitle: assignmentNextLesson(firstAssignment)?.title ?? firstAssignment.lesson.title,
           moduleTitle: firstAssignment.module.title,
           dueAt: firstAssignment.dueAt,
           dueLabel: shortDeadline(firstAssignment.dueAt),

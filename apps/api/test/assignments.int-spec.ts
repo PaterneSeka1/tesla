@@ -2,13 +2,18 @@ import { type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import {
   apiErrorSchema,
+  assignmentBatchPreviewSchema,
+  assignmentBatchResultSchema,
   assignmentDetailSchema,
+  assignmentListSchema,
   CSRF_HEADER,
   editorEvaluationDetailSchema,
   type LessonDocument,
+  lessonKeyReadRef,
   myAssignmentsSchema,
   offlineEvaluationPackageSchema,
   offlineStatusSchema,
+  trackingCounts,
 } from '@tesla/shared';
 import { randomUUID } from 'node:crypto';
 import request, { type Test as SupertestRequest } from 'supertest';
@@ -149,9 +154,57 @@ describe('Travaux attribués (intégration PostgreSQL)', () => {
     return { module, lessonId: created.id };
   }
 
+  /** Module publié de plusieurs leçons (D226), positions 0..n-1, contenu fictif. */
+  async function publishedModuleWith(slug: string, titles: readonly string[]) {
+    const module = await prisma.pedagogicalModule.create({ data: { slug } });
+    const version = await prisma.moduleVersion.create({
+      data: { moduleId: module.id, version: 1, title: `Module ${slug}` },
+    });
+    const lessons = [];
+    for (const [position, title] of titles.entries()) {
+      lessons.push(
+        await prisma.moduleLesson.create({
+          data: {
+            versionId: version.id,
+            position,
+            title,
+            content: structuredClone(lesson) as unknown as Prisma.InputJsonValue,
+          },
+        }),
+      );
+    }
+    for (const status of ['SOUMIS', 'APPROUVE', 'PUBLIE'] as const) {
+      await prisma.moduleVersion.update({
+        where: { id: version.id },
+        data: { status, ...(status === 'PUBLIE' && { publishedAt: new Date() }) },
+      });
+    }
+    await prisma.pedagogicalModule.update({
+      where: { id: module.id },
+      data: { publishedVersionId: version.id },
+    });
+    // Version de travail (brouillon) avec une leçon jamais publiée.
+    const draft = await prisma.moduleVersion.create({
+      data: { moduleId: module.id, version: 2, title: `Module ${slug}` },
+    });
+    const draftLesson = await prisma.moduleLesson.create({
+      data: {
+        versionId: draft.id,
+        position: 0,
+        title: 'Leçon en brouillon',
+        content: structuredClone(lesson) as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return { module, lessons, draftLessonId: draftLesson.id };
+  }
+
   /** Questionnaire publié par le plein (D188 : sa soumission vaut publication). */
-  async function publishedEvaluation(plein: Client, moduleId: string) {
-    const stage = await prisma.progressionStage.findFirstOrThrow({ where: { code: 'NOVICIAT' } });
+  async function publishedEvaluation(
+    plein: Client,
+    moduleId: string,
+    stageCode: 'NOVICIAT' | 'APPRENTISSAGE' = 'NOVICIAT',
+  ) {
+    const stage = await prisma.progressionStage.findFirstOrThrow({ where: { code: stageCode } });
     let detail = await json(
       plein.post('/editor/evaluations', {
         title: 'Questionnaire fictif',
@@ -452,5 +505,230 @@ describe('Travaux attribués (intégration PostgreSQL)', () => {
         where: { userId: routier.user.id, kind: 'TRAVAIL_RAPPEL' },
       }),
     ).toBe(1);
+  });
+  describe('attribution depuis les cours (D226) : un seul moteur', () => {
+    const due = () => new Date(Date.now() + 5 * DAY).toISOString();
+
+    async function moduleSetup() {
+      const plein = await loginAs('RESPONSABLE');
+      const r1 = await loginAs('ROUTIER', { scout: true });
+      const r2 = await loginAs('ROUTIER', { scout: true });
+      const sansCompte = await prisma.scoutProfile.create({
+        data: { firstName: 'Sans', lastName: 'Compte', ...(await stageData(prisma, 'NOVICIAT')) },
+      });
+      const adulte = await prisma.scoutProfile.create({
+        data: { kind: 'ADULTE', firstName: 'Adulte', lastName: 'Fictif' },
+      });
+      const { module, lessons, draftLessonId } = await publishedModuleWith(`histoire-${counter}`, [
+        'Les origines',
+        'Baden-Powell',
+        'Le développement',
+      ]);
+      const evaluationId = await publishedEvaluation(plein, module.id);
+      return { plein, r1, r2, sansCompte, adulte, module, lessons, draftLessonId, evaluationId };
+    }
+
+    it('méthode C (module) : aperçu, un travail par routier, leçons ordonnées, rejouable sans doublon', async () => {
+      const ctx = await moduleSetup();
+      const [l1, l2, l3] = ctx.lessons;
+      const body = {
+        moduleSlug: ctx.module.slug,
+        scoutProfileIds: [ctx.r1.profile!.id, ctx.r2.profile!.id, ctx.sansCompte.id, ctx.adulte.id],
+        // Ordre de saisie quelconque : l'ordre pédagogique est rétabli par l'API.
+        works: [
+          { evaluationId: ctx.evaluationId, lessonIds: [l3!.id, l1!.id, l2!.id], dueAt: due() },
+        ],
+        instructions: 'Réviser dans l’ordre.',
+      };
+      const preview = await json(
+        ctx.plein.post('/assignments/batch/preview', body),
+        200,
+        assignmentBatchPreviewSchema,
+      );
+      expect(preview.works[0]!.lessons.map((item) => item.title)).toEqual([
+        'Les origines',
+        'Baden-Powell',
+        'Le développement',
+      ]);
+      expect(preview.recipients.map((item) => item.items[0]!.eligible)).toEqual([
+        true,
+        true,
+        true,
+        false,
+      ]);
+      expect(preview.recipients[3]!.items[0]!.code).toBe('ASSIGNMENT_NOT_ROUTIER');
+      expect(await prisma.learningAssignment.count()).toBe(0);
+
+      const requestId = randomUUID();
+      const result = await json(
+        ctx.plein.post('/assignments/batch', { ...body, requestId }),
+        200,
+        assignmentBatchResultSchema,
+      );
+      expect(result.results.map((item) => item.outcome)).toEqual([
+        'CREE',
+        'CREE',
+        'CREE',
+        'BLOQUE',
+      ]);
+      const stored = await prisma.learningAssignmentLesson.findMany({
+        where: { assignment: { scoutProfileId: ctx.r1.profile!.id } },
+        orderBy: { position: 'asc' },
+      });
+      expect(stored.map((item) => item.lessonTitle)).toEqual([
+        'Les origines',
+        'Baden-Powell',
+        'Le développement',
+      ]);
+      expect(await prisma.evaluationAttempt.count()).toBe(0);
+      // Comptes rattachés seulement : 2 notifications.
+      expect(await prisma.notification.count({ where: { kind: 'TRAVAIL_ATTRIBUE' } })).toBe(2);
+
+      // Double envoi de la même demande : aucun doublon, aucune modification.
+      const replay = await json(
+        ctx.plein.post('/assignments/batch', { ...body, requestId }),
+        200,
+        assignmentBatchResultSchema,
+      );
+      expect(replay.results.map((item) => item.outcome)).toEqual([
+        'DEJA_CREE',
+        'DEJA_CREE',
+        'DEJA_CREE',
+        'BLOQUE',
+      ]);
+      expect(replay.results[0]!.assignmentId).toBe(result.results[0]!.assignmentId);
+      // Nouvelle demande : les travaux ouverts ne sont jamais modifiés d'office.
+      const again = await json(
+        ctx.plein.post('/assignments/batch', { ...body, requestId: randomUUID() }),
+        200,
+        assignmentBatchResultSchema,
+      );
+      expect(again.results.slice(0, 3).map((item) => item.code)).toEqual([
+        'ASSIGNMENT_ALREADY_OPEN',
+        'ASSIGNMENT_ALREADY_OPEN',
+        'ASSIGNMENT_ALREADY_OPEN',
+      ]);
+      expect(await prisma.learningAssignment.count()).toBe(3);
+      expect(await prisma.notification.count({ where: { kind: 'TRAVAIL_ATTRIBUE' } })).toBe(2);
+    });
+
+    it('sélection partielle : leçons décochées absentes, ordre conservé', async () => {
+      const ctx = await moduleSetup();
+      const [l1, , l3] = ctx.lessons;
+      const result = await json(
+        ctx.plein.post('/assignments/batch', {
+          requestId: randomUUID(),
+          moduleSlug: ctx.module.slug,
+          scoutProfileIds: [ctx.r1.profile!.id],
+          works: [{ evaluationId: ctx.evaluationId, lessonIds: [l3!.id, l1!.id], dueAt: due() }],
+        }),
+        200,
+        assignmentBatchResultSchema,
+      );
+      const detail = await json(
+        ctx.plein.get(`/assignments/${result.results[0]!.assignmentId}`),
+        200,
+        assignmentDetailSchema,
+      );
+      expect(detail.lessons.map((item) => [item.position, item.title])).toEqual([
+        [0, 'Les origines'],
+        [2, 'Le développement'],
+      ]);
+      expect(detail.lesson.title).toBe('Les origines');
+    });
+
+    it('méthode B (leçon) : suivi identique depuis la leçon et la fiche ; lecture mesurée', async () => {
+      const ctx = await moduleSetup();
+      const l2 = ctx.lessons[1]!;
+      const result = await json(
+        ctx.plein.post('/assignments/batch', {
+          requestId: randomUUID(),
+          moduleSlug: ctx.module.slug,
+          scoutProfileIds: [ctx.r1.profile!.id, ctx.sansCompte.id],
+          works: [{ evaluationId: ctx.evaluationId, lessonIds: [l2.id], dueAt: due() }],
+        }),
+        200,
+        assignmentBatchResultSchema,
+      );
+      expect(result.results.every((item) => item.outcome === 'CREE')).toBe(true);
+      await prisma.learningEvent.create({
+        data: {
+          userId: ctx.r1.user.id,
+          kind: 'LECON_LUE',
+          ref: lessonKeyReadRef(ctx.module.slug, l2.lessonKey),
+          moduleSlug: ctx.module.slug,
+          xp: 0,
+        },
+      });
+      const byLesson = await json(
+        ctx.plein.get(`/assignments?moduleSlug=${ctx.module.slug}&lessonKey=${l2.lessonKey}`),
+        200,
+        assignmentListSchema,
+      );
+      const byScout = await json(
+        ctx.plein.get(`/assignments?scoutProfileId=${ctx.r1.profile!.id}`),
+        200,
+        assignmentListSchema,
+      );
+      expect(byLesson.items).toHaveLength(2);
+      const fromLesson = byLesson.items.find((item) => item.scout.id === ctx.r1.profile!.id);
+      expect(byScout.items).toEqual([fromLesson]);
+      expect(fromLesson!.lessons[0]!.read).toBe(true);
+      expect(
+        byLesson.items.find((item) => item.scout.id === ctx.sansCompte.id)!.lessons[0]!.read,
+      ).toBeNull();
+      const counts = trackingCounts(byLesson.items, l2.lessonKey);
+      expect(counts).toMatchObject({ scouts: 2, toStart: 2, read: 1 });
+      // Routier : ses travaux, leçons et lecture.
+      const mine = await json(ctx.r1.get('/me/assignments'), 200, myAssignmentsSchema);
+      expect(mine.items[0]!.lessons.map((item) => [item.title, item.read])).toEqual([
+        ['Baden-Powell', true],
+      ]);
+    });
+
+    it('contenus non publiés, permissions et destinataires non éligibles', async () => {
+      const ctx = await moduleSetup();
+      const base = {
+        moduleSlug: ctx.module.slug,
+        scoutProfileIds: [ctx.r1.profile!.id],
+        works: [{ evaluationId: ctx.evaluationId, lessonIds: [ctx.draftLessonId], dueAt: due() }],
+      };
+      expect(await errorCode(ctx.plein.post('/assignments/batch/preview', base), 422)).toBe(
+        'ASSIGNMENT_LESSON_NOT_PUBLISHED',
+      );
+      expect(
+        await errorCode(
+          ctx.plein.post('/assignments/batch', { ...base, requestId: randomUUID() }),
+          422,
+        ),
+      ).toBe('ASSIGNMENT_LESSON_NOT_PUBLISHED');
+      const ok = {
+        ...base,
+        works: [{ evaluationId: ctx.evaluationId, lessonIds: [ctx.lessons[0]!.id], dueAt: due() }],
+      };
+      const chef = await loginAs('CHEF');
+      expect(await errorCode(chef.post('/assignments/batch/preview', ok), 403)).toBe('FORBIDDEN');
+      expect(
+        await errorCode(chef.post('/assignments/batch', { ...ok, requestId: randomUUID() }), 403),
+      ).toBe('FORBIDDEN');
+      expect(
+        await errorCode(ctx.r1.post('/assignments/batch', { ...ok, requestId: randomUUID() }), 403),
+      ).toBe('FORBIDDEN');
+      // Questionnaire d'une étape non atteinte : bloqué avec motif, aucune dérogation implicite.
+      const later = await publishedEvaluation(ctx.plein, ctx.module.id, 'APPRENTISSAGE');
+      const preview = await json(
+        ctx.plein.post('/assignments/batch/preview', {
+          ...ok,
+          works: [{ evaluationId: later, lessonIds: [ctx.lessons[0]!.id], dueAt: due() }],
+        }),
+        200,
+        assignmentBatchPreviewSchema,
+      );
+      expect(preview.recipients[0]!.items[0]).toMatchObject({
+        eligible: false,
+        code: 'ASSIGNMENT_NOT_ELIGIBLE',
+      });
+      expect(await prisma.learningAssignment.count()).toBe(0);
+    });
   });
 });

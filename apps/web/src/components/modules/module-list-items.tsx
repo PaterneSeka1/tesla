@@ -10,14 +10,17 @@ import {
   FileText,
   Globe,
   History,
+  ListChecks,
   MoreHorizontal,
   Pencil,
   Plus,
+  Send,
   Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useSessionUser } from '@/components/auth/session-gate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,6 +41,7 @@ import {
 } from '@/components/ui/table';
 import { createModuleVersion, duplicateModule } from '@/lib/api/modules';
 import { authorName, formatDate, formatDateTime } from '@/lib/format';
+import { userCan } from '@/lib/navigation';
 import { DeleteDraftDialog } from './delete-draft-dialog';
 import { ModuleStatusBadge } from './module-status-badge';
 import { useModuleAction } from './use-module-action';
@@ -211,6 +215,7 @@ function ModuleActions({
   returnTo: string;
 }) {
   const router = useRouter();
+  const canAssign = userCan(useSessionUser(), 'assignment.manage');
   const run = useModuleAction();
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -277,6 +282,23 @@ function ModuleActions({
               <Link href={`/modules/${module.slug}`}>
                 <Globe aria-hidden />
                 Voir dans la bibliothèque
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {/* Attribution (D226) : module publié, plein en fonction (l'API revérifie). */}
+          {module.published && canAssign && (
+            <DropdownMenuItem asChild>
+              <Link href={`/modules/${module.slug}#attributions`}>
+                <Send aria-hidden />
+                Attribuer ce module
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {module.published && canAssign && (
+            <DropdownMenuItem asChild>
+              <Link href={`/administration/attributions?module=${encodeURIComponent(module.slug)}`}>
+                <ListChecks aria-hidden />
+                Suivre les attributions
               </Link>
             </DropdownMenuItem>
           )}
