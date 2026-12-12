@@ -34,6 +34,7 @@ import {
   UsersRound,
   HeartPulse,
   ListTodo,
+  ListChecks,
 } from 'lucide-react';
 
 // Navigation et accès côté web : confort d'affichage uniquement. L'API reste l'autorité
@@ -104,6 +105,8 @@ const ACCESS_RULES: readonly AccessRule[] = [
   { path: '/administration/deblocages', anyOf: ['waiver.manage'] },
   // Fiches médicales (D225) : responsable plein en fonction, lecture seule.
   { path: '/administration/fiches-medicales', anyOf: ['medicalRecord.readAny'] },
+  // Suivi des travaux attribués (D226) : responsable plein en fonction.
+  { path: '/administration/attributions', anyOf: ['assignment.manage'] },
 ];
 
 function matches(rule: AccessRule, pathname: string): boolean {
@@ -207,6 +210,12 @@ export const NAVIGATION: readonly NavGroup[] = [
         label: 'Équipes',
         icon: UsersRound,
         permission: 'team.read',
+      },
+      {
+        href: '/administration/attributions',
+        label: 'Travaux attribués',
+        icon: ListChecks,
+        permission: 'assignment.manage',
       },
       {
         href: '/administration/fiches-medicales',

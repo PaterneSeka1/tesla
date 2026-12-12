@@ -166,6 +166,15 @@ describe('accès par chemin', () => {
     }
   });
 
+  it('réserve le suivi des travaux attribués au plein en fonction (D226)', () => {
+    expect(canAccessPath(plein, '/administration/attributions?module=m1&lecon=k')).toBe(true);
+    expect(hrefs(plein)).toContain('/administration/attributions');
+    for (const user of [routier, adulte, encadrant, adjoint, assistant, admin]) {
+      expect(canAccessPath(user, '/administration/attributions')).toBe(false);
+      expect(hrefs(user)).not.toContain('/administration/attributions');
+    }
+  });
+
   it('ouvre la bibliothèque aux routiers et à l’encadrement, et ignore la chaîne de requête', () => {
     for (const user of [routier, encadrant, plein]) {
       expect(canAccessPath(user, '/modules/m1?lecon=2')).toBe(true);
