@@ -119,6 +119,8 @@ Origine exacte du web : l'adresse Vercel (D167), ou le domaine du site en mode h
 - Compartiment applicatif : règle de cycle de vie *Abort incomplete multipart uploads* après 1 jour (protection, sans effet aujourd'hui).
 
 ### 6.5 Remotes rclone (utilisateur `tesla`, `~/.config/rclone/rclone.conf`, mode 0600)
+**Version (D226)** : le paquet `rclone` d'Ubuntu 24.04 (1.60) est refusé par R2 à l'envoi (`501 NotImplemented`, réussite seulement à la nouvelle tentative). Installer un rclone récent (testé : 1.75.2) dans `/opt/rclone-tesla` (binaire officiel, propriétaire root) ; `backup.sh` le place devant le `PATH` (`TESLA_RCLONE_DIR` pour un autre dossier), que la sauvegarde soit planifiée ou lancée par `deploy.sh`. `/usr/bin/rclone` n'est ni utilisé ni modifié.
+
 ```ini
 [r2-backup]
 type = s3

@@ -19,6 +19,9 @@
 #   BACKUP_ALERT_URL        facultatif : URL appelée (POST) en cas d'échec (supervision, ntfy…)
 #   BACKUP_HEARTBEAT_URL    facultatif : URL appelée (GET) après une réussite (détecte l'absence
 #                           de sauvegarde, pas seulement les échecs)
+#   TESLA_RCLONE_DIR        facultatif : dossier du rclone de TESLA, prioritaire sur celui du système
+#                           (défaut /opt/rclone-tesla s'il existe). Le paquet Ubuntu 24.04 (1.60)
+#                           est refusé par R2 (501 NotImplemented à l'envoi, D226).
 set -Eeuo pipefail
 umask 077
 
@@ -32,6 +35,8 @@ if [[ "$retention" -eq 0 && -z "${BACKUP_REMOTE:-}" ]]; then
   exit 1
 fi
 db_url="${DATABASE_URL%%\?*}"
+rclone_dir="${TESLA_RCLONE_DIR:-/opt/rclone-tesla}"
+[[ ! -x "${rclone_dir}/rclone" ]] || export PATH="${rclone_dir}:${PATH}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
