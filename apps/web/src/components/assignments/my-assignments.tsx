@@ -6,6 +6,7 @@ import {
   type Assignment,
   type AssignmentState,
   formatDeadline,
+  nextAssignedLesson,
   shortDeadline,
 } from '@tesla/shared';
 import Link from 'next/link';
@@ -27,9 +28,29 @@ const STATE_VARIANT: Record<AssignmentState, 'success' | 'accent' | 'outline' | 
   ANNULE: 'outline',
 };
 
-/** Lien d'étude : la leçon de même identité dans la version publiée actuelle. */
+/**
+ * Prochaine leçon recommandée d'un travail (D226) : la première non lue, dans l'ordre pédagogique,
+ * parmi celles encore publiées. Aucun verrou : toutes les leçons restent ouvertes.
+ */
+export function assignmentNextLesson(row: Assignment) {
+  return nextAssignedLesson(row.lessons.filter((lesson) => lesson.currentId));
+}
+
+const lessonHref = (row: Assignment, lesson: { currentId: string | null }) =>
+  lesson.currentId ? `/modules/${row.module.slug}/lecons/${lesson.currentId}` : null;
+
+/**
+ * « Continuer ma révision » : la prochaine leçon non lue ; toutes lues, l'évaluation si elle reste à
+ * remettre ; sinon la première leçon (relecture libre).
+ */
 export function assignmentLessonHref(row: Assignment): string | null {
-  return row.lesson.currentId ? `/modules/${row.module.slug}/lecons/${row.lesson.currentId}` : null;
+  const next = assignmentNextLesson(row);
+  if (next) return lessonHref(row, next);
+  if (row.status === 'ACTIVE' && row.state !== 'ECHEANCE_DEPASSEE' && !row.heldLate) {
+    return `/evaluations/${row.evaluation.id}`;
+  }
+  const first = row.lessons.find((lesson) => lesson.currentId);
+  return first ? lessonHref(row, first) : null;
 }
 
 function HeldCopy({ row }: { row: Assignment }) {
@@ -68,7 +89,9 @@ function HeldCopy({ row }: { row: Assignment }) {
 }
 
 function AssignmentItem({ row, compact }: { row: Assignment; compact: boolean }) {
-  const lessonHref = assignmentLessonHref(row);
+  const continueHref = assignmentLessonHref(row);
+  const next = assignmentNextLesson(row);
+  const missing = row.lessons.some((lesson) => !lesson.currentId);
   const open = row.status === 'ACTIVE';
   const overdue = row.state === 'ECHEANCE_DEPASSEE';
   const canPass = open && !overdue && !row.heldLate;
@@ -77,7 +100,9 @@ function AssignmentItem({ row, compact }: { row: Assignment; compact: boolean })
     <li aria-labelledby={titleId} className="space-y-2 rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-2">
         <h3 id={titleId} className="font-medium">
-          {row.lesson.title}
+          {row.lessons.length > 1
+            ? `${row.lessons.length} leçons · ${row.evaluation.title}`
+            : row.lesson.title}
         </h3>
         <Badge variant={STATE_VARIANT[row.state]}>{ASSIGNMENT_STATE_LABELS[row.state]}</Badge>
         {row.onTime === false && <Badge variant="outline">Remis après l’échéance</Badge>}
@@ -85,20 +110,44 @@ function AssignmentItem({ row, compact }: { row: Assignment; compact: boolean })
       <p className="text-sm text-muted-foreground">
         {row.module.title} · Évaluation : {row.evaluation.title}
       </p>
+      {!compact && (
+        <ol className="space-y-1" aria-label="Leçons attribuées, dans l’ordre du module">
+          {row.lessons.map((lesson) => {
+            const href = lessonHref(row, lesson);
+            const recommended = next?.lessonKey === lesson.lessonKey;
+            return (
+              <li key={lesson.lessonKey} className="flex flex-wrap items-center gap-2 text-sm">
+                {href ? (
+                  <Link href={href} className="underline-offset-4 hover:underline">
+                    Leçon {lesson.position + 1} — {lesson.title}
+                  </Link>
+                ) : (
+                  <span>
+                    Leçon {lesson.position + 1} — {lesson.title}
+                  </span>
+                )}
+                {lesson.read === true && <Badge variant="success">Lue</Badge>}
+                {recommended && <Badge variant="accent">Prochaine leçon conseillée</Badge>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
       <p className="text-sm">
         {compact ? `Échéance : ${shortDeadline(row.dueAt)}` : `${formatDeadline(row.dueAt)}.`}
       </p>
       {!compact && row.instructions && (
         <p className="text-sm break-words">Consigne : {row.instructions}</p>
       )}
-      {!compact && row.lesson.newerVersion && lessonHref && (
+      {!compact && row.lesson.newerVersion && (
         <p className="text-xs text-muted-foreground">
           Le cours a été mis à jour depuis l’attribution : vous étudiez sa version actuelle.
         </p>
       )}
-      {!compact && !lessonHref && (
+      {!compact && missing && (
         <p className="text-xs text-muted-foreground">
-          Cette leçon n’existe plus dans la version publiée du cours ; adressez-vous au responsable.
+          Une leçon attribuée n’existe plus dans la version publiée du cours ; adressez-vous au
+          responsable.
         </p>
       )}
       {!compact && open && overdue && !row.heldLate && (
@@ -122,9 +171,16 @@ function AssignmentItem({ row, compact }: { row: Assignment; compact: boolean })
       )}
       {!row.scout.hasAccount && <p className="text-xs text-muted-foreground">Copie sur papier.</p>}
       <div className="flex flex-wrap gap-2">
-        {lessonHref && (
+        {continueHref && (
           <Button asChild size="sm" variant="outline">
-            <Link href={lessonHref}>Étudier</Link>
+            <Link href={continueHref}>Continuer ma révision</Link>
+          </Button>
+        )}
+        {!compact && (
+          <Button asChild size="sm" variant="ghost">
+            <Link href={`/defis?module=${encodeURIComponent(row.module.slug)}`}>
+              Exercices du module
+            </Link>
           </Button>
         )}
         {canPass && (
@@ -162,11 +218,54 @@ export function MyAssignments({ compact = false }: { compact?: boolean }) {
       <p className="text-sm text-muted-foreground">Aucune leçon ne vous a été attribuée.</p>
     );
   }
+  if (compact) {
+    return (
+      <ul className="space-y-3">
+        {shown.map((row) => (
+          <AssignmentItem key={row.id} row={row} compact />
+        ))}
+      </ul>
+    );
+  }
+  // Regroupement par module (D226), modules dans l'ordre de leur échéance la plus proche.
+  const groups = new Map<string, Assignment[]>();
+  for (const row of shown)
+    groups.set(row.module.slug, [...(groups.get(row.module.slug) ?? []), row]);
   return (
-    <ul className="space-y-3">
-      {shown.map((row) => (
-        <AssignmentItem key={row.id} row={row} compact={compact} />
-      ))}
-    </ul>
+    <div className="space-y-6">
+      {[...groups.values()].map((rows) => {
+        const group = rows[0]!.module;
+        const lessonCount = new Set(
+          rows
+            .filter((row) => row.status === 'ACTIVE')
+            .flatMap((row) => row.lessons.map((l) => l.lessonKey)),
+        ).size;
+        return (
+          <section
+            key={group.slug}
+            aria-labelledby={`module-${group.slug}`}
+            className="space-y-2"
+          >
+            <h2 id={`module-${group.slug}`} className="text-lg font-semibold">
+              {group.title}
+              {lessonCount > 0 && (
+                <span className="text-sm font-normal text-muted-foreground">
+                  {' '}
+                  — {lessonCount} leçon{lessonCount > 1 ? 's' : ''} à travailler
+                </span>
+              )}
+            </h2>
+            <ul className="space-y-3">
+              {rows.map((row) => (
+                <AssignmentItem key={row.id} row={row} compact={false} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <p className="text-xs text-muted-foreground">
+        Toutes les leçons publiées restent librement consultables depuis la bibliothèque.
+      </p>
+    </div>
   );
 }
