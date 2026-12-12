@@ -7,7 +7,7 @@ import {
   isBeforeDeadline,
 } from '@tesla/shared';
 
-// Formulaire unique d'attribution (D226) : fiche routier, leçon et module partagent ces règles.
+// Formulaire unique d'attribution (D227) : fiche routier, leçon et module partagent ces règles.
 
 /** Échéance saisie (date civile à Abidjan, heure facultative). */
 export interface DeadlineValue {

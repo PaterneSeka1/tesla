@@ -183,7 +183,7 @@ export class AssignmentsService {
 
   /**
    * Attribution unitaire (méthode A historique) : même moteur que l'attribution groupée, une leçon,
-   * un routier. Les blocages sont renvoyés en erreur, comme avant D226.
+   * un routier. Les blocages sont renvoyés en erreur, comme avant D227.
    */
   async create(actor: Actor, input: unknown): Promise<AssignmentDetail> {
     assertCan(actor, 'assignment.manage');
@@ -227,7 +227,7 @@ export class AssignmentsService {
   }
 
   /**
-   * Attribution groupée (D226), moteur unique des trois méthodes (fiche routier, leçon, module) :
+   * Attribution groupée (D227), moteur unique des trois méthodes (fiche routier, leçon, module) :
    * un travail individuel par routier et par questionnaire, chacun dans **sa propre transaction**.
    * Le résultat détaille chaque création, chaque blocage (motif) et chaque reprise : rejouer la même
    * demande (`requestId`) ne crée aucun doublon et ne modifie aucun travail existant.
@@ -539,7 +539,7 @@ export class AssignmentsService {
       assignmentListQuerySchema,
       query,
     );
-    // Même requête pour la fiche routier et le suivi depuis « Cours » (D226).
+    // Même requête pour la fiche routier et le suivi depuis « Cours » (D227).
     const rows = await this.prisma.learningAssignment.findMany({
       where: {
         ...(scoutProfileId && { scoutProfileId }),
@@ -659,7 +659,7 @@ async function notify(
   });
 }
 
-// ─── Moteur d'attribution (D226) ─────────────────────────────────────────
+// ─── Moteur d'attribution (D227) ─────────────────────────────────────────
 
 interface ResolvedWork {
   evaluation: {
@@ -884,7 +884,7 @@ function workSummary(work: ResolvedWork): AssignmentBatchPreview['works'][number
   };
 }
 
-/** Erreur équivalente à un blocage (attribution unitaire, comportement antérieur à D226). */
+/** Erreur équivalente à un blocage (attribution unitaire, comportement antérieur à D227). */
 function blockException(code: AssignmentBlockCode, message: string) {
   if (code === 'SCOUT_PROFILE_NOT_FOUND') return new NotFoundException({ code, message });
   if (code === 'ASSIGNMENT_ALREADY_OPEN' || code === 'ASSIGNMENT_ATTEMPT_OPEN') {

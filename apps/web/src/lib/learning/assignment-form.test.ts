@@ -25,7 +25,7 @@ const draft = (patch: Partial<FormDraft> = {}): FormDraft => ({
   ...patch,
 });
 
-describe('formulaire d’attribution (D226)', () => {
+describe('formulaire d’attribution (D227)', () => {
   it('échéance : fin de journée à Abidjan, refus du passé et des saisies invalides', () => {
     expect(resolveDeadline({ date: '2026-12-20', time: '' }, now).dueAt).toBe(
       '2026-12-21T00:00:00.000Z',

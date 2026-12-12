@@ -49,7 +49,7 @@ export const submitHeldAssignment = (id: string) =>
   apiSend('POST', `/me/assignments/${id}/submit`, myAssignmentsSchema);
 
 /**
- * Attribution groupée (D226), moteur unique des trois méthodes : vérification sans écriture, puis
+ * Attribution groupée (D227), moteur unique des trois méthodes : vérification sans écriture, puis
  * création rejouable (`requestId`). Décision officielle : jamais mise en file hors ligne.
  */
 export const previewAssignmentBatch = (input: AssignmentBatchPreviewInput) =>

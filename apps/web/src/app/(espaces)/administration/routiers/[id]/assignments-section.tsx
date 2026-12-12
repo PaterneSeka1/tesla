@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { assignmentsQueryOptions } from '@/lib/api/assignments';
 
-// Travaux attribués (D224, D226) depuis la fiche routier (méthode A) : même formulaire, mêmes
+// Travaux attribués (D224, D227) depuis la fiche routier (méthode A) : même formulaire, mêmes
 // services et mêmes actions de suivi que depuis « Cours ». Réservé au plein en fonction
 // (`assignment.manage`, revérifié par l'API dans chaque transaction).
 

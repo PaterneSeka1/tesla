@@ -4,14 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
-### Ajouté — attribution depuis les cours, 2026-12-12 (D226)
+### Ajouté — attribution depuis les cours, 2026-12-12 (D227)
 - Sur la page d'un module publié, le responsable plein trouve « Leçons et attributions » : leçons dans l'ordre, questionnaires disponibles et leur portée, suivi par leçon, et les actions « Consulter », « Attribuer », « Attribuer les leçons sélectionnées », « Attribuer ce module », « Suivre les attributions ».
 - Un seul formulaire pour attribuer depuis la fiche d'un routier, une leçon ou un module : plusieurs leçons, un ou plusieurs routiers, échéance commune ou par travail, consigne, puis vérification des destinataires (éligibles et bloqués, avec motif) avant confirmation. Un nouvel envoi ne crée jamais de doublon.
 - Nouvelle page « Travaux attribués » (menu Routiers) : filtres par module, leçon, routier et état, synthèse, prolongation, annulation, accès aux copies.
 - « Mes leçons à travailler » regroupe les leçons par module, dans l'ordre, avec la prochaine leçon conseillée et « Continuer ma révision » ; aucune leçon n'est verrouillée.
 
 ### Vérification — 2026-12-12
-- Lint, types, tests unitaires (web 334, API 228) et build : réussis. Intégration sur PGlite : `assignments.int-spec.ts` 12/12 (dont 4 cas D226) ; 3 échecs dans `evaluations` et `http-routes`, sur des requêtes simultanées (connexions entremêlées propres à PGlite, voir 2026-12-11). À rejouer sur PostgreSQL 18 réel.
+- Lint, types, tests unitaires (web 334, API 228) et build : réussis. Intégration sur PGlite : `assignments.int-spec.ts` 12/12 (dont 4 cas D227) ; 3 échecs dans `evaluations` et `http-routes`, sur des requêtes simultanées (connexions entremêlées propres à PGlite, voir 2026-12-11). À rejouer sur PostgreSQL 18 réel.
 
 ### Corrigé — sauvegardes R2 pendant un déploiement, 2026-12-11 (D226)
 - La sauvegarde lancée par `deploy.sh` utilise le rclone de TESLA (`/opt/rclone-tesla`, `TESLA_RCLONE_DIR`) comme les sauvegardes planifiées : plus d'erreur `501 NotImplemented` de R2 avec le rclone 1.60 d'Ubuntu.

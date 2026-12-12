@@ -119,7 +119,7 @@ describe('permissions des travaux et du médical (D224, D225)', () => {
   });
 });
 
-describe('attribution groupée (D226)', () => {
+describe('attribution groupée (D227)', () => {
   const ids = {
     l1: '00000000-0000-4000-8000-000000000001',
     l2: '00000000-0000-4000-8000-000000000002',

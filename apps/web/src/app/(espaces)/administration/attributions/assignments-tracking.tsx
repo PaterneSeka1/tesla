@@ -30,7 +30,7 @@ import { assignmentsQueryOptions } from '@/lib/api/assignments';
 import { catalogModuleQueryOptions, catalogQueryOptions } from '@/lib/api/modules';
 import { filterAssignments } from '@/lib/learning/assignment-form';
 
-// Suivi des travaux attribués (D226), plein en fonction. Même liste (`GET /assignments`), mêmes
+// Suivi des travaux attribués (D227), plein en fonction. Même liste (`GET /assignments`), mêmes
 // compteurs (`trackingCounts`) et mêmes actions que la fiche routier : une seule source de vérité.
 
 const isState = (value: string | null): value is AssignmentState =>

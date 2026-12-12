@@ -13,7 +13,7 @@ import { editorEvaluationsQueryOptions } from '@/lib/api/evaluations';
 import { formatDuration } from '@/lib/format';
 import { AssignDialog } from './assign-dialog';
 
-// « Cours → Module → Leçons → Attribuer » (D226, méthodes B et C), plein en fonction seulement.
+// « Cours → Module → Leçons → Attribuer » (D227, méthodes B et C), plein en fonction seulement.
 // Seule la version publiée s'attribue ; les versions de travail restent consultables depuis
 // « Tous les cours ». Le suivi utilise la même liste et les mêmes compteurs que la fiche routier.
 

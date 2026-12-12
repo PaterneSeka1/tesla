@@ -239,7 +239,7 @@ export const assignmentSchema = z.object({
     newerVersion: z.boolean(),
   }),
   /**
-   * Leçons couvertes par le travail (D226), dans l'ordre pédagogique de la version attribuée. La
+   * Leçons couvertes par le travail (D227), dans l'ordre pédagogique de la version attribuée. La
    * première est `lesson`. `read` : lecture enregistrée par le routier (null : routier sans compte,
    * lecture non mesurable). Lire ne vaut jamais maîtrise ni acquis.
    */
@@ -302,7 +302,7 @@ export const myAssignmentsSchema = z.object({
 });
 export type MyAssignments = z.infer<typeof myAssignmentsSchema>;
 
-// ─── Attribution groupée (D226) : un seul moteur pour la fiche routier, la leçon et le module ──
+// ─── Attribution groupée (D227) : un seul moteur pour la fiche routier, la leçon et le module ──
 
 /**
  * Un **travail** = un routier, un questionnaire publié, une échéance et une ou plusieurs leçons du

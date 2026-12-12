@@ -1,14 +1,14 @@
 # État d'implémentation
 
-Dernière mise à jour : 2026-12-12 — **attribution depuis les cours** (D226), voir [§ Attribution depuis les cours](#attribution-depuis-les-cours-2026-12-12) ; branche `feat/attributions-cours-modules`, **non commitée, non poussée**.
+Dernière mise à jour : 2026-12-12 — **attribution depuis les cours** (D227), voir [§ Attribution depuis les cours](#attribution-depuis-les-cours-2026-12-12) ; branche `feat/attributions-cours-modules`, **non commitée, non poussée**.
 
 ## Attribution depuis les cours (2026-12-12)
 
-Branche `feat/attributions-cours-modules` (depuis `main` 7e39450). Décision D226 ; documentation [FEATURES/TRAVAUX_ATTRIBUES.md](FEATURES/TRAVAUX_ATTRIBUES.md#attribution-depuis-les-cours-d226). Migration additive `20261212090000_learning_assignment_lessons` appliquée **uniquement** à une base de test PGlite locale, jamais à `tesla`.
+Branche `feat/attributions-cours-modules` (depuis `main` 7e39450). Décision D227 ; documentation [FEATURES/TRAVAUX_ATTRIBUES.md](FEATURES/TRAVAUX_ATTRIBUES.md#attribution-depuis-les-cours-d227). Migration additive `20261212090000_learning_assignment_lessons` appliquée **uniquement** à une base de test PGlite locale, jamais à `tesla`.
 
 | Domaine | État | Références |
 | --- | --- | --- |
-| Moteur unique (aperçu sans écriture, création groupée par routier, idempotence `requestId`, blocages motivés, version publiée vérifiée) | fait | D226, `assignments.service.ts` |
+| Moteur unique (aperçu sans écriture, création groupée par routier, idempotence `requestId`, blocages motivés, version publiée vérifiée) | fait | D227, `assignments.service.ts` |
 | Travail multi-leçons (ordre pédagogique, sélection partielle, échéance commune ou par travail) | fait | `learning_assignment_lessons` |
 | Méthodes A (fiche), B (leçon), C (module, leçons sélectionnées) dans un seul formulaire | fait | `components/assignments/assign-dialog.tsx` |
 | Suivi par leçon depuis le cours et `/administration/attributions` (filtres, synthèse, prolongation, annulation, copie) | fait | `module-lessons-panel.tsx`, `assignments-tracking.tsx` |

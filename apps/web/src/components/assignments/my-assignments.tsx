@@ -29,7 +29,7 @@ const STATE_VARIANT: Record<AssignmentState, 'success' | 'accent' | 'outline' | 
 };
 
 /**
- * Prochaine leçon recommandée d'un travail (D226) : la première non lue, dans l'ordre pédagogique,
+ * Prochaine leçon recommandée d'un travail (D227) : la première non lue, dans l'ordre pédagogique,
  * parmi celles encore publiées. Aucun verrou : toutes les leçons restent ouvertes.
  */
 export function assignmentNextLesson(row: Assignment) {
@@ -227,7 +227,7 @@ export function MyAssignments({ compact = false }: { compact?: boolean }) {
       </ul>
     );
   }
-  // Regroupement par module (D226), modules dans l'ordre de leur échéance la plus proche.
+  // Regroupement par module (D227), modules dans l'ordre de leur échéance la plus proche.
   const groups = new Map<string, Assignment[]>();
   for (const row of shown)
     groups.set(row.module.slug, [...(groups.get(row.module.slug) ?? []), row]);

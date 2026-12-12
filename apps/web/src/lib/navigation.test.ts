@@ -166,7 +166,7 @@ describe('accès par chemin', () => {
     }
   });
 
-  it('réserve le suivi des travaux attribués au plein en fonction (D226)', () => {
+  it('réserve le suivi des travaux attribués au plein en fonction (D227)', () => {
     expect(canAccessPath(plein, '/administration/attributions?module=m1&lecon=k')).toBe(true);
     expect(hrefs(plein)).toContain('/administration/attributions');
     for (const user of [routier, adulte, encadrant, adjoint, assistant, admin]) {

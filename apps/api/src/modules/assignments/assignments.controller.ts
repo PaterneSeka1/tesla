@@ -81,7 +81,7 @@ export class AssignmentsController {
   @Post('batch')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Attribuer une ou plusieurs leçons à un ou plusieurs routiers (D226)',
+    summary: 'Attribuer une ou plusieurs leçons à un ou plusieurs routiers (D227)',
     description:
       'Un travail individuel par routier et par questionnaire, chacun dans sa transaction ; résultat détaillé (créé, déjà créé par cette demande, bloqué). Rejouable sans doublon (requestId).',
   })

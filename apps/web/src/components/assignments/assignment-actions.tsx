@@ -23,7 +23,7 @@ import { formatDateTime, fullName } from '@/lib/format';
 import { resolveDeadline } from '@/lib/learning/assignment-form';
 import { DeadlineFields } from './deadline-fields';
 
-// Actions de suivi d'un travail attribué (D224, D226), communes à la fiche routier et au suivi
+// Actions de suivi d'un travail attribué (D224, D227), communes à la fiche routier et au suivi
 // depuis « Cours » : mêmes services, mêmes permissions (l'API revérifie le plein en fonction).
 
 export const ASSIGNMENT_STATE_VARIANT: Record<

@@ -203,7 +203,7 @@ export function ScoutProfileView() {
 
       {!adult && supervise && <StageSupervisionSection scoutId={scout.id} />}
 
-      {/* Travaux attribués (D224, D226, méthode A) : responsable plein en fonction, routiers actifs seulement. */}
+      {/* Travaux attribués (D224, D227, méthode A) : responsable plein en fonction, routiers actifs seulement. */}
       {!adult && scout.isActive && userCan(user, 'assignment.manage') && (
         <AssignmentsSection
           scout={{

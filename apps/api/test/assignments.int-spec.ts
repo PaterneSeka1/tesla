@@ -154,7 +154,7 @@ describe('Travaux attribués (intégration PostgreSQL)', () => {
     return { module, lessonId: created.id };
   }
 
-  /** Module publié de plusieurs leçons (D226), positions 0..n-1, contenu fictif. */
+  /** Module publié de plusieurs leçons (D227), positions 0..n-1, contenu fictif. */
   async function publishedModuleWith(slug: string, titles: readonly string[]) {
     const module = await prisma.pedagogicalModule.create({ data: { slug } });
     const version = await prisma.moduleVersion.create({
@@ -506,7 +506,7 @@ describe('Travaux attribués (intégration PostgreSQL)', () => {
       }),
     ).toBe(1);
   });
-  describe('attribution depuis les cours (D226) : un seul moteur', () => {
+  describe('attribution depuis les cours (D227) : un seul moteur', () => {
     const due = () => new Date(Date.now() + 5 * DAY).toISOString();
 
     async function moduleSetup() {

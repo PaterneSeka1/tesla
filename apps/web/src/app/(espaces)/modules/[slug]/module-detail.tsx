@@ -182,7 +182,7 @@ export function ModuleDetail() {
       </header>
 
       <DownloadModuleButton slug={module.slug} />
-      {/* Attribution depuis les cours (D226) : plein en fonction ; l'API revérifie tout. */}
+      {/* Attribution depuis les cours (D227) : plein en fonction ; l'API revérifie tout. */}
       {userCan(user, 'assignment.manage') && (
         <div id="attributions" className="scroll-mt-20">
           <ModuleLessonsPanel module={module} canReview={userCan(user, 'module.review')} />

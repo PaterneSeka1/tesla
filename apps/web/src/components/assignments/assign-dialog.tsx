@@ -37,7 +37,7 @@ import {
 } from '@/lib/learning/assignment-form';
 import { DeadlineFields } from './deadline-fields';
 
-// Formulaire unique d'attribution (D226) : fiche routier (A), leçon (B) et module (C) ouvrent ce
+// Formulaire unique d'attribution (D227) : fiche routier (A), leçon (B) et module (C) ouvrent ce
 // même formulaire, qui appelle le même service. Seuls les contenus publiés sont proposés ; l'API
 // revérifie tout (plein en fonction, publication, éligibilité, doublons).
 

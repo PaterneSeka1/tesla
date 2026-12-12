@@ -1,4 +1,4 @@
-# Travaux attribués et fiches médicales consultées par le plein (D224, D225, D226)
+# Travaux attribués et fiches médicales consultées par le plein (D224, D225, D227)
 
 Chantier du 2026-12-11, branche `feat/parcours-attributions-medical`. Cahier des charges :
 [prompts/TESLA_FICHES_MEDICALES_ET_LECONS_A_ATTRIBUER.md](../prompts/TESLA_FICHES_MEDICALES_ET_LECONS_A_ATTRIBUER.md).
@@ -46,7 +46,7 @@ Contrats : `packages/shared/src/learning/assignments.ts`. Migration additive
 - `/mes-travaux` (routier) : leçon, module, questionnaire, échéance, consigne, état, « Étudier », « Passer l'évaluation », « Remettre ma copie ».
 - Accueil : un travail dont l'échéance tombe dans les 48 h passe en tête ; lien « n leçons à travailler ».
 
-### Attribution depuis les cours (D226)
+### Attribution depuis les cours (D227)
 Trois méthodes, **un seul système** (même formulaire `AssignDialog`, même service, mêmes permissions) :
 
 | Méthode | Entrée | Présélection |
@@ -100,11 +100,11 @@ API : `GET /medical-records/holders?search&filter=TOUS|ROUTIERS|CHEFS`, `GET /me
 4. Seuls les questionnaires du module choisi ou généraux sont attribuables avec une leçon.
 5. Leçon retirée d'une nouvelle version : le routier est invité à s'adresser au responsable (pas de lecture de la version archivée par ce lien).
 6. Un routier sans compte figure dans l'annuaire médical sans fiche : la fiche médicale reste liée au compte (D135).
-7. Présélection du questionnaire lorsqu'un seul questionnaire publié est compatible (D226).
-8. « Leçon travaillée » mesurée par la seule lecture enregistrée (D226).
+7. Présélection du questionnaire lorsqu'un seul questionnaire publié est compatible (D227).
+8. « Leçon travaillée » mesurée par la seule lecture enregistrée (D227).
 
 ## 4. Tests
 - Unitaires : `apps/api/src/modules/assignments/assignments.spec.ts` (bornes d'échéance, conversion civile, états, tri, version, permissions).
 - Intégration : `apps/api/test/assignments.int-spec.ts` (8 cas, dont hors ligne tardif), `apps/api/test/medical-directory.int-spec.ts` (4 cas).
-- Web : `navigation.test.ts` (accès `/mes-travaux`, `/administration/fiches-medicales`, `/administration/attributions`), `offline-first.test.ts` (exclusion), `home.test.ts` (priorité de l'accueil), `assignment-form.test.ts` (D226 : regroupement, ordre, sélection partielle, échéances, recherche, filtres).
-- D226 : `assignments.spec.ts` (regroupement par questionnaire, doublons refusés, compteurs de suivi, prochaine leçon) ; `assignments.int-spec.ts` (méthode C avec aperçu, rejouabilité et doublons ; sélection partielle ; méthode B et cohérence du suivi leçon/fiche ; brouillon refusé, permissions, routier non éligible).
+- Web : `navigation.test.ts` (accès `/mes-travaux`, `/administration/fiches-medicales`, `/administration/attributions`), `offline-first.test.ts` (exclusion), `home.test.ts` (priorité de l'accueil), `assignment-form.test.ts` (D227 : regroupement, ordre, sélection partielle, échéances, recherche, filtres).
+- D227 : `assignments.spec.ts` (regroupement par questionnaire, doublons refusés, compteurs de suivi, prochaine leçon) ; `assignments.int-spec.ts` (méthode C avec aperçu, rejouabilité et doublons ; sélection partielle ; méthode B et cohérence du suivi leçon/fiche ; brouillon refusé, permissions, routier non éligible).

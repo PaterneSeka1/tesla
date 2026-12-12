@@ -285,7 +285,7 @@ function ModuleActions({
               </Link>
             </DropdownMenuItem>
           )}
-          {/* Attribution (D226) : module publié, plein en fonction (l'API revérifie). */}
+          {/* Attribution (D227) : module publié, plein en fonction (l'API revérifie). */}
           {module.published && canAssign && (
             <DropdownMenuItem asChild>
               <Link href={`/modules/${module.slug}#attributions`}>

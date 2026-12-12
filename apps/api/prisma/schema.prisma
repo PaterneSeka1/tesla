@@ -2481,7 +2481,7 @@ model LearningAssignment {
 }
 
 /// Leçons couvertes par un travail attribué, dans l'ordre pédagogique de la version attribuée
-/// (D226) : un travail = un routier, un questionnaire, une échéance, une ou plusieurs leçons d'un
+/// (D227) : un travail = un routier, un questionnaire, une échéance, une ou plusieurs leçons d'un
 /// même module. Ajout seul (trigger) ; la première leçon reprend `learning_assignments.lesson_id`.
 model LearningAssignmentLesson {
   assignmentId String @map("assignment_id") @db.Uuid

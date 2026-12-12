@@ -105,7 +105,7 @@ const ACCESS_RULES: readonly AccessRule[] = [
   { path: '/administration/deblocages', anyOf: ['waiver.manage'] },
   // Fiches médicales (D225) : responsable plein en fonction, lecture seule.
   { path: '/administration/fiches-medicales', anyOf: ['medicalRecord.readAny'] },
-  // Suivi des travaux attribués (D226) : responsable plein en fonction.
+  // Suivi des travaux attribués (D227) : responsable plein en fonction.
   { path: '/administration/attributions', anyOf: ['assignment.manage'] },
 ];
 
